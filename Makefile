@@ -4,7 +4,7 @@
 
 help:
 	@echo "Available commands:"
-	@echo "  make dev           - Start Next.js development server locally"
+	@echo "  make dev           - Run the entire application stack in Docker (DB, cache, app)"
 	@echo "  make db-up         - Start PostgreSQL database container in background"
 	@echo "  make db-migrate    - Push Drizzle database schema to database"
 	@echo "  make db-seed       - Seed local database with mock committee/events/posts"
@@ -16,7 +16,7 @@ help:
 	@echo "  make docker-down   - Stop and remove all Docker containers and networks"
 
 dev:
-	pnpm run dev
+	docker compose up -d
 
 db-up:
 	docker compose up -d postgres
