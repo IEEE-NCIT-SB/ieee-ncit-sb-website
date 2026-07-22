@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary-50: #E6F2F8;
+  --color-primary-100: #B3D9EC;
+  --color-primary-200: #80C0E0;
+  --color-primary-300: #4DA7D4;
+  --color-primary-400: #1A8EC8;
+  --color-primary-500: #00629B;
+  --color-primary-600: #00527F;
+  --color-primary-700: #004263;
+  --color-primary-800: #003247;
+  --color-primary-900: #00222B;
+  --color-secondary-50: #E6F7F8;
+  --color-secondary-100: #B3EBEE;
+  --color-secondary-200: #80DFE4;
+  --color-secondary-300: #4DD3DA;
+  --color-secondary-400: #1AC7D0;
+  --color-secondary-500: #009CA6;
+  --color-secondary-600: #00828A;
+  --color-secondary-700: #00686E;
+  --color-secondary-800: #004E52;
+  --color-secondary-900: #003436;
+  --color-accent: #FFB81C;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.ProseMirror {
+  outline: none;
+  min-height: 200px;
+  padding: 1rem;
+}
+
+.ProseMirror p {
+  margin-bottom: 0.75rem;
+}
+
+.ProseMirror h1 { font-size: 2rem; font-weight: 700; margin-bottom: 1rem; }
+.ProseMirror h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.75rem; }
+.ProseMirror h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; }
+.ProseMirror ul, .ProseMirror ol { padding-left: 1.5rem; margin-bottom: 0.75rem; }
+.ProseMirror li { margin-bottom: 0.25rem; }
+.ProseMirror a { color: #00629B; text-decoration: underline; }
+.ProseMirror blockquote {
+  border-left: 4px solid #00629B;
+  padding-left: 1rem;
+  margin-left: 0;
+  color: #6B7280;
+  font-style: italic;
+}
+.ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  margin: 1rem 0;
+}
+.ProseMirror pre {
+  background: #1F2937;
+  color: #F9FAFB;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin-bottom: 0.75rem;
+}
+.ProseMirror code {
+  background: #F3F4F6;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+}
+.ProseMirror pre code {
+  background: transparent;
+  padding: 0;
+}
