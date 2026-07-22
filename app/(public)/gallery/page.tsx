@@ -9,12 +9,22 @@ export const metadata: Metadata = {
   description: "Browse photos from IEEE NCIT events and activities",
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function GalleryPage() {
   const galleryEvents = await db
-    .select({ id: events.id, title: events.title, slug: events.slug, gallery: events.gallery })
+    .select({
+      id: events.id,
+      title: events.title,
+      slug: events.slug,
+      gallery: events.gallery,
+      startDate: events.startDate,
+    })
     .from(events)
     .where(and(eq(events.status, "published"), isNotNull(events.gallery)))
-    .then((rows) => rows.filter((r) => r.gallery && r.gallery.length > 0));
+    .then((rows) =>
+      rows.filter((r) => r.gallery && (r.gallery as string[]).length > 0)
+    );
 
   return <GalleryClient events={galleryEvents} />;
 }

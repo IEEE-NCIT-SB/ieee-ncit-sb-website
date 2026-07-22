@@ -1,0 +1,113 @@
+@startuml Entity Relationship Diagram
+!theme carbon-wood
+
+' hide the spot
+hide circle
+
+' avoid problems with {}
+skinparam linetype ortho
+
+entity "users" as users {
+  * id : uuid <<PK>>
+  --
+  * email : varchar <<UK>>
+  name : varchar
+  role : varchar
+  image : varchar
+  is_active : boolean
+  created_at : timestamp
+}
+
+entity "accounts" as accounts {
+  * id : uuid <<PK>>
+  --
+  * user_id : uuid <<FK>>
+  type : varchar
+  provider : varchar
+  provider_account_id : varchar
+  refresh_token : text
+  access_token : text
+}
+
+entity "sessions" as sessions {
+  * id : uuid <<PK>>
+  --
+  * user_id : uuid <<FK>>
+  expires : timestamp
+  * session_token : varchar <<UK>>
+}
+
+entity "team_members" as team_members {
+  * id : integer <<PK>>
+  --
+  user_id : uuid <<FK, nullable>>
+  * name : varchar
+  * role : varchar
+  bio : text
+  photo : varchar
+  email : varchar
+  linkedin : varchar
+  github : varchar
+  twitter : varchar
+  display_order : integer
+  is_active : boolean
+  academic_year : varchar
+  created_at : timestamp
+}
+
+entity "events" as events {
+  * id : integer <<PK>>
+  --
+  * title : varchar
+  * slug : varchar <<UK>>
+  * description : text
+  short_description : text
+  cover_image : varchar
+  category : varchar
+  status : varchar
+  * start_date : timestamp
+  end_date : timestamp
+  venue : varchar
+  is_online : boolean
+  meeting_link : varchar
+  registration_open : boolean
+  gallery : text
+  created_by : uuid <<FK>>
+  created_at : timestamp
+}
+
+entity "posts" as posts {
+  * id : integer <<PK>>
+  --
+  * title : varchar
+  * slug : varchar <<UK>>
+  * content : text
+  excerpt : text
+  cover_image : varchar
+  status : varchar
+  published_at : timestamp
+  author_id : uuid <<FK>>
+  created_at : timestamp
+}
+
+entity "tags" as tags {
+  * id : integer <<PK>>
+  --
+  * name : varchar
+  * slug : varchar <<UK>>
+}
+
+entity "post_tags" as post_tags {
+  * post_id : integer <<FK>>
+  * tag_id : integer <<FK>>
+}
+
+users ||--o{ accounts : "has oauth"
+users ||--o{ sessions : "has active"
+users ||--o{ team_members : "represents"
+users ||--o{ events : "organizes"
+users ||--o{ posts : "authors"
+posts ||--o{ post_tags : "has"
+tags ||--o{ post_tags : "categorizes"
+
+@enduml

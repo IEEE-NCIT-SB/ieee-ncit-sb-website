@@ -1,0 +1,34 @@
+@startuml System Architecture
+!theme carbon-wood
+
+skinparam componentStyle uml2
+
+actor "Visitor / Member / Admin" as User
+
+package "Next.js Standalone Container" {
+    component "Next.js Node Server" as NextServer
+    component "Auth.js Middleware (RBAC)" as Middleware
+    component "Drizzle ORM" as Drizzle
+}
+
+package "Self-Hosted Docker Services" {
+    database "PostgreSQL DB" as PostgresDB
+    database "RustFS Storage (S3)" as RustFS
+}
+
+package "External Integrations" {
+    cloud "Google OAuth" as GoogleAuth
+    cloud "Resend SMTP" as Resend
+    cloud "PostHog Analytics" as PostHog
+}
+
+User --> NextServer : HTTP / WebSocket
+NextServer --> Middleware : Check Roles
+Middleware --> Drizzle : Query Auth
+Drizzle --> PostgresDB : SQL Queries
+NextServer --> RustFS : Presign / Upload
+NextServer --> GoogleAuth : OAuth Handshake
+NextServer --> Resend : Send Emails
+User --> PostHog : Telemetry Logs
+
+@enduml

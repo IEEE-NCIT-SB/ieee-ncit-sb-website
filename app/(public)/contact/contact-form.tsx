@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Send } from "lucide-react";
 import { submitContactForm } from "./actions";
 
 const initialState = { success: false, message: "", errors: {} as Record<string, string[]> };
@@ -62,8 +63,13 @@ export function ContactForm() {
       {state.message && !state.success && (
         <p className="text-sm text-red-500">{state.message}</p>
       )}
-      <Button type="submit" loading={pending} className="w-full">
-        Send Message
+      <Button
+        type="submit"
+        loading={pending}
+        className="w-full py-3 bg-ieee-blue hover:bg-ieee-navy text-white rounded-xl text-xs font-bold font-display shadow transition-colors flex items-center justify-center space-x-2 cursor-pointer"
+      >
+        <Send className="h-4 w-4" />
+        <span>{pending ? "Sending message..." : "Submit Contact Inquiry"}</span>
       </Button>
     </form>
   );

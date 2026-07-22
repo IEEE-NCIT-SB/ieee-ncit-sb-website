@@ -1,0 +1,45 @@
+@startuml Use Case Diagram
+left to right direction
+skinparam packageStyle rectangle
+!theme carbon-wood
+
+actor "Visitor" as Visitor
+actor "Member" as Member
+actor "Officer" as Officer
+actor "Admin" as Admin
+
+rectangle "IEEE NCIT Student Branch Portal" {
+  usecase "Browse Events & Blogs" as UC_Browse
+  usecase "View Photo Gallery" as UC_ViewGallery
+  usecase "Register for Events" as UC_RegisterEvent
+  usecase "Submit Contact Form" as UC_Contact
+  
+  usecase "Manage Profile" as UC_Profile
+  usecase "Renew Membership" as UC_Membership
+  
+  usecase "Write Blog Posts" as UC_CreatePost
+  usecase "Moderate Events" as UC_ManageEvent
+  usecase "Upload Media Assets" as UC_Upload
+  
+  usecase "Manage User Roles" as UC_Users
+  usecase "Configure Theme & Settings" as UC_Settings
+  usecase "Audit Telemetry Logs" as UC_Audit
+}
+
+Visitor --> UC_Browse
+Visitor --> UC_ViewGallery
+Visitor --> UC_RegisterEvent
+Visitor --> UC_Contact
+
+Member --> UC_Profile
+Member --> UC_Membership
+
+Officer --> UC_CreatePost
+Officer --> UC_ManageEvent
+Officer --> UC_Upload
+
+Admin --> UC_Users
+Admin --> UC_Settings
+Admin --> UC_Audit
+
+@enduml
