@@ -1,0 +1,79 @@
+version: "3.8"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:-ieee_ncit}
+      POSTGRES_PASSWORD: ${DB_PASS:-ieee_ncit_secret}
+      POSTGRES_DB: ${DB_NAME:-ieee_ncit}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-ieee_ncit} -d ${DB_NAME:-ieee_ncit}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  rustfs:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-minioadmin}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-minioadmin}
+      RUSTFS_BUCKET: ${RUSTFS_BUCKET:-ieee-ncit-media}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - rustfs_data:/data
+    restart: unless-stopped
+
+  posthog:
+    image: posthog/posthog:latest
+    environment:
+      POSTHOG_SECRET: ${POSTHOG_SECRET:-posthog_secret}
+      POSTHOG_DB_NAME: posthog
+      POSTHOG_DB_USER: posthog
+      POSTHOG_DB_PASSWORD: posthog_pass
+      POSTHOG_POSTGRES_HOST: posthog-db
+      CLICKHOUSE_DISABLE: "true"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - posthog-db
+    restart: unless-stopped
+
+  posthog-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: posthog
+      POSTGRES_PASSWORD: posthog_pass
+      POSTGRES_DB: posthog
+    volumes:
+      - posthog_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  rustfs_data:
+  posthog_data:

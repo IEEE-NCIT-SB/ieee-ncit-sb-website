@@ -1,0 +1,56 @@
+import { z } from "zod";
+import { createInsertSchema, createSelectSchema } from "drizzle-zod";
+import { events, posts, teamMembers, contactMessages, users } from "@/lib/db/schema";
+
+export const insertEventSchema = createInsertSchema(events).omit({
+  id: true, createdAt: true, updatedAt: true, createdBy: true,
+}).extend({
+  startDate: z.coerce.date(),
+  endDate: z.coerce.date().optional(),
+});
+
+export const selectEventSchema = createSelectSchema(events);
+
+export const insertPostSchema = createInsertSchema(posts).omit({
+  id: true, createdAt: true, updatedAt: true, authorId: true, publishedAt: true,
+});
+
+export const selectPostSchema = createSelectSchema(posts);
+
+export const insertTeamMemberSchema = createInsertSchema(teamMembers).omit({
+  id: true, createdAt: true,
+});
+
+export const contactFormSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Invalid email address"),
+  subject: z.string().min(5, "Subject must be at least 5 characters"),
+  message: z.string().min(10, "Message must be at least 10 characters"),
+});
+
+export const updateProfileSchema = z.object({
+  name: z.string().min(2).optional(),
+  bio: z.string().max(500).optional(),
+  batch: z.string().max(20).optional(),
+  branch: z.string().max(50).optional(),
+  image: z.string().url().optional(),
+});
+
+export const updateRoleSchema = z.object({
+  userId: z.string(),
+  role: z.enum(["member", "officer", "admin"]),
+});
+
+export const searchSchema = z.object({
+  q: z.string().min(1, "Search query is required"),
+  type: z.enum(["all", "events", "posts", "members"]).default("all"),
+  limit: z.coerce.number().min(1).max(50).default(10),
+  offset: z.coerce.number().min(0).default(0),
+});
+
+export type InsertEvent = z.infer<typeof insertEventSchema>;
+export type InsertPost = z.infer<typeof insertPostSchema>;
+export type InsertTeamMember = z.infer<typeof insertTeamMemberSchema>;
+export type ContactFormData = z.infer<typeof contactFormSchema>;
+export type UpdateProfileData = z.infer<typeof updateProfileSchema>;
+export type SearchQuery = z.infer<typeof searchSchema>;
