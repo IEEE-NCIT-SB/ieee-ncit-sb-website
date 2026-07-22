@@ -1,6 +1,16 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 
 @theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  
+  --color-ieee-blue: #00629B;
+  --color-ieee-navy: #002855;
+  --color-ieee-cyan: #00B5E2;
+  --color-ieee-gold: #C5A059;
+
   --color-primary-50: #E6F2F8;
   --color-primary-100: #B3D9EC;
   --color-primary-200: #80C0E0;
@@ -24,8 +34,14 @@
   --color-accent: #FFB81C;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
+  background-color: #f8fafc;
+  color: #0f172a;
 }
 
 .ProseMirror {
@@ -75,3 +91,20 @@ body {
   background: transparent;
   padding: 0;
 }
+
+/* Scrolling ticker animation */
+@keyframes ticker {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.animate-ticker {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: ticker 35s linear infinite;
+}
+
+.animate-ticker:hover {
+  animation-play-state: paused;
+}
+
