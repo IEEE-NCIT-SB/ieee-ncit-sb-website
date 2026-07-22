@@ -1,0 +1,199 @@
+openapi: 3.0.0
+info:
+  title: IEEE NCIT Student Branch Portal API
+  description: API specifications for content editing, event registration, member records management, and S3-compatible media uploads.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+  - url: https://ieee.ncit.edu.np
+    description: Production server
+
+paths:
+  /api/contact:
+    post:
+      summary: Submit a contact/feedback form
+      description: Allows public visitors to send queries or general emails to the branch executives.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: OBJECT
+              required:
+                - name
+                - email
+                - message
+              properties:
+                name:
+                  type: string
+                  example: Aarav Sharma
+                email:
+                  type: string
+                  format: email
+                  example: contact@ncit.edu.np
+                message:
+                  type: string
+                  example: Hello, I would like to join the upcoming tech seminar.
+      responses:
+        '200':
+          description: Message submitted successfully
+          content:
+            application/json:
+              schema:
+                type: OBJECT
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Thank you for contacting us.
+        '400':
+          description: Validation error
+
+  /api/events:
+    get:
+      summary: Fetch list of published events
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [workshop, seminar, competition, social, other]
+        - name: filter
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [all, upcoming, past]
+      responses:
+        '200':
+          description: List of events
+    post:
+      summary: Create a new event (Officer/Admin only)
+      security:
+        - CookieAuth: []
+      responses:
+        '201':
+          description: Event created
+
+  /api/events/{slug}:
+    get:
+      summary: Fetch detailed event information
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Event details
+        '404':
+          description: Event not found
+
+  /api/posts:
+    get:
+      summary: Fetch list of published blog posts
+      parameters:
+        - name: tag
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: query
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of blog posts
+    post:
+      summary: Create a new blog post (Officer/Admin only)
+      security:
+        - CookieAuth: []
+      responses:
+        '201':
+          description: Post created
+
+  /api/posts/{slug}:
+    get:
+      summary: Fetch detailed blog post details
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Post details
+        '404':
+          description: Post not found
+
+  /api/members:
+    get:
+      summary: Fetch list of committee members
+    post:
+      summary: Add a new team member (Admin only)
+      security:
+        - CookieAuth: []
+
+  /api/search:
+    get:
+      summary: Search across events and posts
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Unified search results
+
+  /api/upload:
+    post:
+      summary: Request S3 presigned upload URL (Officer/Admin only)
+      security:
+        - CookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: OBJECT
+              required:
+                - filename
+                - contentType
+              properties:
+                filename:
+                  type: string
+                  example: banner.jpg
+                contentType:
+                  type: string
+                  example: image/jpeg
+      responses:
+        '200':
+          description: Presigned S3 URL generated
+          content:
+            application/json:
+              schema:
+                type: OBJECT
+                properties:
+                  uploadUrl:
+                    type: string
+                    example: https://minio-endpoint/bucket/banner.jpg?...
+                  fileUrl:
+                    type: string
+                    example: https://minio-endpoint/bucket/banner.jpg
+
+components:
+  securitySchemes:
+    CookieAuth:
+      type: apiKey
+      in: cookie
+      name: authjs.session-token
