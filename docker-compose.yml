@@ -48,32 +48,7 @@ services:
       - rustfs_data:/data
     restart: unless-stopped
 
-  posthog:
-    image: posthog/posthog:latest
-    environment:
-      POSTHOG_SECRET: ${POSTHOG_SECRET:-posthog_secret}
-      POSTHOG_DB_NAME: posthog
-      POSTHOG_DB_USER: posthog
-      POSTHOG_DB_PASSWORD: posthog_pass
-      POSTHOG_POSTGRES_HOST: posthog-db
-      CLICKHOUSE_DISABLE: "true"
-    ports:
-      - "8000:8000"
-    depends_on:
-      - posthog-db
-    restart: unless-stopped
-
-  posthog-db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: posthog
-      POSTGRES_PASSWORD: posthog_pass
-      POSTGRES_DB: posthog
-    volumes:
-      - posthog_data:/var/lib/postgresql/data
-    restart: unless-stopped
-
 volumes:
   postgres_data:
   rustfs_data:
-  posthog_data:
+
