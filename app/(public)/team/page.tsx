@@ -45,11 +45,13 @@ export default async function TeamPage() {
           {/* Header Block */}
  <div className="text-center max-w-3xl mx-auto mb-16">
  <h1 className="font-display font-bold text-4xl text-ieee-navy">
-              Executive Committee & Advisors
+              {facultyAdvisor ? "Executive Committee & Advisors" : "Team Members"}
             </h1>
  <div className="w-16 h-1 bg-ieee-blue mx-auto my-4 rounded"></div>
  <p className="text-slate-500 text-sm">
-              Meet the student leadership team, chapter chairs, and advisory boards driving our branch missions forward at {clubConfig.college.name}.
+              {facultyAdvisor
+                ? `Meet the student leadership team, chapter chairs, and advisory boards driving our branch missions forward at ${clubConfig.college.name}.`
+                : `Meet the student leadership team of the IEEE NCIT Student Branch at ${clubConfig.college.name}.`}
             </p>
           </div>
 

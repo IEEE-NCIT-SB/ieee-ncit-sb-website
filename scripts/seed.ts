@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "../lib/db/schema";
@@ -8,15 +11,40 @@ const databaseUrl =
 const queryClient = postgres(databaseUrl);
 const db = drizzle(queryClient, { schema });
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+type TeamSeed = {
+  name: string;
+  role: string;
+  email: string | null;
+  photo: string | null;
+  linkedin: string | null;
+  github: string | null;
+  twitter: string | null;
+  displayOrder: number;
+  isActive: boolean;
+  academicYear: string;
+};
+
+function loadTeamRoster(): TeamSeed[] {
+  const raw = JSON.parse(
+    readFileSync(join(__dirname, "../data/team-members.json"), "utf8"),
+  ) as Array<TeamSeed & { source?: string }>;
+  return raw.map(({ source: _source, ...member }) => member);
+}
+
 async function seed() {
   console.log("Seeding database...");
+
+  const roster = loadTeamRoster();
+  const chair = roster.find((m) => m.role === "Chair");
 
   const [adminUser] = await db
     .insert(schema.users)
     .values({
       id: "admin-user-id",
       email: "admin@ncit.edu.np",
-      name: "Dr. Vance",
+      name: "Branch Admin",
       role: "admin",
       isActive: true,
     })
@@ -27,8 +55,8 @@ async function seed() {
     .insert(schema.users)
     .values({
       id: "officer-user-id",
-      email: "chair@ncit.edu.np",
-      name: "Aarav Sharma",
+      email: chair?.email || "chair@ncit.edu.np",
+      name: chair?.name || "Student Branch Chair",
       role: "officer",
       isActive: true,
     })
@@ -36,30 +64,13 @@ async function seed() {
 
   const authorId = adminUser?.id || "admin-user-id";
 
-  await db.insert(schema.teamMembers).values([
-    {
-      userId: "admin-user-id",
-      name: "Dr. Vance",
-      role: "Faculty Advisor",
-      bio: "Professor of Computer Engineering with over 15 years of research guidance at NCIT.",
-      email: "admin@ncit.edu.np",
-      displayOrder: 0,
-      isActive: true,
-      academicYear: "2025-2026",
-    },
-    {
-      userId: "officer-user-id",
-      name: "Aarav Sharma",
-      role: "Student Branch Chairperson",
-      bio: "Final year Computer Engineering student specializing in IoT and automation.",
-      email: "chair@ncit.edu.np",
-      linkedin: "https://linkedin.com",
-      github: "https://github.com",
-      displayOrder: 1,
-      isActive: true,
-      academicYear: "2025-2026",
-    },
-  ]);
+  await db.insert(schema.teamMembers).values(
+    roster.map((member) => ({
+      ...member,
+      userId: member.role === "Chair" ? "officer-user-id" : null,
+    })),
+  );
+  console.log(`Seeded ${roster.length} team members from data/team-members.json`);
 
   const nextMonth = new Date();
   nextMonth.setMonth(nextMonth.getMonth() + 1);

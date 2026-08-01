@@ -52,6 +52,7 @@ pnpm dev
 | `pnpm test:e2e` | Playwright smoke tests |
 | `pnpm db:migrate` | Push schema |
 | `pnpm db:seed` | Seed demo content |
+| `pnpm team:sync` | Replace team roster from `data/team-members.json` |
 | `pnpm photos:sync -- --dry-run` | Preview Discord photo → events sync |
 | `pnpm photos:sync` | Download DiscordChatExporter photos into RustFS + CMS events |
 
