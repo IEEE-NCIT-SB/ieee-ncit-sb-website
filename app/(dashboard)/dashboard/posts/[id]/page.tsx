@@ -9,10 +9,17 @@ import { savePost, getPost } from "@/lib/actions/posts";
 import { RichTextEditor } from "@/components/editor/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { PageHeader, Panel } from "@/components/dashboard";
 import type { z } from "zod";
 
 type PostFormData = z.infer<typeof insertPostSchema>;
+
+const fieldLabel = "block text-sm font-medium text-ieee-navy";
+const fieldControl =
+  "block w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-slate-400 focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan";
+const selectControl =
+  "block w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2 text-sm shadow-sm transition-colors focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan";
+const sectionTitle = "font-display text-base font-semibold text-ieee-navy";
 
 export default function PostFormPage() {
   const params = useParams();
@@ -112,18 +119,22 @@ export default function PostFormPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <p className="text-gray-500">Loading...</p>
+        <p className="text-slate-500">Loading...</p>
       </div>
     );
   }
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">
-          {isNew ? "Create Post" : "Edit Post"}
-        </h1>
-      </div>
+      <PageHeader
+        title={isNew ? "Create Post" : "Edit Post"}
+        description="Write and publish a blog post for the public site."
+        actions={
+          <Button href="/dashboard/posts" variant="outline">
+            Back
+          </Button>
+        }
+      />
 
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -132,25 +143,16 @@ export default function PostFormPage() {
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Basic Information</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Input
-              label="Title"
-              {...register("title")}
-              error={errors.title?.message}
-            />
+        <Panel padding="md">
+          <div className="space-y-5">
+            <h2 className={sectionTitle}>Basic information</h2>
 
-            <Input
-              label="Slug"
-              {...register("slug")}
-              error={errors.slug?.message}
-            />
+            <Input label="Title" {...register("title")} error={errors.title?.message} />
 
-            <div className="space-y-1">
-              <label className="block text-sm font-medium text-gray-700">Content</label>
+            <Input label="Slug" {...register("slug")} error={errors.slug?.message} />
+
+            <div className="space-y-1.5">
+              <label className={fieldLabel}>Content</label>
               <Controller
                 name="content"
                 control={control}
@@ -167,29 +169,25 @@ export default function PostFormPage() {
               )}
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-sm font-medium text-gray-700">Excerpt</label>
+            <div className="space-y-1.5">
+              <label className={fieldLabel}>Excerpt</label>
               <textarea
                 {...register("excerpt")}
-                className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                className={fieldControl}
                 rows={3}
                 placeholder="Brief summary of the post..."
               />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </Panel>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Metadata</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-1">
-              <label className="block text-sm font-medium text-gray-700">Status</label>
-              <select
-                {...register("status")}
-                className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
-              >
+        <Panel padding="md">
+          <div className="space-y-5">
+            <h2 className={sectionTitle}>Metadata</h2>
+
+            <div className="space-y-1.5">
+              <label className={fieldLabel}>Status</label>
+              <select {...register("status")} className={selectControl}>
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
                 <option value="archived">Archived</option>
@@ -199,36 +197,32 @@ export default function PostFormPage() {
               )}
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-sm font-medium text-gray-700">Cover Image</label>
+            <div className="space-y-1.5">
+              <label className={fieldLabel}>Cover image</label>
               <input
                 type="file"
                 accept="image/*"
                 onChange={(e) => setCoverImageFile(e.target.files?.[0] || null)}
-                className="block w-full text-sm text-gray-500 file:mr-4 file:rounded-lg file:border-0 file:bg-primary-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary-700 hover:file:bg-primary-100"
+                className="block w-full cursor-pointer text-sm text-slate-500 file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-ieee-blue hover:file:bg-brand-100"
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-sm font-medium text-gray-700">Tags</label>
+            <div className="space-y-1.5">
+              <label className={fieldLabel}>Tags</label>
               <input
                 type="text"
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
                 placeholder="Enter tags separated by commas"
-                className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                className={fieldControl}
               />
-              <p className="text-xs text-gray-500">e.g., technology, ieee, workshop</p>
+              <p className="text-xs text-slate-500">e.g., technology, ieee, workshop</p>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </Panel>
 
         <div className="flex items-center justify-end gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.push("/dashboard/posts")}
-          >
+          <Button href="/dashboard/posts" variant="outline">
             Cancel
           </Button>
           <Button type="submit" loading={submitting}>

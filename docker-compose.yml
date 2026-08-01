@@ -113,8 +113,6 @@ services:
       AUTH_TRUST_HOST: "true"
       DATABASE_URL: postgresql://${DB_USER:-ieee_ncit}:${DB_PASS:-ieee_ncit_secret}@postgres:5432/${DB_NAME:-ieee_ncit}
       AUTH_SECRET: ${AUTH_SECRET:-dev-secret-change-me-in-production-32chars}
-      AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
-      AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
       RUSTFS_ENDPOINT: http://rustfs:9000
       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-minioadmin}
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-minioadmin}

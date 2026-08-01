@@ -1,56 +1,81 @@
 import { getMenusWithItems, saveMenuItem, deleteMenuItem } from "@/lib/actions/menus";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PageHeader, Panel, EmptyState } from "@/components/dashboard";
 
 export const dynamic = "force-dynamic";
+
+const sectionTitle = "font-display text-base font-semibold text-ieee-navy";
 
 export default async function MenusPage() {
   const menus = await getMenusWithItems();
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-ieee-navy">Menus</h1>
-        <p className="text-sm text-slate-500">Edit primary and footer navigation</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Menus"
+        description="Edit primary and footer navigation links."
+      />
 
-      {menus.map((menu) => (
-        <section key={menu.id} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-semibold capitalize text-ieee-navy">
-            {menu.location} — {menu.name}
-          </h2>
+      {menus.length === 0 ? (
+        <Panel>
+          <EmptyState
+            title="No menus configured"
+            description="Menus will appear here once they are seeded for the site."
+          />
+        </Panel>
+      ) : (
+        menus.map((menu) => (
+          <Panel key={menu.id} padding="md">
+            <div className="space-y-5">
+              <div>
+                <h2 className={`${sectionTitle} capitalize`}>
+                  {menu.location} — {menu.name}
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Add, reorder, or remove links for this menu.
+                </p>
+              </div>
 
-          <ul className="divide-y rounded-lg border">
-            {menu.items.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
-                <div>
-                  <span className="font-medium">{item.label}</span>
-                  <span className="ml-2 font-mono text-xs text-slate-400">{item.href}</span>
-                </div>
-                <form
-                  action={async () => {
-                    "use server";
-                    await deleteMenuItem(item.id);
-                  }}
-                >
-                  <Button type="submit" variant="ghost" size="sm">Remove</Button>
-                </form>
-              </li>
-            ))}
-            {menu.items.length === 0 && (
-              <li className="px-4 py-6 text-center text-slate-400">No items yet</li>
-            )}
-          </ul>
+              {menu.items.length === 0 ? (
+                <EmptyState title="No items yet" description="Add a label and path below." />
+              ) : (
+                <ul className="divide-y divide-[var(--dash-border)]">
+                  {menu.items.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm first:pt-0 last:pb-0"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-medium text-ieee-navy">{item.label}</span>
+                        <span className="ml-2 font-mono text-xs text-slate-400">{item.href}</span>
+                      </div>
+                      <form
+                        action={async () => {
+                          "use server";
+                          await deleteMenuItem(item.id);
+                        }}
+                      >
+                        <Button type="submit" variant="ghost" size="sm">
+                          Remove
+                        </Button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
-          <form action={saveMenuItem} className="grid gap-3 sm:grid-cols-4">
-            <input type="hidden" name="menuId" value={menu.id} />
-            <Input name="label" placeholder="Label" required />
-            <Input name="href" placeholder="/path" required />
-            <Input name="displayOrder" type="number" defaultValue={menu.items.length} />
-            <Button type="submit">Add Item</Button>
-          </form>
-        </section>
-      ))}
+              <form action={saveMenuItem} className="grid gap-3 sm:grid-cols-4">
+                <input type="hidden" name="menuId" value={menu.id} />
+                <Input name="label" placeholder="Label" required />
+                <Input name="href" placeholder="/path" required />
+                <Input name="displayOrder" type="number" defaultValue={menu.items.length} />
+                <Button type="submit">Add Item</Button>
+              </form>
+            </div>
+          </Panel>
+        ))
+      )}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { FadeIn } from "@/components/motion";
 import BranchLogo from "@/components/branding/BranchLogo";
+import IEEEDiamond from "@/components/branding/IEEEDiamond";
 import { clubConfig } from "@/config/club.config";
 
 type HeroProps = {
@@ -80,14 +81,14 @@ export function HeroMotion({ headline, subheadline, primaryCta, secondaryCta }: 
 
         <motion.div
           aria-hidden
-          className="relative hidden min-h-[18rem] lg:col-span-5 lg:block"
+          className="relative hidden min-h-[22rem] lg:col-span-5 lg:block xl:min-h-[26rem]"
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="absolute inset-6 rounded-full bg-[radial-gradient(circle_at_center,rgba(0,181,226,0.18),transparent_65%)]" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <BranchLogo className="h-56 w-56 opacity-[0.18] xl:h-64 xl:w-64" />
+          <div className="absolute inset-4 rounded-full bg-[radial-gradient(circle_at_center,rgba(0,181,226,0.18),transparent_65%)]" />
+          <div className="absolute inset-0 flex items-center justify-center overflow-visible">
+            <IEEEDiamond className="h-72 w-72 opacity-[0.16] xl:h-80 xl:w-80" alt="" />
           </div>
         </motion.div>
       </div>
