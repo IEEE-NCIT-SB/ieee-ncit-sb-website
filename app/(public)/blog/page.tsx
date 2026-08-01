@@ -172,8 +172,8 @@ export default async function BlogPage({
  className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500"
                         />
                       ) : (
- <div className="w-full h-full bg-gradient-to-br from-ieee-blue/90 to-ieee-navy flex items-center justify-center">
- <BookOpen className="h-12 w-12 text-white/40" />
+                        <div className="flex h-full w-full items-center justify-center bg-brand-50">
+                          <BookOpen className="h-12 w-12 text-ieee-blue/40" />
                         </div>
                       )}
  <span className="absolute bottom-3 left-3 bg-white/95 backdrop-blur text-ieee-navy text-[9px] font-bold px-2 py-0.5 rounded shadow uppercase font-mono tracking-wider">

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="IEEE NCIT Student Branch">
+  <!-- Transparent outside circle -->
+  <circle cx="100" cy="100" r="100" fill="#00629B"/>
+
+  <!-- IEEE diamond emblem (left of IEEE word) -->
+  <g transform="translate(28, 42)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 2 L42 22 L22 42 L2 22 Z" stroke-width="2.2"/>
+    <line x1="22" y1="8" x2="22" y2="36" stroke-width="2.4"/>
+    <path d="M10 20 C14 12, 30 12, 34 20" stroke-width="2"/>
+    <path d="M10 24 C14 32, 30 32, 34 24" stroke-width="2"/>
+    <polygon points="22,10 25.5,14 22,18" fill="#FFFFFF" stroke="none"/>
+    <polygon points="22,34 18.5,30 22,26" fill="#FFFFFF" stroke="none"/>
+  </g>
+
+  <!-- IEEE wordmark -->
+  <text
+    x="78"
+    y="74"
+    fill="#FFFFFF"
+    font-family="Montserrat, Figtree, Arial Black, Helvetica, Arial, sans-serif"
+    font-size="28"
+    font-weight="800"
+    letter-spacing="-0.5"
+  >IEEE</text>
+
+  <!-- Divider -->
+  <line x1="36" y1="100" x2="164" y2="100" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- NCIT -->
+  <text
+    x="100"
+    y="132"
+    fill="#FFFFFF"
+    font-family="Montserrat, Figtree, Helvetica, Arial, sans-serif"
+    font-size="26"
+    font-weight="600"
+    letter-spacing="2"
+    text-anchor="middle"
+  >NCIT</text>
+
+  <!-- IEEE Student Branch -->
+  <text
+    x="100"
+    y="156"
+    fill="#FFFFFF"
+    font-family="Montserrat, Figtree, Helvetica, Arial, sans-serif"
+    font-size="11"
+    font-weight="500"
+    letter-spacing="0.4"
+    text-anchor="middle"
+  >IEEE Student Branch</text>
+</svg>
