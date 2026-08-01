@@ -10,16 +10,12 @@ import { RichTextEditor } from "@/components/editor/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageHeader, Panel } from "@/components/dashboard";
+import { ui } from "@/lib/design";
 import type { z } from "zod";
 
 type PostFormData = z.infer<typeof insertPostSchema>;
 
-const fieldLabel = "block text-sm font-medium text-ieee-navy";
-const fieldControl =
-  "block w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-slate-400 focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan";
-const selectControl =
-  "block w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2 text-sm shadow-sm transition-colors focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan";
-const sectionTitle = "font-display text-base font-semibold text-ieee-navy";
+const { fieldLabel, fieldControl, selectControl, sectionTitle } = ui;
 
 export default function PostFormPage() {
   const params = useParams();
@@ -144,7 +140,7 @@ export default function PostFormPage() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Panel padding="md">
-          <div className="space-y-5">
+          <div className="space-y-6">
             <h2 className={sectionTitle}>Basic information</h2>
 
             <Input label="Title" {...register("title")} error={errors.title?.message} />
@@ -182,7 +178,7 @@ export default function PostFormPage() {
         </Panel>
 
         <Panel padding="md">
-          <div className="space-y-5">
+          <div className="space-y-6">
             <h2 className={sectionTitle}>Metadata</h2>
 
             <div className="space-y-1.5">
@@ -203,7 +199,7 @@ export default function PostFormPage() {
                 type="file"
                 accept="image/*"
                 onChange={(e) => setCoverImageFile(e.target.files?.[0] || null)}
-                className="block w-full cursor-pointer text-sm text-slate-500 file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-ieee-blue hover:file:bg-brand-100"
+                className={ui.fileControl}
               />
             </div>
 
@@ -216,7 +212,7 @@ export default function PostFormPage() {
                 placeholder="Enter tags separated by commas"
                 className={fieldControl}
               />
-              <p className="text-xs text-slate-500">e.g., technology, ieee, workshop</p>
+              <p className={ui.fieldHint}>e.g., technology, ieee, workshop</p>
             </div>
           </div>
         </Panel>

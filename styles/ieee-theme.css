@@ -1,28 +1,29 @@
-/* IEEE brand on Astryx Stone — override real token names (not --astryx-*) */
+/**
+ * Astryx Stone → IEEE brand bridge
+ * ------------------------------------------------------------------
+ * Overrides Astryx theme variables. Brand hex lives in styles/tokens/colors.css;
+ * keep this file thin — map Astryx names to IEEE tokens only.
+ */
+
 @layer astryx-theme {
   :root,
   html[data-theme="light"],
   html[data-astryx-theme="stone"] {
     color-scheme: light;
 
-    --ieee-blue: #00629b;
-    --ieee-navy: #002855;
-    --ieee-cyan: #00b5e2;
-    --ieee-gold: #c5a059;
-
-    /* Interactive / brand */
-    --color-accent: #00629b;
-    --color-accent-muted: #00629b14;
+    /* Interactive / brand — pull from central tokens */
+    --color-accent: var(--ieee-blue);
+    --color-accent-muted: color-mix(in srgb, var(--ieee-blue) 8%, transparent);
     --color-on-accent: #ffffff;
-    --color-text-accent: #00629b;
+    --color-text-accent: var(--ieee-blue);
 
-    /* Keep stone warm body; nudge card/surface to clean light */
-    --color-background-body: #f7f6f3;
-    --color-background-surface: #ffffff;
-    --color-background-card: #ffffff;
-    --color-background-muted: #f1efe9;
+    /* Surfaces */
+    --color-background-body: var(--color-bg-body);
+    --color-background-surface: var(--color-bg-surface);
+    --color-background-card: var(--color-bg-surface);
+    --color-background-muted: var(--color-bg-muted);
 
     /* Focus / links */
-    --color-focus-ring: #00b5e2;
+    --color-focus-ring: var(--ieee-cyan);
   }
 }

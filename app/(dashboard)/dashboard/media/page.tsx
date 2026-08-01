@@ -2,11 +2,11 @@ import { listMedia, uploadMedia, deleteMedia } from "@/lib/actions/media";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageHeader, Panel, EmptyState } from "@/components/dashboard";
+import { ui } from "@/lib/design";
 
 export const dynamic = "force-dynamic";
 
-const fieldLabel = "mb-1.5 block text-sm font-medium text-ieee-navy";
-const sectionTitle = "font-display text-base font-semibold text-ieee-navy";
+const { fieldLabel, sectionTitle } = ui;
 
 export default async function MediaLibraryPage({
   searchParams,
@@ -29,7 +29,7 @@ export default async function MediaLibraryPage({
             "use server";
             await uploadMedia(fd);
           }}
-          className="space-y-5"
+          className="space-y-6"
         >
           <h2 className={sectionTitle}>Upload image</h2>
           <div className="flex flex-wrap items-end gap-4">

@@ -8,11 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { updateSetting, deleteSetting } from "@/lib/actions/settings";
 import { PageHeader, Panel, EmptyState } from "@/components/dashboard";
+import { ui } from "@/lib/design";
 
-const fieldLabel = "mb-1.5 block text-sm font-medium text-ieee-navy";
-const fieldControl =
-  "block w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2 text-sm shadow-sm transition-colors focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan";
-const sectionTitle = "font-display text-base font-semibold text-ieee-navy";
+const { fieldLabel, fieldControl, sectionTitle } = ui;
 
 export default async function SettingsPage() {
   const session = await auth();
@@ -32,7 +30,7 @@ export default async function SettingsPage() {
       />
 
       <Panel padding="md">
-        <div className="space-y-5">
+        <div className="space-y-6">
           <h2 className={sectionTitle}>All settings</h2>
 
           {allSettings.length === 0 ? (
@@ -75,7 +73,7 @@ export default async function SettingsPage() {
       </Panel>
 
       <Panel padding="md">
-        <div className="space-y-5">
+        <div className="space-y-6">
           <div>
             <h2 className={sectionTitle}>Add new setting</h2>
             <p className="mt-1 text-sm text-slate-500">Create a new key-value pair.</p>

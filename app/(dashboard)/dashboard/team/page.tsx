@@ -13,7 +13,7 @@ export default async function DashboardTeamPage() {
   const rows = await db.select().from(teamMembers).orderBy(asc(teamMembers.displayOrder));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Team"
         description="Manage executive committee members shown on the public site."

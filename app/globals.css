@@ -1,16 +1,51 @@
+/**
+ * IEEE NCIT — global styles
+ * ------------------------------------------------------------------
+ * Token pipeline (change density/type/color in ONE place):
+ *   styles/tokens/density.css
+ *   styles/tokens/type.css      ← Comfortable text-* scale
+ *   styles/tokens/colors.css
+ *
+ * Then theme bridges + app chrome below.
+ */
+
 @import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Montserrat:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "@astryxdesign/core/reset.css";
 @import "@astryxdesign/core/astryx.css";
 @import "@astryxdesign/theme-stone/theme.css";
+@import "../styles/tokens/index.css";
 @import "../styles/ieee-theme.css";
 @import "../styles/dashboard.css";
 @import "@astryxdesign/core/tailwind-theme.css";
 @import "tailwindcss";
 
+/**
+ * Tailwind color + font bridge.
+ * Type SIZE values live in styles/tokens/type.css (--type-*).
+ * Bridge them here (after Tailwind) so text-sm / text-base stay Comfortable site-wide.
+ */
 @theme {
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Montserrat", "Figtree", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
+
+  /* Comfortable / Large — maps utilities → central --type-* tokens */
+  --text-xs: var(--type-xs);
+  --text-xs--line-height: var(--leading-tight);
+  --text-sm: var(--type-sm);
+  --text-sm--line-height: var(--leading-body);
+  --text-base: var(--type-base);
+  --text-base--line-height: var(--leading-body);
+  --text-lg: var(--type-lg);
+  --text-lg--line-height: var(--leading-body);
+  --text-xl: var(--type-xl);
+  --text-xl--line-height: var(--leading-tight);
+  --text-2xl: var(--type-2xl);
+  --text-2xl--line-height: var(--leading-tight);
+  --text-3xl: var(--type-3xl);
+  --text-3xl--line-height: var(--leading-tight);
+  --text-4xl: var(--type-4xl);
+  --text-4xl--line-height: var(--leading-tight);
 
   /* IEEE brand scale — keep names that existing pages use */
   --color-ieee-blue: #00629B;
@@ -56,29 +91,36 @@
 html {
   scroll-behavior: smooth;
   color-scheme: light;
+  /* Root size anchors rem; Comfortable body = 17px */
+  font-size: 100%;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--color-background-body, #f7f6f3);
-  color: var(--color-text-primary, #1c1917);
+  font-size: var(--type-base);
+  line-height: var(--leading-body);
+  background-color: var(--color-background-body, var(--color-bg-body));
+  color: var(--color-text-primary, var(--color-text));
 }
 
+/* TipTap / rich text — sizes follow central type tokens */
 .ProseMirror {
   outline: none;
   min-height: 200px;
   padding: 1rem;
+  font-size: var(--type-base);
+  line-height: var(--leading-body);
 }
 
 .ProseMirror p { margin-bottom: 0.75rem; }
-.ProseMirror h1 { font-size: 2rem; font-weight: 700; margin-bottom: 1rem; }
-.ProseMirror h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.75rem; }
-.ProseMirror h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; }
+.ProseMirror h1 { font-size: var(--type-3xl); font-weight: 700; margin-bottom: 1rem; }
+.ProseMirror h2 { font-size: var(--type-2xl); font-weight: 600; margin-bottom: 0.75rem; }
+.ProseMirror h3 { font-size: var(--type-xl); font-weight: 600; margin-bottom: 0.5rem; }
 .ProseMirror ul, .ProseMirror ol { padding-left: 1.5rem; margin-bottom: 0.75rem; }
 .ProseMirror li { margin-bottom: 0.25rem; }
-.ProseMirror a { color: #00629B; text-decoration: underline; }
+.ProseMirror a { color: var(--ieee-blue); text-decoration: underline; }
 .ProseMirror blockquote {
-  border-left: 4px solid #00629B;
+  border-left: 4px solid var(--ieee-blue);
   padding-left: 1rem;
   margin-left: 0;
   color: #78716c;
@@ -102,16 +144,16 @@ body {
   background: #f5f5f4;
   padding: 0.125rem 0.375rem;
   border-radius: 0.25rem;
-  font-size: 0.875rem;
+  font-size: var(--type-sm);
 }
 .ProseMirror pre code {
   background: transparent;
   padding: 0;
 }
 
-.prose-ieee a { color: #00629B; }
+.prose-ieee a { color: var(--ieee-blue); }
 .prose-ieee img { max-width: 100%; height: auto; border-radius: 0.5rem; }
-.prose-ieee h1, .prose-ieee h2, .prose-ieee h3 { color: #002855; }
+.prose-ieee h1, .prose-ieee h2, .prose-ieee h3 { color: var(--ieee-navy); }
 
 @keyframes ticker {
   0% { transform: translate3d(0, 0, 0); }

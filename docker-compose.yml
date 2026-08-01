@@ -111,6 +111,7 @@ services:
       PORT: "3000"
       HOSTNAME: "0.0.0.0"
       AUTH_TRUST_HOST: "true"
+      AUTH_URL: ${AUTH_URL:-${NEXT_PUBLIC_APP_URL:-http://localhost:3000}}
       DATABASE_URL: postgresql://${DB_USER:-ieee_ncit}:${DB_PASS:-ieee_ncit_secret}@postgres:5432/${DB_NAME:-ieee_ncit}
       AUTH_SECRET: ${AUTH_SECRET:-dev-secret-change-me-in-production-32chars}
       RUSTFS_ENDPOINT: http://rustfs:9000

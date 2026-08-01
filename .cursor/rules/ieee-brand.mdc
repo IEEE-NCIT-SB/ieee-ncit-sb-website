@@ -1,0 +1,15 @@
+---
+description: Follow IEEE Brand Experience digital guidelines and repo AGENTS.md for all UI/brand work.
+alwaysApply: true
+---
+
+# IEEE brand + AGENTS.md
+
+Before changing public or admin UI, branding, colors, typography, buttons, or chrome:
+
+1. Read and follow root [`AGENTS.md`](../../AGENTS.md).
+2. Official palette & visual rules: https://brand-experience.ieee.org/guidelines/digital/style-guide/branding-visual-elements/#colorpalette
+3. Use tokens `ieee-blue` (`#00629B`), `ieee-navy` (`#002855`), `ieee-cyan` (`#00B5E2`) — do not invent off-palette brand colors.
+4. Prefer 2–3 dominant IEEE colors; WCAG contrast ≥ 4.5:1 for normal text.
+5. **Density is Comfortable / Large site-wide** — change sizes in `styles/tokens/` (`type.css`, `density.css`, `colors.css`), not per-page hacks. Shared class recipes: `@/lib/design`.
+6. Admin CMS also follows `design-system/ieee-ncit-admin/MASTER.md`.

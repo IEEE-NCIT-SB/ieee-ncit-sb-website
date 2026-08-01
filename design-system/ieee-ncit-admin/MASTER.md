@@ -2,9 +2,11 @@
 
 **Reading:** CMS admin for IEEE Student Branch officers — institutional, trust-first, productive. Not marketing.
 
-**Dials:** Variance 3 · Motion 2 · Density 6
+**Dials:** Variance 3 · Motion 2 · Density **4 (Comfortable / Large)** — body ≥16–17px, generous row padding. Not compact. **Same density as the public site** — tokens in `styles/tokens/`, not admin-only overrides.
 
 ## Brand lock (do not drift)
+
+Follow root [`AGENTS.md`](../../AGENTS.md) and the [IEEE digital color palette](https://brand-experience.ieee.org/guidelines/digital/style-guide/branding-visual-elements/#colorpalette).
 
 Keep existing public-site fonts and IEEE palette. Do **not** switch to Fira, Inter, glassmorphism, purple gradients, or dark-mode-first admin.
 
@@ -14,7 +16,7 @@ Keep existing public-site fonts and IEEE palette. Do **not** switch to Fira, Int
 | Navy / text strong | `#002855` (`ieee-navy`) |
 | Accent / focus | `#00B5E2` (`ieee-cyan`) |
 | Gold (rare, status) | `#C5A059` (`ieee-gold`) |
-| Body bg | `#F4F6F8` (`dash-bg`) |
+| Body bg | `#F4F6F8` (`dash-bg` → `styles/tokens/colors.css`) |
 | Surface | `#FFFFFF` |
 | Muted surface | `#EEF2F6` |
 | Border | `#D8DEE6` |
@@ -23,7 +25,9 @@ Keep existing public-site fonts and IEEE palette. Do **not** switch to Fira, Int
 | Success | `#15803D` |
 | Warning | `#B45309` |
 
-**Type:** Montserrat (`font-display`) for page titles · Figtree (`font-sans`) for UI · JetBrains Mono for IDs/slugs only.
+**Type:** Montserrat (`font-display`) for page titles · Figtree (`font-sans`) for UI · JetBrains Mono for IDs/slugs only. Sizes from `styles/tokens/type.css`.
+
+**Forms:** import `{ ui } from "@/lib/design"` — do not copy local `fieldLabel` / `fieldControl` strings.
 
 ## Layout
 
@@ -41,9 +45,9 @@ Keep existing public-site fonts and IEEE palette. Do **not** switch to Fira, Int
 - **Admin is its own app shell** — never wrap `/dashboard` in public `SiteChrome` (no utility bar, public header, or HOME/EVENTS blue nav).
 - Full-viewport (`100vh`) admin; soft gray canvas (`dash-bg`), white panels.
 - Side nav: white surface, navy text, selected = left cyan bar + brand-50 fill.
-- Page rhythm: `space-y-5`, content max readable width for forms (`max-w-3xl`), full width for tables.
-- Compact StatCards (label + number only — no tall empty cards).
-- No cards-in-cards. One panel per section. Tables sit in a single bordered surface.
+- Page rhythm: `space-y-6`, content max readable width for forms (`max-w-3xl`), full width for tables.
+- Comfortable StatCards (readable label + large number — room to breathe).
+- No cards-in-cards. One panel per section. Tables sit in a single bordered surface with Large row type.
 
 ## Components (use shared primitives)
 

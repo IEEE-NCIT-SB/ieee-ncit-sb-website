@@ -18,10 +18,11 @@ const variantClass: Record<LegacyVariant, string> = {
   danger: "bg-red-600 text-white hover:bg-red-700 border border-transparent",
 };
 
+/** Comfortable sizes — scale comes from styles/tokens/type.css */
 const sizeClass: Record<LegacySize, string> = {
-  sm: "h-8 px-3 text-xs rounded-lg gap-1.5",
-  md: "h-10 px-4 text-sm rounded-xl gap-2",
-  lg: "h-12 px-6 text-sm rounded-xl gap-2 sm:text-base",
+  sm: "min-h-9 h-9 px-3.5 text-sm rounded-lg gap-1.5",
+  md: "min-h-11 h-11 px-5 text-base rounded-xl gap-2",
+  lg: "min-h-12 h-12 px-6 text-base rounded-xl gap-2 sm:text-lg",
 };
 
 export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color"> {

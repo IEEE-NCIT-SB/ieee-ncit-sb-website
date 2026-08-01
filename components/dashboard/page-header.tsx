@@ -15,20 +15,22 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between",
+        "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between",
         className,
       )}
     >
-      <div className="min-w-0 space-y-1">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-ieee-navy">
+      <div className="min-w-0 space-y-1.5">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ieee-navy sm:text-[2rem]">
           {title}
         </h1>
         {description ? (
-          <div className="max-w-2xl text-sm text-slate-500">{description}</div>
+          <div className="max-w-2xl text-base leading-relaxed text-slate-500">
+            {description}
+          </div>
         ) : null}
       </div>
       {actions ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5">{actions}</div>
       ) : null}
     </div>
   );

@@ -4,13 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PageHeader, Panel } from "@/components/dashboard";
+import { ui } from "@/lib/design";
 
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ id: string }> };
 
-const fieldLabel = "mb-1.5 block text-sm font-medium text-ieee-navy";
-const sectionTitle = "font-display text-base font-semibold text-ieee-navy";
+const { fieldLabel, sectionTitle } = ui;
 
 export default async function EditTeamMemberPage({ params }: Props) {
   const { id } = await params;
@@ -34,7 +34,7 @@ export default async function EditTeamMemberPage({ params }: Props) {
         {!isNew && <input type="hidden" name="id" value={member!.id} />}
 
         <Panel padding="md">
-          <div className="space-y-5">
+          <div className="space-y-6">
             <h2 className={sectionTitle}>Profile</h2>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -67,7 +67,7 @@ export default async function EditTeamMemberPage({ params }: Props) {
         </Panel>
 
         <Panel padding="md">
-          <div className="space-y-5">
+          <div className="space-y-6">
             <h2 className={sectionTitle}>Display & links</h2>
 
             <div className="grid gap-4 sm:grid-cols-3">

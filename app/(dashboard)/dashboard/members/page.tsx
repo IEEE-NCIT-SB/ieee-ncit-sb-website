@@ -34,7 +34,7 @@ export default async function MembersPage({
   });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Members"
         description="Browse branch members and manage roles when you have admin access."

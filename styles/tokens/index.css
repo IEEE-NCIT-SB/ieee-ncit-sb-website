@@ -1,0 +1,16 @@
+/**
+ * Design tokens — entry point
+ * ------------------------------------------------------------------
+ * Import order matters: density → type → colors.
+ * Wired from app/globals.css. Do not import individual token files
+ * from components; change values here (or in the files below).
+ *
+ * Structure:
+ *   density.css  — comfortable padding, control sizes, rhythm
+ *   type.css     — site-wide type scale + Tailwind text-* bridge
+ *   colors.css   — IEEE palette + admin (--dash-*) aliases
+ */
+
+@import "./density.css";
+@import "./type.css";
+@import "./colors.css";

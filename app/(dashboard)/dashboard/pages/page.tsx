@@ -13,7 +13,7 @@ export default async function DashboardPagesPage() {
   const rows = await db.select().from(pages).orderBy(desc(pages.updatedAt));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Pages"
         description="Manage static CMS pages published on the site."

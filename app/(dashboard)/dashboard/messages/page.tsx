@@ -10,7 +10,7 @@ export default async function MessagesPage() {
   const messages = await listMessages(false);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Messages"
         description="Inbox for contact form submissions from the public site."

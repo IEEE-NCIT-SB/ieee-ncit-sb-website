@@ -1,6 +1,6 @@
 ---
 description: IEEE NCIT admin dashboard UI — follow the admin design system when editing dashboard pages or components.
-globs: app/(dashboard)/**/*,components/dashboard/**/*,components/layouts/dashboard-layout.tsx,styles/dashboard.css
+globs: app/(dashboard)/**/*,components/dashboard/**/*,components/layouts/dashboard-layout.tsx,styles/dashboard.css,styles/tokens/**/*,lib/design/**/*
 alwaysApply: false
 ---
 
@@ -11,8 +11,9 @@ Read `design-system/ieee-ncit-admin/MASTER.md` before changing dashboard UI.
 ## Must
 
 - Use primitives from `@/components/dashboard` (`PageHeader`, `Panel`, `StatCard`, `DataTable`, `EmptyState`, `QuickAction`).
+- Use `@/lib/design` (`ui.fieldLabel`, `ui.fieldControl`, …) for form field classes — do not re-declare local `const fieldLabel = "…"`.
 - Colors: `ieee-navy`, `ieee-blue`, `ieee-cyan`, brand scale — not generic `gray-900` stacks.
-- Type: `font-display` for titles, `font-sans` for body.
+- Type/density: Comfortable / Large from `styles/tokens/` (same site-wide scale as public UI).
 - Tables use `DataTable` inside `Panel`; empty lists use `EmptyState` with a create CTA.
 - Lucide icons only; no emoji.
 
@@ -20,5 +21,6 @@ Read `design-system/ieee-ncit-admin/MASTER.md` before changing dashboard UI.
 
 - Wrap `/dashboard` in public `SiteChrome` (no IEEE utility bar, public header, or HOME/EVENTS nav on admin).
 - Glassmorphism, purple gradients, dark-mode-first chrome, nested cards.
+- Compact/small type overrides that fight `styles/tokens/type.css`.
 - Change auth, RBAC, or server data logic while restyling.
 - Invent new one-off table/header markup that duplicates the primitives.

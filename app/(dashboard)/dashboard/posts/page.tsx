@@ -22,7 +22,7 @@ export default async function PostsPage() {
   });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Blog Posts"
         description="Draft and publish blog posts and announcements."

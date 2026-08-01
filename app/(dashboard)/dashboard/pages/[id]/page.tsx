@@ -4,17 +4,13 @@ import { FormRichTextEditor } from "@/components/editor/form-rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageHeader, Panel } from "@/components/dashboard";
+import { ui } from "@/lib/design";
 
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ id: string }> };
 
-const fieldLabel = "mb-1.5 block text-sm font-medium text-ieee-navy";
-const fieldControl =
-  "w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2 text-sm transition-colors focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan";
-const selectControl =
-  "w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2 text-sm transition-colors focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan";
-const sectionTitle = "font-display text-base font-semibold text-ieee-navy";
+const { fieldLabel, fieldControl, selectControl, sectionTitle } = ui;
 
 export default async function EditPagePage({ params }: Props) {
   const { id } = await params;
@@ -38,7 +34,7 @@ export default async function EditPagePage({ params }: Props) {
         {!isNew && <input type="hidden" name="id" value={page!.id} />}
 
         <Panel padding="md">
-          <div className="space-y-5">
+          <div className="space-y-6">
             <h2 className={sectionTitle}>Content</h2>
 
             <div>
@@ -64,7 +60,7 @@ export default async function EditPagePage({ params }: Props) {
         </Panel>
 
         <Panel padding="md">
-          <div className="space-y-5">
+          <div className="space-y-6">
             <h2 className={sectionTitle}>SEO & status</h2>
 
             <div className="grid gap-4 sm:grid-cols-2">

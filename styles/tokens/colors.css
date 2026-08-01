@@ -1,0 +1,34 @@
+/**
+ * Color tokens — IEEE Brand Experience digital palette
+ * ------------------------------------------------------------------
+ * Official source:
+ * https://brand-experience.ieee.org/guidelines/digital/style-guide/branding-visual-elements/#colorpalette
+ *
+ * Prefer 2–3 dominant colors. Prefer token names over raw hex in components.
+ * Admin chrome aliases (--dash-*) map here so one edit updates CMS surfaces.
+ */
+
+:root {
+  /* Primary IEEE web colors */
+  --ieee-blue: #00629b;
+  --ieee-navy: #002855;
+  --ieee-cyan: #00b5e2;
+  --ieee-gold: #c5a059; /* heritage accent — use sparingly */
+
+  /* Surfaces (public + shared) */
+  --color-bg-body: #f7f6f3;
+  --color-bg-surface: #ffffff;
+  --color-bg-muted: #f1efe9;
+  --color-border-ui: #d8dee6;
+  --color-text: #0f172a;
+  --color-text-muted: #64748b;
+
+  /* Admin CMS surfaces — aliases of the shared set */
+  --dash-bg: #f4f6f8;
+  --dash-surface: var(--color-bg-surface);
+  --dash-muted: #eef2f6;
+  --dash-border: var(--color-border-ui);
+  --dash-text: var(--color-text);
+  --dash-text-muted: var(--color-text-muted);
+  --dash-rail: var(--rail-width);
+}

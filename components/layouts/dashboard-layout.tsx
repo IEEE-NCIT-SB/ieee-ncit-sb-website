@@ -47,7 +47,7 @@ const links: {
 ];
 
 const topActionClass =
-  "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-1";
+  "inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-1";
 
 const navFocusClass =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-1";
@@ -79,7 +79,7 @@ function NavLink({
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative z-10 flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150",
+        "relative z-10 flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-base font-medium transition-colors duration-150",
         navFocusClass,
         active
           ? "bg-brand-50 font-semibold text-ieee-blue shadow-[inset_3px_0_0_0_var(--color-ieee-cyan,#00B5E2)]"
@@ -87,7 +87,7 @@ function NavLink({
       )}
     >
       <Icon
-        className={cn("h-4 w-4 shrink-0", active ? "text-ieee-cyan" : "text-slate-500")}
+        className={cn("h-5 w-5 shrink-0", active ? "text-ieee-cyan" : "text-slate-500")}
         aria-hidden
       />
       <span className="truncate">{label}</span>
@@ -112,17 +112,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="dash dash-canvas isolate">
-      <header className="relative z-30 flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[var(--dash-border,#d8dee6)] bg-white px-3 sm:px-5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <BranchLogo className="h-7 w-7 shrink-0" />
+      <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--dash-border,#d8dee6)] bg-white px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <BranchLogo className="h-8 w-8 shrink-0" />
           <div className="min-w-0 leading-tight">
-            <p className="truncate font-display text-sm font-bold text-ieee-navy">
+            <p className="truncate font-display text-base font-bold text-ieee-navy">
               IEEE NCIT Admin
             </p>
-            <p className="text-[11px] font-medium text-slate-500">{roleLabel(role)}</p>
+            <p className="text-xs font-medium text-slate-500">{roleLabel(role)}</p>
           </div>
         </div>
-        <div className="relative z-30 flex shrink-0 items-center gap-0.5 sm:gap-1">
+        <div className="relative z-30 flex shrink-0 items-center gap-1 sm:gap-1.5">
           <Link
             href="/"
             className={cn(
@@ -130,17 +130,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               "text-ieee-blue hover:bg-brand-50",
             )}
           >
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            <ExternalLink className="h-4 w-4" aria-hidden />
             <span className="hidden sm:inline">View site</span>
           </Link>
           <Link
             href="/profile"
             className={cn(
               topActionClass,
-              "max-w-[11rem] text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy",
+              "max-w-[12rem] text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy",
             )}
           >
-            <User className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <User className="h-4 w-4 shrink-0" aria-hidden />
             <span className="hidden min-w-0 truncate sm:inline">{displayName}</span>
           </Link>
           <button
@@ -151,18 +151,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               "text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy",
             )}
           >
-            <LogOut className="h-3.5 w-3.5" aria-hidden />
+            <LogOut className="h-4 w-4" aria-hidden />
             <span className="hidden sm:inline">Sign out</span>
           </button>
         </div>
       </header>
 
       <div className="dash-shell-body relative z-0 flex min-h-0 flex-1">
-        <aside className="relative z-10 hidden w-[var(--dash-rail,240px)] shrink-0 flex-col overflow-y-auto border-r border-[var(--dash-border,#d8dee6)] bg-white md:flex">
-          <nav className="flex flex-col gap-5 p-3" aria-label="Dashboard">
+        <aside className="relative z-10 hidden w-[var(--dash-rail,260px)] shrink-0 flex-col overflow-y-auto border-r border-[var(--dash-border,#d8dee6)] bg-white md:flex">
+          <nav className="flex flex-col gap-6 p-4" aria-label="Dashboard">
             {overview.length > 0 && (
-              <div className="space-y-0.5">
-                <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              <div className="space-y-1">
+                <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">
                   Overview
                 </p>
                 {overview.map((link) => (
@@ -177,8 +177,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               </div>
             )}
             {content.length > 0 && (
-              <div className="space-y-0.5">
-                <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              <div className="space-y-1">
+                <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">
                   Content
                 </p>
                 {content.map((link) => (
@@ -193,8 +193,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               </div>
             )}
             {manage.length > 0 && (
-              <div className="space-y-0.5">
-                <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              <div className="space-y-1">
+                <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">
                   Manage
                 </p>
                 {manage.map((link) => (
@@ -213,7 +213,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
         <div className="relative z-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-[var(--dash-bg,#f4f6f8)]">
           <nav
-            className="dash-mobile-nav flex shrink-0 gap-1 overflow-x-auto border-b border-[var(--dash-border,#d8dee6)] bg-white px-2 py-1.5 md:hidden"
+            className="dash-mobile-nav flex shrink-0 gap-1.5 overflow-x-auto border-b border-[var(--dash-border,#d8dee6)] bg-white px-3 py-2 md:hidden"
             aria-label="Dashboard"
           >
             {visible.map((link) => {
@@ -225,20 +225,20 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors duration-150",
+                    "inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors duration-150",
                     navFocusClass,
                     active
                       ? "bg-brand-50 text-ieee-blue shadow-[inset_0_-2px_0_0_var(--color-ieee-cyan,#00B5E2)]"
                       : "text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy",
                   )}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden />
                   {link.label}
                 </Link>
               );
             })}
           </nav>
-          <div className="px-4 py-5 sm:px-6 sm:py-6">{children}</div>
+          <div className="px-5 py-6 sm:px-8 sm:py-8">{children}</div>
         </div>
       </div>
     </div>

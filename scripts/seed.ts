@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "../lib/db/schema";
+import { hashPassword } from "../lib/auth/password";
 
 const databaseUrl =
   process.env.DATABASE_URL ||
@@ -12,6 +14,10 @@ const queryClient = postgres(databaseUrl);
 const db = drizzle(queryClient, { schema });
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+
+/** Local/dev default passwords (override with SEED_ADMIN_PASSWORD / SEED_OFFICER_PASSWORD). */
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || "admin123";
+const OFFICER_PASSWORD = process.env.SEED_OFFICER_PASSWORD || "officer123";
 
 type TeamSeed = {
   name: string;
@@ -38,8 +44,10 @@ async function seed() {
 
   const roster = loadTeamRoster();
   const chair = roster.find((m) => m.role === "Chair");
+  const adminHash = hashPassword(ADMIN_PASSWORD);
+  const officerHash = hashPassword(OFFICER_PASSWORD);
 
-  const [adminUser] = await db
+  await db
     .insert(schema.users)
     .values({
       id: "admin-user-id",
@@ -47,9 +55,12 @@ async function seed() {
       name: "Branch Admin",
       role: "admin",
       isActive: true,
+      passwordHash: adminHash,
     })
-    .onConflictDoNothing()
-    .returning();
+    .onConflictDoUpdate({
+      target: schema.users.id,
+      set: { passwordHash: adminHash, role: "admin", isActive: true },
+    });
 
   await db
     .insert(schema.users)
@@ -59,10 +70,29 @@ async function seed() {
       name: chair?.name || "Student Branch Chair",
       role: "officer",
       isActive: true,
+      passwordHash: officerHash,
     })
-    .onConflictDoNothing();
+    .onConflictDoUpdate({
+      target: schema.users.id,
+      set: {
+        passwordHash: officerHash,
+        role: "officer",
+        isActive: true,
+        name: chair?.name || "Student Branch Chair",
+        email: chair?.email || "chair@ncit.edu.np",
+      },
+    });
 
-  const authorId = adminUser?.id || "admin-user-id";
+  // Also ensure email unique conflict path updates password when id differs
+  await db
+    .update(schema.users)
+    .set({ passwordHash: adminHash })
+    .where(eq(schema.users.email, "admin@ncit.edu.np"));
+
+  console.log(`Admin login: admin@ncit.edu.np / ${ADMIN_PASSWORD}`);
+  console.log(`Officer login: ${chair?.email || "chair@ncit.edu.np"} / ${OFFICER_PASSWORD}`);
+
+  const authorId = "admin-user-id";
 
   await db.insert(schema.teamMembers).values(
     roster.map((member) => ({

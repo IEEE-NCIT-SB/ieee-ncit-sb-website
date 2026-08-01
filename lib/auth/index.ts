@@ -5,3 +5,4 @@ export const { handlers, signIn, signOut, auth } = NextAuth(authConfig);
 
 export { authConfig } from "@/lib/auth/config";
 export { isAllowedEmail, allowedDomainsLabel } from "@/lib/auth/allowed-email";
+export { hashPassword, verifyPassword } from "@/lib/auth/password";
