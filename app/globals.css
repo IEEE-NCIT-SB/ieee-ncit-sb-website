@@ -117,11 +117,6 @@ body {
   100% { transform: translate3d(-50%, 0, 0); }
 }
 
-@keyframes ieee-news-marquee {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
-}
-
 .animate-ticker {
   display: inline-flex;
   white-space: nowrap;
@@ -134,7 +129,7 @@ body {
 
 /* Offset for fixed IEEE header (utility + brand band + blue nav) */
 .site-main {
-  padding-top: 10.75rem;
+  padding-top: 11.25rem;
 }
 
 @media (max-width: 1023px) {

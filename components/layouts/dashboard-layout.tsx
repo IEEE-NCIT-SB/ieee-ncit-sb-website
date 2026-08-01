@@ -83,7 +83,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-[calc(100vh-10.75rem)]">
+    <div className="min-h-[calc(100vh-11.25rem)]">
       <AppShell variant="section" sideNav={sideNav} contentPadding={4} height="fill">
         {children}
       </AppShell>

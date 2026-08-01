@@ -128,7 +128,7 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
 
       {/* Solid IEEE blue nav — full visual weight */}
       <nav className="hidden bg-ieee-blue lg:block">
-        <div className="mx-auto flex max-w-7xl items-stretch px-2 sm:px-4 lg:px-6">
+        <div className="mx-auto flex max-w-7xl items-stretch justify-around px-2 sm:px-4 lg:px-6">
           {items.map((item) => {
             const isActive =
               pathname === item.href ||
@@ -137,7 +137,7 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
               <Link
                 key={item.href + item.label}
                 href={item.href}
-                className={`relative px-5 py-3.5 text-sm font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-white/10 ${
+                className={`relative flex-1 px-4 py-4 text-center text-base font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-white/10 ${
                   isActive ? "bg-white/10" : ""
                 }`}
               >
@@ -145,7 +145,7 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
                 {isActive && (
                   <span
                     aria-hidden
-                    className="absolute inset-x-5 bottom-0 h-0.5 bg-ieee-cyan"
+                    className="absolute inset-x-6 bottom-0 h-0.5 bg-ieee-cyan"
                   />
                 )}
               </Link>
