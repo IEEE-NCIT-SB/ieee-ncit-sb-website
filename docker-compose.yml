@@ -1,54 +1,156 @@
-version: "3.8"
+# IEEE NCIT — local / self-hosted stack
+# Usage:
+#   docker compose up -d --build
+#   docker compose exec app wget -qO- http://localhost:3000/api/health
 
 services:
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
-    env_file: .env
-    depends_on:
-      postgres:
-        condition: service_healthy
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
   postgres:
     image: postgres:16-alpine
+    container_name: ieee-ncit-postgres
     environment:
       POSTGRES_USER: ${DB_USER:-ieee_ncit}
       POSTGRES_PASSWORD: ${DB_PASS:-ieee_ncit_secret}
       POSTGRES_DB: ${DB_NAME:-ieee_ncit}
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-ieee_ncit} -d ${DB_NAME:-ieee_ncit}"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
+      start_period: 10s
     restart: unless-stopped
+    networks:
+      - ieee-net
 
+  # S3-compatible object storage (MinIO API — works with lib/rustfs.ts)
   rustfs:
-    image: rustfs/rustfs:latest
+    image: minio/minio:latest
+    container_name: ieee-ncit-rustfs
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${RUSTFS_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${RUSTFS_SECRET_KEY:-minioadmin}
+    ports:
+      - "${RUSTFS_PORT:-9000}:9000"
+      - "${RUSTFS_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - rustfs_data:/data
+    restart: unless-stopped
+    networks:
+      - ieee-net
+
+  # Create media bucket once MinIO is up
+  rustfs-init:
+    image: minio/mc:latest
+    container_name: ieee-ncit-rustfs-init
+    depends_on:
+      - rustfs
+    entrypoint: >
+      /bin/sh -c "
+      for i in 1 2 3 4 5 6 7 8 9 10; do
+        mc alias set local http://rustfs:9000 $${RUSTFS_ACCESS_KEY:-minioadmin} $${RUSTFS_SECRET_KEY:-minioadmin} && break;
+        echo waiting for rustfs...; sleep 2;
+      done;
+      mc mb --ignore-existing local/$${RUSTFS_BUCKET:-ieee-ncit-media};
+      mc anonymous set download local/$${RUSTFS_BUCKET:-ieee-ncit-media};
+      exit 0;
+      "
     environment:
       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-minioadmin}
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-minioadmin}
       RUSTFS_BUCKET: ${RUSTFS_BUCKET:-ieee-ncit-media}
+    networks:
+      - ieee-net
+    restart: "no"
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    container_name: ieee-ncit-migrate
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-ieee_ncit}:${DB_PASS:-ieee_ncit_secret}@postgres:5432/${DB_NAME:-ieee_ncit}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ieee-net
+    restart: "no"
+
+  seed:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    container_name: ieee-ncit-seed
+    profiles: ["seed"]
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-ieee_ncit}:${DB_PASS:-ieee_ncit_secret}@postgres:5432/${DB_NAME:-ieee_ncit}
+    command: ["pnpm", "exec", "tsx", "scripts/seed.ts"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - ieee-net
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    container_name: ieee-ncit-app
     ports:
-      - "9000:9000"
-      - "9001:9001"
-    volumes:
-      - rustfs_data:/data
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      AUTH_TRUST_HOST: "true"
+      DATABASE_URL: postgresql://${DB_USER:-ieee_ncit}:${DB_PASS:-ieee_ncit_secret}@postgres:5432/${DB_NAME:-ieee_ncit}
+      AUTH_SECRET: ${AUTH_SECRET:-dev-secret-change-me-in-production-32chars}
+      AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
+      AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
+      RUSTFS_ENDPOINT: http://rustfs:9000
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-minioadmin}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-minioadmin}
+      RUSTFS_BUCKET: ${RUSTFS_BUCKET:-ieee-ncit-media}
+      RUSTFS_REGION: ${RUSTFS_REGION:-us-east-1}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-IEEE NCIT <noreply@ncit.edu.np>}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-ieee@ncit.edu.np}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      rustfs-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
     restart: unless-stopped
+    networks:
+      - ieee-net
 
 volumes:
   postgres_data:
   rustfs_data:
 
+networks:
+  ieee-net:
+    driver: bridge

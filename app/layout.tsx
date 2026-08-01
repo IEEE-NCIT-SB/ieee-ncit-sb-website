@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { SessionProvider } from "next-auth/react";
-import { AnalyticsProvider } from "@/lib/analytics";
+import { Providers } from "@/components/providers";
 import { clubConfig } from "@/config/club.config";
-import { Header } from "@/components/layouts/header";
-import { Footer } from "@/components/layouts/footer";
+import { SiteChrome } from "@/components/layouts/site-chrome";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -19,6 +17,9 @@ export const metadata: Metadata = {
     description: clubConfig.seo.description,
     images: [{ url: clubConfig.seo.ogImage }],
   },
+  icons: {
+    icon: clubConfig.branding.favicon,
+  },
 };
 
 export default function RootLayout({
@@ -27,17 +28,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen bg-white text-gray-900 antialiased">
-        <SessionProvider>
-          <AnalyticsProvider>
-            <div className="flex min-h-screen flex-col">
-              <Header />
-              <main className="flex-1">{children}</main>
-              <Footer />
-            </div>
-          </AnalyticsProvider>
-        </SessionProvider>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
+      <body className="min-h-screen bg-[var(--color-background-body)] text-[var(--color-text-primary)] antialiased">
+        <Providers>
+          <SiteChrome>{children}</SiteChrome>
+        </Providers>
       </body>
     </html>
   );

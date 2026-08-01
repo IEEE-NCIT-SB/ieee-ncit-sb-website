@@ -24,3 +24,7 @@ export function canAccessDashboard(userRole: Role | undefined): boolean {
 export function canManageRoles(userRole: Role | undefined): boolean {
   return hasRole(userRole, "admin");
 }
+
+export function isAdmin(userRole: Role | undefined): boolean {
+  return hasRole(userRole, "admin");
+}

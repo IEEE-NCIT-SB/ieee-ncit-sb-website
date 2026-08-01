@@ -1,16 +1,34 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Montserrat:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-stone/theme.css";
+@import "../styles/ieee-theme.css";
+@import "@astryxdesign/core/tailwind-theme.css";
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", sans-serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Montserrat", "Figtree", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
-  
+
+  /* IEEE brand scale — keep names that existing pages use */
   --color-ieee-blue: #00629B;
   --color-ieee-navy: #002855;
   --color-ieee-cyan: #00B5E2;
   --color-ieee-gold: #C5A059;
 
+  --color-brand-50: #E6F2F8;
+  --color-brand-100: #B3D9EC;
+  --color-brand-200: #80C0E0;
+  --color-brand-300: #4DA7D4;
+  --color-brand-400: #1A8EC8;
+  --color-brand-500: #00629B;
+  --color-brand-600: #00527F;
+  --color-brand-700: #004263;
+  --color-brand-800: #003247;
+  --color-brand-900: #00222B;
+
+  /* Back-compat aliases used across the app (bg-primary-500, etc.) */
   --color-primary-50: #E6F2F8;
   --color-primary-100: #B3D9EC;
   --color-primary-200: #80C0E0;
@@ -26,22 +44,23 @@
   --color-secondary-200: #80DFE4;
   --color-secondary-300: #4DD3DA;
   --color-secondary-400: #1AC7D0;
-  --color-secondary-500: #009CA6;
-  --color-secondary-600: #00828A;
-  --color-secondary-700: #00686E;
-  --color-secondary-800: #004E52;
-  --color-secondary-900: #003436;
-  --color-accent: #FFB81C;
+  --color-secondary-500: #00B5E2;
+  --color-secondary-600: #0091B5;
+  --color-secondary-700: #006D88;
+  --color-secondary-800: #00495A;
+  --color-secondary-900: #00252D;
+  --color-accent: #C5A059;
 }
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--color-background-body, #f7f6f3);
+  color: var(--color-text-primary, #1c1917);
 }
 
 .ProseMirror {
@@ -50,10 +69,7 @@ body {
   padding: 1rem;
 }
 
-.ProseMirror p {
-  margin-bottom: 0.75rem;
-}
-
+.ProseMirror p { margin-bottom: 0.75rem; }
 .ProseMirror h1 { font-size: 2rem; font-weight: 700; margin-bottom: 1rem; }
 .ProseMirror h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.75rem; }
 .ProseMirror h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; }
@@ -64,7 +80,7 @@ body {
   border-left: 4px solid #00629B;
   padding-left: 1rem;
   margin-left: 0;
-  color: #6B7280;
+  color: #78716c;
   font-style: italic;
 }
 .ProseMirror img {
@@ -74,15 +90,15 @@ body {
   margin: 1rem 0;
 }
 .ProseMirror pre {
-  background: #1F2937;
-  color: #F9FAFB;
+  background: #292524;
+  color: #fafaf9;
   padding: 1rem;
   border-radius: 0.5rem;
   overflow-x: auto;
   margin-bottom: 0.75rem;
 }
 .ProseMirror code {
-  background: #F3F4F6;
+  background: #f5f5f4;
   padding: 0.125rem 0.375rem;
   border-radius: 0.25rem;
   font-size: 0.875rem;
@@ -92,7 +108,10 @@ body {
   padding: 0;
 }
 
-/* Scrolling ticker animation */
+.prose-ieee a { color: #00629B; }
+.prose-ieee img { max-width: 100%; height: auto; border-radius: 0.5rem; }
+.prose-ieee h1, .prose-ieee h2, .prose-ieee h3 { color: #002855; }
+
 @keyframes ticker {
   0% { transform: translate3d(0, 0, 0); }
   100% { transform: translate3d(-50%, 0, 0); }
@@ -108,3 +127,13 @@ body {
   animation-play-state: paused;
 }
 
+/* Offset for fixed IEEE header */
+.site-main {
+  padding-top: 8.5rem;
+}
+
+@media (max-width: 1023px) {
+  .site-main {
+    padding-top: 5.5rem;
+  }
+}

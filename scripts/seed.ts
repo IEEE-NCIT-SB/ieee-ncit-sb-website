@@ -2,15 +2,15 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "../lib/db/schema";
 
-// Ensure DATABASE_URL is read
-const databaseUrl = process.env.DATABASE_URL || "postgresql://ieee_ncit:ieee_ncit_secret@localhost:5432/ieee_ncit";
+const databaseUrl =
+  process.env.DATABASE_URL ||
+  "postgresql://ieee_ncit:ieee_ncit_secret@localhost:5432/ieee_ncit";
 const queryClient = postgres(databaseUrl);
 const db = drizzle(queryClient, { schema });
 
 async function seed() {
   console.log("Seeding database...");
 
-  // 1. Insert Admin User
   const [adminUser] = await db
     .insert(schema.users)
     .values({
@@ -23,8 +23,7 @@ async function seed() {
     .onConflictDoNothing()
     .returning();
 
-  // 2. Insert Officer User
-  const [officerUser] = await db
+  await db
     .insert(schema.users)
     .values({
       id: "officer-user-id",
@@ -33,19 +32,16 @@ async function seed() {
       role: "officer",
       isActive: true,
     })
-    .onConflictDoNothing()
-    .returning();
+    .onConflictDoNothing();
 
   const authorId = adminUser?.id || "admin-user-id";
 
-  // 3. Insert Team Members (Faculty Advisor + Chairperson)
   await db.insert(schema.teamMembers).values([
     {
       userId: "admin-user-id",
       name: "Dr. Vance",
       role: "Faculty Advisor",
-      bio: "Professor of Computer Engineering with over 15 years of technical research guidance at NCIT campus.",
-      photo: "",
+      bio: "Professor of Computer Engineering with over 15 years of research guidance at NCIT.",
       email: "admin@ncit.edu.np",
       displayOrder: 0,
       isActive: true,
@@ -55,8 +51,7 @@ async function seed() {
       userId: "officer-user-id",
       name: "Aarav Sharma",
       role: "Student Branch Chairperson",
-      bio: "Final year Computer Engineering student. Specialized in IoT micro-mesh networks and system automation.",
-      photo: "",
+      bio: "Final year Computer Engineering student specializing in IoT and automation.",
       email: "chair@ncit.edu.np",
       linkedin: "https://linkedin.com",
       github: "https://github.com",
@@ -66,38 +61,160 @@ async function seed() {
     },
   ]);
 
-  // 4. Insert Events
   const nextMonth = new Date();
   nextMonth.setMonth(nextMonth.getMonth() + 1);
 
-  await db.insert(schema.events).values([
+  await db
+    .insert(schema.events)
+    .values([
+      {
+        title: "NCIT Tech Summit & Speaker Series 2026",
+        slug: "ncit-tech-summit-2026",
+        description:
+          "<p>Join us for an inspiring session featuring speakers on AI, Quantum Computing, and engineering standards.</p>",
+        shortDescription: "Annual technical summit featuring key speakers on emerging technologies.",
+        category: "seminar",
+        status: "published",
+        startDate: nextMonth,
+        venue: "NCIT Seminar Hall, Balkumari",
+        isOnline: false,
+        registrationOpen: true,
+        createdBy: authorId,
+      },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(schema.posts)
+    .values([
+      {
+        title: "Navigating the Quantum Computing Frontier: A Student Perspective",
+        slug: "quantum-computing-frontier",
+        content:
+          "<p>Quantum computing has emerged from theoretical physics into a tangible reality. Undergraduate students can begin with open-source tools like IBM Qiskit.</p>",
+        excerpt:
+          "A student perspective on the future of quantum computing and how to start learning today.",
+        status: "published",
+        publishedAt: new Date(),
+        authorId,
+      },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(schema.pages)
+    .values([
+      {
+        title: "Code of Conduct",
+        slug: "code-of-conduct",
+        content:
+          "<p>All members of IEEE NCIT Student Branch are expected to uphold IEEE's code of ethics and foster an inclusive technical community.</p>",
+        excerpt: "Our community guidelines",
+        status: "published",
+        publishedAt: new Date(),
+        createdBy: authorId,
+        seoTitle: "Code of Conduct | IEEE NCIT",
+      },
+    ])
+    .onConflictDoNothing();
+
+  const [primaryMenu] = await db
+    .insert(schema.menus)
+    .values({ name: "Primary Navigation", location: "primary" })
+    .onConflictDoNothing()
+    .returning();
+
+  const [footerMenu] = await db
+    .insert(schema.menus)
+    .values({ name: "Footer Navigation", location: "footer" })
+    .onConflictDoNothing()
+    .returning();
+
+  if (primaryMenu) {
+    await db.insert(schema.menuItems).values([
+      { menuId: primaryMenu.id, label: "Home", href: "/", displayOrder: 0 },
+      { menuId: primaryMenu.id, label: "Events", href: "/events", displayOrder: 1 },
+      { menuId: primaryMenu.id, label: "Blog", href: "/blog", displayOrder: 2 },
+      { menuId: primaryMenu.id, label: "Team", href: "/team", displayOrder: 3 },
+      { menuId: primaryMenu.id, label: "Gallery", href: "/gallery", displayOrder: 4 },
+      { menuId: primaryMenu.id, label: "Contact", href: "/contact", displayOrder: 5 },
+    ]);
+  }
+
+  if (footerMenu) {
+    await db.insert(schema.menuItems).values([
+      { menuId: footerMenu.id, label: "About Us", href: "/about", displayOrder: 0 },
+      { menuId: footerMenu.id, label: "Join IEEE", href: "https://ieee.org/join", displayOrder: 1, isExternal: true },
+      { menuId: footerMenu.id, label: "IEEE Xplore", href: "https://ieeexplore.ieee.org", displayOrder: 2, isExternal: true },
+      { menuId: footerMenu.id, label: "IEEE Spectrum", href: "https://spectrum.ieee.org", displayOrder: 3, isExternal: true },
+    ]);
+  }
+
+  await db.insert(schema.homepageSections).values([
     {
-      title: "NCIT Tech Summit & Speaker Series 2026",
-      slug: "ncit-tech-summit-2026",
-      description: "Join us for an inspiring session featuring national and international speakers sharing insights on Artificial Intelligence, Quantum Computing, and standard engineering trends.",
-      shortDescription: "Annual technical summit featuring key speakers on emerging technologies.",
-      category: "seminar",
-      status: "published",
-      startDate: nextMonth,
-      venue: "NCIT Seminar Hall, Balkumari",
-      isOnline: false,
-      registrationOpen: true,
-      createdBy: authorId,
+      type: "hero",
+      title: "Hero",
+      enabled: true,
+      displayOrder: 0,
+      content: {
+        headline: "Fostering Technical Innovation & Leadership",
+        subheadline:
+          "Welcome to the IEEE Student Branch at Nepal College of Information Technology.",
+        primaryCta: { label: "Join Student Branch", href: "/membership" },
+        secondaryCta: { label: "Explore Events", href: "/events" },
+      },
+    },
+    {
+      type: "stats",
+      title: "Stats",
+      enabled: true,
+      displayOrder: 1,
+      content: {
+        items: [
+          { label: "Active Members", value: "120+" },
+          { label: "Events Organized", value: "45+" },
+          { label: "Awards & Grants", value: "8+" },
+          { label: "Years Active", value: "4+" },
+        ],
+      },
+    },
+    {
+      type: "announcements",
+      title: "Announcements",
+      enabled: true,
+      displayOrder: 2,
+      content: {
+        items: [
+          { text: "Welcome to the IEEE NCIT Student Branch portal!", link: "/about" },
+          { text: "Membership Drive 2026 is live.", link: "/membership" },
+        ],
+      },
+    },
+    { type: "events_preview", title: "Upcoming Events", enabled: true, displayOrder: 3, content: {} },
+    { type: "posts_preview", title: "Latest from the Blog", enabled: true, displayOrder: 4, content: {} },
+    {
+      type: "cta",
+      title: "Join CTA",
+      enabled: true,
+      displayOrder: 5,
+      content: {
+        headline: "Ready to join IEEE NCIT?",
+        body: "Access workshops, mentorship, and a global professional network.",
+        cta: { label: "Membership Guide", href: "/membership" },
+      },
     },
   ]);
 
-  // 5. Insert Blog Posts
-  await db.insert(schema.posts).values([
-    {
-      title: "Navigating the Quantum Computing Frontier: A Student Perspective",
-      slug: "quantum-computing-frontier",
-      content: "Quantum computing has emerged from the confines of theoretical physics into a tangible reality that holds the key to solving complex algorithmic challenges. Undergraduate computer science students can begin learning using open-source tools like IBM Qiskit.",
-      excerpt: "A student perspective on the future of quantum computing and how to start learning today.",
-      status: "published",
-      publishedAt: new Date(),
-      authorId: authorId,
-    },
-  ]);
+  await db
+    .insert(schema.siteSettings)
+    .values([
+      { key: "stat_members", value: "120+" },
+      { key: "stat_events", value: "45+" },
+      { key: "stat_awards", value: "8+" },
+      { key: "stat_years", value: "4+" },
+      { key: "contact_email", value: "ieee@ncit.edu.np" },
+    ])
+    .onConflictDoNothing();
 
   console.log("Database seeded successfully!");
   await queryClient.end();

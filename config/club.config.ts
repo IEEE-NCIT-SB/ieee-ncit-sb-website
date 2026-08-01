@@ -19,16 +19,21 @@ export const clubConfig = {
 
   branding: {
     primaryColor: "#00629B",
-    secondaryColor: "#009CA6",
-    accentColor: "#FFB81C",
-    logo: "/logo.svg",
-    favicon: "/favicon.ico",
+    secondaryColor: "#00B5E2",
+    accentColor: "#C5A059",
+    logo: "/images/logo-ieee.svg",
+    favicon: "/images/logo-ieee.svg",
   },
 
   contact: {
     email: "ieee@ncit.edu.np",
-    phone: "+977-1-XXXXXXX",
+    phone: "+977-1-5186059",
     address: "Balkumari, Lalitpur, Nepal",
+  },
+
+  branch: {
+    code: "STB98471",
+    region: "Region 10",
   },
 
   social: {
