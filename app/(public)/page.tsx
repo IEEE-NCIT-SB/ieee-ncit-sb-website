@@ -3,10 +3,13 @@ import { events, posts, homepageSections, siteSettings } from "@/lib/db/schema";
 import { clubConfig } from "@/config/club.config";
 import { eq, desc, gte, and, asc } from "drizzle-orm";
 import { HeroMotion } from "@/components/marketing/hero-motion";
-import { HomeEventsGrid, HomePostsGrid } from "@/components/marketing/home-grids";
+import {
+  HomeEventsSection,
+  HomePostsSection,
+  HomeProofStrip,
+  HomeJoinSection,
+} from "@/components/marketing/home-grids";
 import { AnnouncementTicker } from "@/components/marketing/announcement-ticker";
-import { Button } from "@/components/ui/button";
-import { Users, Award } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -38,14 +41,14 @@ export default async function HomePage() {
       .from(events)
       .where(and(eq(events.status, "published"), gte(events.startDate, now)))
       .orderBy(events.startDate)
-      .limit(3),
+      .limit(4),
     clubConfig.features.enableBlog
       ? db
           .select()
           .from(posts)
           .where(eq(posts.status, "published"))
           .orderBy(desc(posts.publishedAt))
-          .limit(3)
+          .limit(4)
       : Promise.resolve([]),
   ]);
 
@@ -64,48 +67,46 @@ export default async function HomePage() {
     secondaryCta?: { label: string; href: string };
   };
 
-  const statsItems = ((stats?.content as { items?: { label: string; value: string }[] })?.items) || [
-    { label: "Active Members", value: settingsMap.stat_members || "120+" },
-    { label: "Events Organized", value: settingsMap.stat_events || "45+" },
-    { label: "Awards & Grants", value: settingsMap.stat_awards || "8+" },
-    { label: "Years Active", value: settingsMap.stat_years || "4+" },
-  ];
+  const statsItems =
+    ((stats?.content as { items?: { label: string; value: string }[] })?.items) ||
+    [
+      { label: "Active Members", value: settingsMap.stat_members || "120+" },
+      { label: "Events Organized", value: settingsMap.stat_events || "45+" },
+      { label: "Awards & Grants", value: settingsMap.stat_awards || "8+" },
+      { label: "Years Active", value: settingsMap.stat_years || "4+" },
+    ];
 
   const announcementItems =
     ((announcements?.content as { items?: { text: string; link?: string }[] })?.items) || [];
 
+  const ctaContent = (cta?.content ?? {}) as {
+    headline?: string;
+    body?: string;
+    cta?: { label: string; href: string };
+  };
+
   return (
     <div className="w-full">
+      {/* 1. Brand-led hero — one composition */}
       <HeroMotion
-        headline={heroContent.headline || "Fostering Technical Innovation & Leadership"}
+        headline={heroContent.headline || "Build skills. Lead projects. Join IEEE."}
         subheadline={
           heroContent.subheadline ||
-          `Welcome to the IEEE Student Branch at ${clubConfig.college.fullName}. Workshops, hackathons, and professional growth.`
+          `The official IEEE Student Branch at ${clubConfig.college.fullName} — workshops, hackathons, and a path into the global IEEE network.`
         }
-        primaryCta={heroContent.primaryCta || { label: "Join Student Branch", href: "/membership" }}
-        secondaryCta={heroContent.secondaryCta || { label: "Explore Events", href: "/events" }}
+        primaryCta={heroContent.primaryCta || { label: "Join the branch", href: "/membership" }}
+        secondaryCta={heroContent.secondaryCta || { label: "See events", href: "/events" }}
       />
 
-      {stats && (
-        <section className="border-b border-stone-200 bg-surface py-10">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 text-center md:grid-cols-4 sm:px-6 lg:px-8">
-            {statsItems.map((item) => (
-              <div key={item.label} className="space-y-1">
-                <div className="font-display text-3xl font-bold text-ieee-navy">{item.value}</div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-secondary">{item.label}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
+      {/* 2. News rail (optional) */}
       {announcements && announcementItems.length > 0 && (
         <AnnouncementTicker items={announcementItems} />
       )}
 
+      {/* 3. Calendar */}
       {(!eventsSection || eventsSection.enabled) && (
-        <HomeEventsGrid
-          title={eventsSection?.title || "Upcoming Events & Activities"}
+        <HomeEventsSection
+          title={eventsSection?.title || "Upcoming"}
           events={upcomingEvents.map((e) => ({
             id: e.id,
             title: e.title,
@@ -120,42 +121,33 @@ export default async function HomePage() {
         />
       )}
 
+      {/* 4. Insights */}
       {clubConfig.features.enableBlog && (!postsSection || postsSection.enabled) && (
-        <HomePostsGrid
-          title={postsSection?.title || "Latest from the Blog"}
+        <HomePostsSection
+          title={postsSection?.title || "From the branch"}
           posts={recentPosts.map((p) => ({
             id: p.id,
             title: p.title,
             slug: p.slug,
             excerpt: p.excerpt,
             coverImage: p.coverImage,
+            publishedAt: p.publishedAt,
           }))}
         />
       )}
 
-      {cta && (
-        <section className="border-t border-stone-200 bg-surface py-16">
-          <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-            <Users className="mx-auto mb-4 h-8 w-8 text-ieee-blue" />
-            <h2 className="font-display text-3xl font-bold text-ieee-navy">
-              {(cta.content as { headline?: string }).headline || "Ready to join IEEE NCIT?"}
-            </h2>
-            <p className="mt-3 text-secondary">
-              {(cta.content as { body?: string }).body ||
-                "Become a member and access workshops, mentorship, and a global network."}
-            </p>
-            <div className="mt-8 flex justify-center">
-              <Button
-                href={(cta.content as { cta?: { href: string } }).cta?.href || "/membership"}
-                size="lg"
-              >
-                {(cta.content as { cta?: { label: string } }).cta?.label || "Membership Guide"}
-              </Button>
-            </div>
-            <Award className="mx-auto mt-4 h-4 w-4 text-ieee-gold" />
-          </div>
-        </section>
-      )}
+      {/* 5. Quiet proof — after the story, not in the hero */}
+      {stats && <HomeProofStrip items={statsItems} />}
+
+      {/* 6. Membership */}
+      <HomeJoinSection
+        headline={ctaContent.headline || `Ready to join ${clubConfig.shortName}?`}
+        body={
+          ctaContent.body ||
+          "Membership opens workshops, mentorship, competitions, and IEEE’s global community."
+        }
+        cta={ctaContent.cta || { label: "Membership guide", href: "/membership" }}
+      />
     </div>
   );
 }
