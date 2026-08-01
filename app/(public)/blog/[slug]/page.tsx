@@ -7,6 +7,9 @@ import { eq, desc, and, not, inArray } from "drizzle-orm";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { sanitizeHtml } from "@/lib/sanitize";
+import { clubConfig } from "@/config/club.config";
+import { redirect } from "next/navigation";
 
 export const dynamic = 'force-dynamic';
 
@@ -43,6 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BlogDetailPage({ params }: Props) {
+  if (!clubConfig.features.enableBlog) redirect("/");
+
   const { slug } = await params;
   const post = await db
     .select()
@@ -129,8 +134,8 @@ export default async function BlogDetailPage({ params }: Props) {
       )}
 
       <div
-        className="prose prose-gray max-w-none"
-        dangerouslySetInnerHTML={{ __html: post.content }}
+        className="prose-ieee prose prose-slate max-w-none"
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }}
       />
 
       {author && (

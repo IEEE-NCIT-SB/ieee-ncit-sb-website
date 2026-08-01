@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 import { canAccessDashboard } from "@/lib/rbac";
-import { DashboardSidebar } from "@/components/layouts/dashboard-layout";
+import { DashboardShell } from "@/components/layouts/dashboard-layout";
 import { redirect } from "next/navigation";
 
 export default async function DashboardLayout({
@@ -18,12 +18,5 @@ export default async function DashboardLayout({
     redirect("/");
   }
 
-  return (
-    <div className="flex min-h-[calc(100vh-4rem)]">
-      <DashboardSidebar />
-      <main className="flex-1 overflow-auto bg-gray-50 p-6">
-        {children}
-      </main>
-    </div>
-  );
+  return <DashboardShell>{children}</DashboardShell>;
 }

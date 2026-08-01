@@ -14,6 +14,16 @@ const nextConfig: NextConfig = {
         port: "9000",
       },
       {
+        protocol: "http",
+        hostname: "rustfs",
+        port: "9000",
+      },
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+        port: "9000",
+      },
+      {
         protocol: "https",
         hostname: "lh3.googleusercontent.com",
       },

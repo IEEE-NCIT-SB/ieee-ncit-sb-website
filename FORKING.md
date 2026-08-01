@@ -1,0 +1,61 @@
+# Forking this site for another club
+
+Goal: rebrand and deploy in under 30 minutes without changing core CMS logic.
+
+## 1. Clone / use as template
+
+```bash
+gh repo create my-club-website --template <this-repo> --private
+# or: git clone … && rm -rf .git && git init
+```
+
+## 2. Club identity
+
+Edit [`config/club.config.ts`](./config/club.config.ts):
+
+- `name`, `shortName`, `slug`
+- `college`, `contact`, `social`
+- `branding` colors / logo paths
+- `features` toggles (blog, gallery, registration, …)
+- `auth.allowedDomains`
+- default `navigation` (overridden by CMS menus once seeded)
+
+## 3. Theme
+
+- IEEE defaults live in [`styles/ieee-theme.css`](./styles/ieee-theme.css) and [`app/globals.css`](./app/globals.css)
+- Swap primary tokens for your brand palette
+- Keep Astryx imports; override CSS variables only
+
+## 4. Environment
+
+Copy `.env.example` → `.env` and set:
+
+- `DATABASE_URL`
+- `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`
+- `RUSTFS_*` (or compatible S3)
+- `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAIL`
+- `NEXT_PUBLIC_APP_URL`
+
+## 5. Database & seed
+
+```bash
+pnpm db:migrate
+pnpm db:seed
+```
+
+Then sign in with an allowed-domain Google account and promote your user to `admin` in the DB (or update seed emails).
+
+## 6. Deploy
+
+```bash
+pnpm docker:build
+# or use existing GitHub Actions → GHCR → VPS docker compose
+```
+
+## Do not change (for a simple fork)
+
+- `lib/db/schema.ts` structure
+- Auth / RBAC core
+- Dashboard route structure
+
+Add custom public pages under `app/(public)/` only when needed.

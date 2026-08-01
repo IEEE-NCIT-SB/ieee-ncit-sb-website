@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { canAccessDashboard, canManageRoles, hasRole, isAdmin } from "@/lib/rbac";
+import { sanitizeHtml } from "@/lib/sanitize";
+import { rateLimit } from "@/lib/rate-limit";
+import { slugify } from "@/lib/utils";
+
+describe("rbac", () => {
+  it("enforces role hierarchy", () => {
+    expect(hasRole("member", "officer")).toBe(false);
+    expect(hasRole("officer", "officer")).toBe(true);
+    expect(hasRole("admin", "officer")).toBe(true);
+    expect(canAccessDashboard("member")).toBe(false);
+    expect(canAccessDashboard("officer")).toBe(true);
+    expect(canManageRoles("officer")).toBe(false);
+    expect(isAdmin("admin")).toBe(true);
+  });
+});
+
+describe("sanitizeHtml", () => {
+  it("strips script tags", () => {
+    const dirty = '<p>Hello</p><script>alert(1)</script><a href="https://ieee.org">IEEE</a>';
+    const clean = sanitizeHtml(dirty);
+    expect(clean).toContain("<p>Hello</p>");
+    expect(clean).toContain("IEEE");
+    expect(clean).not.toContain("script");
+  });
+});
+
+describe("rateLimit", () => {
+  it("blocks after limit", () => {
+    const key = `test-${Date.now()}`;
+    expect(rateLimit(key, 2, 60_000).ok).toBe(true);
+    expect(rateLimit(key, 2, 60_000).ok).toBe(true);
+    expect(rateLimit(key, 2, 60_000).ok).toBe(false);
+  });
+});
+
+describe("slugify", () => {
+  it("creates url-safe slugs", () => {
+    expect(slugify("Hello World!")).toBe("hello-world");
+    expect(slugify("  IEEE NCIT 2026  ")).toBe("ieee-ncit-2026");
+  });
+});

@@ -1,38 +1,64 @@
-import { clsx } from "clsx";
+import { Card as AstryxCard } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Heading";
+import type { HTMLAttributes, ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
-interface CardProps {
-  children: React.ReactNode;
-  className?: string;
-  padding?: "none" | "sm" | "md" | "lg";
+type Padding = "none" | "sm" | "md" | "lg";
+
+const paddingMap: Record<Padding, 0 | 2 | 4 | 6> = {
+  none: 0,
+  sm: 2,
+  md: 4,
+  lg: 6,
+};
+
+export function Card({
+  children,
+  className,
+  padding = "md",
+  ...props
+}: HTMLAttributes<HTMLDivElement> & { padding?: Padding }) {
+  return (
+    <AstryxCard padding={paddingMap[padding]} className={cn(className)} {...props}>
+      {children}
+    </AstryxCard>
+  );
 }
 
-export function Card({ children, className, padding = "md" }: CardProps) {
+export function CardHeader({
+  children,
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      className={clsx(
-        "rounded-xl border border-gray-200 bg-white shadow-sm",
-        {
-          "p-0": padding === "none",
-          "p-4": padding === "sm",
-          "p-6": padding === "md",
-          "p-8": padding === "lg",
-        },
-        className,
-      )}
-    >
+    <div className={cn("mb-3 flex flex-col gap-1", className)} {...props}>
       {children}
     </div>
   );
 }
 
-export function CardHeader({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={clsx("mb-4", className)}>{children}</div>;
+export function CardTitle({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Heading level={3} className={className}>
+      {children}
+    </Heading>
+  );
 }
 
-export function CardTitle({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <h3 className={clsx("text-lg font-semibold text-gray-900", className)}>{children}</h3>;
-}
-
-export function CardContent({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={clsx(className)}>{children}</div>;
+export function CardContent({
+  children,
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn(className)} {...props}>
+      {children}
+    </div>
+  );
 }

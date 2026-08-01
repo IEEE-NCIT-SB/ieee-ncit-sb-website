@@ -1,27 +1,53 @@
-import { clsx } from "clsx";
-import { TextareaHTMLAttributes } from "react";
+"use client";
 
-interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+import { useState } from "react";
+import { TextArea as AstryxTextArea } from "@astryxdesign/core/TextArea";
+import type { TextareaHTMLAttributes } from "react";
+
+export interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange"> {
   label?: string;
   error?: string;
+  onChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
 }
 
-export function Textarea({ label, error, className, ...props }: TextareaProps) {
+/**
+ * Form-friendly TextArea built on Astryx.
+ */
+export function Textarea({
+  label,
+  error,
+  name,
+  defaultValue,
+  value: controlledValue,
+  placeholder,
+  required,
+  disabled,
+  className,
+  onChange,
+  rows,
+  ...rest
+}: TextareaProps) {
+  const isControlled = controlledValue !== undefined;
+  const [internal, setInternal] = useState(String(defaultValue ?? ""));
+  const value = isControlled ? String(controlledValue ?? "") : internal;
+
   return (
-    <div className="space-y-1">
-      {label && (
-        <label className="block text-sm font-medium text-gray-700">{label}</label>
-      )}
-      <textarea
-        className={clsx(
-          "block w-full rounded-lg border px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500",
-          error ? "border-red-500" : "border-gray-300",
-          className,
-        )}
-        rows={4}
-        {...props}
-      />
-      {error && <p className="text-sm text-red-500">{error}</p>}
-    </div>
+    <AstryxTextArea
+      label={label || name || "Message"}
+      isLabelHidden={!label}
+      htmlName={name}
+      value={value}
+      placeholder={placeholder}
+      isRequired={required}
+      isDisabled={disabled}
+      className={className}
+      rows={rows}
+      status={error ? { type: "error", message: error } : undefined}
+      onChange={(next) => {
+        if (!isControlled) setInternal(next);
+        onChange?.({ target: { value: next, name } } as React.ChangeEvent<HTMLTextAreaElement>);
+      }}
+      {...(rest as object)}
+    />
   );
 }

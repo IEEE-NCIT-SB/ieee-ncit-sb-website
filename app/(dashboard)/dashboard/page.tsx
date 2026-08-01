@@ -122,8 +122,8 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Recent Messages</CardTitle>
-            <Link href="/dashboard/members">
-              <Button variant="ghost" size="sm">View members</Button>
+            <Link href="/dashboard/messages">
+              <Button variant="ghost" size="sm">View inbox</Button>
             </Link>
           </CardHeader>
           <CardContent>
@@ -155,11 +155,17 @@ export default async function DashboardPage() {
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-3">
+            <Link href="/dashboard/pages/new">
+              <Button variant="outline">Create Page</Button>
+            </Link>
             <Link href="/dashboard/events/new">
               <Button>Create Event</Button>
             </Link>
             <Link href="/dashboard/posts/new">
               <Button variant="secondary">Create Post</Button>
+            </Link>
+            <Link href="/dashboard/media">
+              <Button variant="outline">Media Library</Button>
             </Link>
             <Link href="/dashboard/members">
               <Button variant="outline">Manage Members</Button>

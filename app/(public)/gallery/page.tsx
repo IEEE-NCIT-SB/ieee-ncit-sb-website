@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { events } from "@/lib/db/schema";
 import { eq, and, isNotNull } from "drizzle-orm";
 import { GalleryClient } from "./gallery-client";
+import { clubConfig } from "@/config/club.config";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Gallery",
@@ -12,6 +14,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function GalleryPage() {
+  if (!clubConfig.features.enableGallery) redirect("/");
+
   const galleryEvents = await db
     .select({
       id: events.id,

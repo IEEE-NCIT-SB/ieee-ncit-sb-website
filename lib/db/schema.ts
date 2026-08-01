@@ -1,6 +1,6 @@
 import {
   pgTable, serial, text, varchar, timestamp, boolean,
-  integer, pgEnum, index, uniqueIndex, jsonb, primaryKey,
+  integer, pgEnum, index, uniqueIndex, jsonb,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
@@ -10,6 +10,12 @@ export const eventCategoryEnum = pgEnum("event_category", [
 ]);
 export const contentStatusEnum = pgEnum("content_status", [
   "draft", "published", "archived",
+]);
+export const menuLocationEnum = pgEnum("menu_location", [
+  "primary", "footer",
+]);
+export const homepageSectionTypeEnum = pgEnum("homepage_section_type", [
+  "hero", "stats", "events_preview", "posts_preview", "cta", "announcements",
 ]);
 
 export const users = pgTable("users", {
@@ -57,6 +63,24 @@ export const verificationTokens = pgTable("verification_tokens", {
   expires: timestamp("expires", { withTimezone: true }).notNull(),
 });
 
+export const media = pgTable("media", {
+  id: serial("id").primaryKey(),
+  url: text("url").notNull(),
+  key: text("key").notNull(),
+  thumbnail: text("thumbnail"),
+  alt: text("alt"),
+  mime: varchar("mime", { length: 100 }).notNull(),
+  size: integer("size").notNull().default(0),
+  width: integer("width"),
+  height: integer("height"),
+  folder: varchar("folder", { length: 100 }).notNull().default("general"),
+  uploadedBy: text("uploaded_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("media_folder_idx").on(t.folder),
+  index("media_uploaded_by_idx").on(t.uploadedBy),
+]);
+
 export const events = pgTable("events", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 200 }).notNull(),
@@ -102,6 +126,24 @@ export const posts = pgTable("posts", {
   index("posts_author_idx").on(t.authorId),
 ]);
 
+export const pages = pgTable("pages", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 200 }).notNull(),
+  slug: varchar("slug", { length: 200 }).notNull().unique(),
+  content: text("content").notNull().default(""),
+  excerpt: text("excerpt"),
+  status: contentStatusEnum("status").notNull().default("draft"),
+  seoTitle: varchar("seo_title", { length: 200 }),
+  seoDescription: text("seo_description"),
+  createdBy: text("created_by").notNull().references(() => users.id),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (t) => [
+  uniqueIndex("pages_slug_idx").on(t.slug),
+  index("pages_status_idx").on(t.status),
+]);
+
 export const tags = pgTable("tags", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 50 }).notNull().unique(),
@@ -144,6 +186,39 @@ export const eventAttendees = pgTable("event_attendees", {
   uniqueIndex("event_attendees_unique_idx").on(t.eventId, t.userId),
 ]);
 
+export const menus = pgTable("menus", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  location: menuLocationEnum("location").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("menus_location_idx").on(t.location),
+]);
+
+export const menuItems = pgTable("menu_items", {
+  id: serial("id").primaryKey(),
+  menuId: integer("menu_id").notNull().references(() => menus.id, { onDelete: "cascade" }),
+  parentId: integer("parent_id"),
+  label: varchar("label", { length: 100 }).notNull(),
+  href: varchar("href", { length: 500 }).notNull(),
+  displayOrder: integer("display_order").notNull().default(0),
+  isExternal: boolean("is_external").notNull().default(false),
+}, (t) => [
+  index("menu_items_menu_idx").on(t.menuId),
+]);
+
+export const homepageSections = pgTable("homepage_sections", {
+  id: serial("id").primaryKey(),
+  type: homepageSectionTypeEnum("type").notNull(),
+  title: varchar("title", { length: 200 }),
+  content: jsonb("content").$type<Record<string, unknown>>().notNull().default({}),
+  enabled: boolean("enabled").notNull().default(true),
+  displayOrder: integer("display_order").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (t) => [
+  index("homepage_sections_order_idx").on(t.displayOrder),
+]);
+
 export const siteSettings = pgTable("site_settings", {
   id: serial("id").primaryKey(),
   key: varchar("key", { length: 100 }).notNull().unique(),
@@ -158,6 +233,7 @@ export const contactMessages = pgTable("contact_messages", {
   subject: varchar("subject", { length: 200 }).notNull(),
   message: text("message").notNull(),
   read: boolean("read").notNull().default(false),
+  archived: boolean("archived").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -167,11 +243,21 @@ export const usersRelations = relations(users, ({ many }) => ({
   eventAttendees: many(eventAttendees),
   accounts: many(accounts),
   sessions: many(sessions),
+  media: many(media),
+  pages: many(pages),
+}));
+
+export const mediaRelations = relations(media, ({ one }) => ({
+  uploader: one(users, { fields: [media.uploadedBy], references: [users.id] }),
 }));
 
 export const postsRelations = relations(posts, ({ one, many }) => ({
   author: one(users, { fields: [posts.authorId], references: [users.id] }),
   tags: many(postTags),
+}));
+
+export const pagesRelations = relations(pages, ({ one }) => ({
+  creator: one(users, { fields: [pages.createdBy], references: [users.id] }),
 }));
 
 export const tagsRelations = relations(tags, ({ many }) => ({
@@ -193,14 +279,29 @@ export const eventAttendeesRelations = relations(eventAttendees, ({ one }) => ({
   user: one(users, { fields: [eventAttendees.userId], references: [users.id] }),
 }));
 
+export const menusRelations = relations(menus, ({ many }) => ({
+  items: many(menuItems),
+}));
+
+export const menuItemsRelations = relations(menuItems, ({ one }) => ({
+  menu: one(menus, { fields: [menuItems.menuId], references: [menus.id] }),
+}));
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Event = typeof events.$inferSelect;
 export type NewEvent = typeof events.$inferInsert;
 export type Post = typeof posts.$inferSelect;
 export type NewPost = typeof posts.$inferInsert;
+export type Page = typeof pages.$inferSelect;
+export type NewPage = typeof pages.$inferInsert;
+export type Media = typeof media.$inferSelect;
+export type NewMedia = typeof media.$inferInsert;
 export type TeamMember = typeof teamMembers.$inferSelect;
 export type NewTeamMember = typeof teamMembers.$inferInsert;
+export type Menu = typeof menus.$inferSelect;
+export type MenuItem = typeof menuItems.$inferSelect;
+export type HomepageSection = typeof homepageSections.$inferSelect;
 export type SiteSetting = typeof siteSettings.$inferSelect;
 export type ContactMessage = typeof contactMessages.$inferSelect;
 export type NewContactMessage = typeof contactMessages.$inferInsert;

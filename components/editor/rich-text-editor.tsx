@@ -24,6 +24,7 @@ export function RichTextEditor({ content, onChange, placeholder }: RichTextEdito
       Underline,
     ],
     content,
+    immediatelyRender: false,
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML());
     },

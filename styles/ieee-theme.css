@@ -1,0 +1,28 @@
+/* IEEE brand on Astryx Stone — override real token names (not --astryx-*) */
+@layer astryx-theme {
+  :root,
+  html[data-theme="light"],
+  html[data-astryx-theme="stone"] {
+    color-scheme: light;
+
+    --ieee-blue: #00629b;
+    --ieee-navy: #002855;
+    --ieee-cyan: #00b5e2;
+    --ieee-gold: #c5a059;
+
+    /* Interactive / brand */
+    --color-accent: #00629b;
+    --color-accent-muted: #00629b14;
+    --color-on-accent: #ffffff;
+    --color-text-accent: #00629b;
+
+    /* Keep stone warm body; nudge card/surface to clean light */
+    --color-background-body: #f7f6f3;
+    --color-background-surface: #ffffff;
+    --color-background-card: #ffffff;
+    --color-background-muted: #f1efe9;
+
+    /* Focus / links */
+    --color-focus-ring: #00b5e2;
+  }
+}
