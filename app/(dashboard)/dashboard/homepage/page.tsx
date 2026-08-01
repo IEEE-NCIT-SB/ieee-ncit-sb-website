@@ -4,13 +4,18 @@ import { Input } from "@/components/ui/input";
 import { db } from "@/lib/db";
 import { homepageSections } from "@/lib/db/schema";
 import { PageHeader, Panel } from "@/components/dashboard";
+import { cn } from "@/lib/utils";
+import { ui } from "@/lib/design";
 
 export const dynamic = "force-dynamic";
 
-const fieldLabel = "mb-1.5 block text-sm font-medium text-ieee-navy";
-const sectionTitle = "font-display text-base font-semibold capitalize text-ieee-navy";
-const fieldControl =
-  "min-h-40 w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2 font-mono text-xs transition-colors focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan";
+const { fieldLabel } = ui;
+/** JSON editor keeps mono + smaller type; padding from central control tokens */
+const sectionTitle = cn(ui.sectionTitle, "capitalize");
+const fieldControl = cn(
+  ui.fieldControl,
+  "min-h-40 font-mono text-xs",
+);
 
 async function ensureDefaultSections() {
   const existing = await listHomepageSections();
@@ -98,7 +103,7 @@ export default async function HomepageAdminPage() {
 
       {sections.map((section) => (
         <Panel key={section.id} padding="md">
-          <form action={saveHomepageSection} className="space-y-5">
+          <form action={saveHomepageSection} className="space-y-6">
             <input type="hidden" name="id" value={section.id} />
 
             <div className="flex flex-wrap items-center justify-between gap-3">

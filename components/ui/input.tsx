@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { TextInput as AstryxTextInput } from "@astryxdesign/core/TextInput";
 import type { InputHTMLAttributes } from "react";
+import { ui } from "@/lib/design";
 import { cn } from "@/lib/utils";
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "onChange"> {
@@ -11,8 +12,11 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-const fileInputClass =
-  "block w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2 text-sm text-slate-500 shadow-sm transition-colors file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-ieee-blue hover:file:bg-brand-100 focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan disabled:cursor-not-allowed disabled:opacity-50";
+/** File control — shared density from `@/lib/design` + file-specific bits */
+const fileInputClass = cn(
+  ui.fieldControl,
+  "text-sm text-slate-500 file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-ieee-blue hover:file:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-50",
+);
 
 /**
  * Form-friendly TextInput built on Astryx (controlled bridge for server actions).
@@ -40,7 +44,7 @@ export function Input({
     return (
       <div className="space-y-1.5">
         {label ? (
-          <label htmlFor={name} className="block text-sm font-medium text-ieee-navy">
+          <label htmlFor={name} className={ui.fieldLabel}>
             {label}
           </label>
         ) : null}
@@ -55,7 +59,7 @@ export function Input({
           onChange={onChange}
           {...rest}
         />
-        {error ? <p className="text-sm text-red-500">{error}</p> : null}
+        {error ? <p className={ui.fieldError}>{error}</p> : null}
       </div>
     );
   }

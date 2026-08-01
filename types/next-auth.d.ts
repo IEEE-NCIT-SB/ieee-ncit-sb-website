@@ -16,6 +16,12 @@ declare module "next-auth" {
   }
 }
 
+declare module "next-auth/jwt" {
+  interface JWT {
+    role?: Role;
+  }
+}
+
 declare module "@auth/core/types" {
   interface User {
     role?: Role;

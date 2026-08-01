@@ -2,10 +2,11 @@ import { getMenusWithItems, saveMenuItem, deleteMenuItem } from "@/lib/actions/m
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageHeader, Panel, EmptyState } from "@/components/dashboard";
+import { ui } from "@/lib/design";
 
 export const dynamic = "force-dynamic";
 
-const sectionTitle = "font-display text-base font-semibold text-ieee-navy";
+const { sectionTitle } = ui;
 
 export default async function MenusPage() {
   const menus = await getMenusWithItems();
@@ -27,7 +28,7 @@ export default async function MenusPage() {
       ) : (
         menus.map((menu) => (
           <Panel key={menu.id} padding="md">
-            <div className="space-y-5">
+            <div className="space-y-6">
               <div>
                 <h2 className={`${sectionTitle} capitalize`}>
                   {menu.location} — {menu.name}

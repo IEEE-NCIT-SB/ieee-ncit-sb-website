@@ -1,13 +1,14 @@
-/* Admin CMS surface tokens — available on :root so pages work before .dash wraps */
-:root,
+/**
+ * Admin CMS layout chrome
+ * ------------------------------------------------------------------
+ * Colors / type / density come from `styles/tokens/`.
+ * This file only defines admin-specific structure (.dash-*).
+ */
+
 .dash {
-  --dash-bg: #f4f6f8;
-  --dash-surface: #ffffff;
-  --dash-muted: #eef2f6;
-  --dash-border: #d8dee6;
-  --dash-text: #0f172a;
-  --dash-text-muted: #64748b;
-  --dash-rail: 240px;
+  /* Prefer token body size; inherits Comfortable scale */
+  font-size: var(--type-base);
+  line-height: var(--leading-body);
 }
 
 .dash-canvas {
@@ -18,7 +19,7 @@
   flex-direction: column;
   min-height: 100vh;
   height: 100vh;
-  background: var(--dash-bg, #f4f6f8);
+  background: var(--dash-bg);
   overflow: hidden;
 }
 
@@ -30,7 +31,6 @@
   overflow: hidden;
 }
 
-/* Dense horizontal mobile nav — hide scrollbar without breaking scroll */
 .dash-mobile-nav {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -41,36 +41,36 @@
 }
 
 .dash-panel {
-  background: var(--dash-surface, #fff);
-  border: 1px solid var(--dash-border, #d8dee6);
-  border-radius: 0.75rem;
+  background: var(--dash-surface);
+  border: 1px solid var(--dash-border);
+  border-radius: 0.875rem;
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
 }
 
 .dash-table {
   width: 100%;
   text-align: left;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: var(--type-sm);
+  line-height: var(--leading-body);
 }
 
 .dash-table thead tr {
-  border-bottom: 1px solid var(--dash-border, #d8dee6);
-  background: var(--dash-muted, #eef2f6);
+  border-bottom: 1px solid var(--dash-border);
+  background: var(--dash-muted);
 }
 
 .dash-table th {
-  padding: 0.75rem 1.25rem;
-  font-size: 0.6875rem;
+  padding: var(--table-pad-y) var(--table-pad-x);
+  font-size: var(--table-label-size);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--dash-text-muted, #64748b);
+  color: var(--dash-text-muted);
 }
 
 .dash-table tbody tr {
-  border-bottom: 1px solid var(--dash-border, #d8dee6);
-  transition: background-color 150ms ease;
+  border-bottom: 1px solid var(--dash-border);
+  transition: background-color var(--motion-fast) ease;
 }
 
 .dash-table tbody tr:last-child {
@@ -82,13 +82,13 @@
 }
 
 .dash-table td {
-  padding: 0.875rem 1.25rem;
-  color: var(--dash-text-muted, #64748b);
+  padding: var(--table-pad-y) var(--table-pad-x);
+  color: var(--dash-text-muted);
   vertical-align: middle;
 }
 
 .dash-table td:first-child {
-  color: var(--dash-text, #0f172a);
+  color: var(--dash-text);
   font-weight: 500;
 }
 
@@ -104,5 +104,5 @@
   top: 0;
   bottom: 0;
   width: 3px;
-  background: var(--color-ieee-blue, #00629b);
+  background: var(--ieee-blue, #00629b);
 }

@@ -1,0 +1,41 @@
+/**
+ * Density — Comfortable / Large (site-wide)
+ * ------------------------------------------------------------------
+ * SINGLE SWITCH for UI density. Prefer editing values here rather than
+ * per-component padding or font-size hacks.
+ *
+ * Modes (document for agents; only "comfortable" is shipped):
+ *   compact     — 14px body, tight padding (not used)
+ *   comfortable — 17px body, roomy controls (DEFAULT)
+ *   spacious    — 18px+ body (future)
+ *
+ * Consumed by: styles/tokens/type.css, styles/dashboard.css, lib/design/*
+ */
+
+:root {
+  /* Active density label — change related sizes below, not scattered CSS */
+  --density: comfortable;
+
+  /* Rhythm — section / stack gaps */
+  --space-stack: 1.5rem; /* ~ space-y-6 */
+  --space-stack-tight: 1rem;
+  --space-section: 2.5rem;
+
+  /* Controls — inputs, selects, file rows */
+  --control-pad-y: 0.625rem; /* 10px */
+  --control-pad-x: 0.875rem; /* 14px */
+  --control-radius: 0.5rem;
+  --control-min-h: 2.75rem; /* 44px — comfortable tap target */
+
+  /* Tables */
+  --table-pad-y: 1.125rem;
+  --table-pad-x: 1.5rem;
+  --table-label-size: 0.8125rem; /* 13px uppercase headers */
+
+  /* Shell */
+  --rail-width: 16.25rem; /* 260px */
+  --header-h: 3.5rem; /* 56px */
+
+  /* Motion (keep short — institutional, not theatrical) */
+  --motion-fast: 150ms;
+}

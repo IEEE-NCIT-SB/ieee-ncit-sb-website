@@ -1,0 +1,27 @@
+/**
+ * Type scale — Comfortable / Large (site-wide)
+ * ------------------------------------------------------------------
+ * This is the SINGLE place to rescale text for public + admin UI.
+ *
+ * IEEE digital guidance: body ≥ 15px, line-height ≥ 1.5.
+ * We ship Comfortable: body 17px. Do not drop below 15px without
+ * updating AGENTS.md.
+ *
+ * Tailwind `text-*` utilities are bridged in `app/globals.css` (@theme)
+ * from these --type-* variables. Change the rem values HERE.
+ */
+
+:root {
+  --type-xs: 0.8125rem; /* 13px — captions, meta */
+  --type-sm: 0.9375rem; /* 15px — labels, secondary */
+  --type-base: 1.0625rem; /* 17px — body / UI default */
+  --type-lg: 1.1875rem; /* 19px — lead / emphasis */
+  --type-xl: 1.3125rem; /* 21px */
+  --type-2xl: 1.5625rem; /* 25px */
+  --type-3xl: 1.875rem; /* 30px — page titles (sm) */
+  --type-4xl: 2.25rem; /* 36px — page titles (lg) */
+
+  --leading-tight: 1.35;
+  --leading-body: 1.55;
+  --leading-relaxed: 1.65;
+}

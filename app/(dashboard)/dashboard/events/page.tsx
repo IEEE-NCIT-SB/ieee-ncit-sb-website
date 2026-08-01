@@ -22,7 +22,7 @@ export default async function EventsPage() {
   });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Events"
         description="Create, publish, and manage student branch events."

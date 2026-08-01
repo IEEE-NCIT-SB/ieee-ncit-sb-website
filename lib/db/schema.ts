@@ -24,6 +24,8 @@ export const users = pgTable("users", {
   name: text("name").notNull().default(""),
   emailVerified: timestamp("email_verified", { mode: "date" }),
   image: text("image"),
+  /** scrypt hash for Credentials login; null = password sign-in disabled for this user */
+  passwordHash: text("password_hash"),
   role: roleEnum("role").notNull().default("member"),
   bio: text("bio"),
   batch: varchar("batch", { length: 20 }),

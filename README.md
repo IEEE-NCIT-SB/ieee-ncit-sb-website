@@ -2,6 +2,10 @@
 
 Official website and structured CMS for the IEEE NCIT Student Branch.
 
+## Agent / contributor guidelines
+
+See **[AGENTS.md](./AGENTS.md)** for IEEE Brand Experience digital rules (color palette, typography, buttons, accessibility) mapped to this repo’s tokens. Official color palette: [IEEE branding & visual elements](https://brand-experience.ieee.org/guidelines/digital/style-guide/branding-visual-elements/#colorpalette).
+
 ## Stack
 
 - **Next.js 15** (App Router) + TypeScript
