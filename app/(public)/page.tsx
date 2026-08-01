@@ -98,7 +98,7 @@ export default async function HomePage() {
         secondaryCta={heroContent.secondaryCta || { label: "See events", href: "/events" }}
       />
 
-      {/* 2. News rail (optional) */}
+      {/* 2. Latest notice (optional) */}
       {announcements && announcementItems.length > 0 && (
         <AnnouncementTicker items={announcementItems} />
       )}
