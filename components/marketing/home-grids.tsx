@@ -58,25 +58,25 @@ export function HomeEventsSection({
     <Reveal>
       <section className="border-b border-stone-200 bg-surface py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ieee-blue">
+          <div className="mb-12 flex flex-col gap-5 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-ieee-blue">
                 Calendar
               </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ieee-navy sm:text-4xl">
+              <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl">
                 {title}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-secondary sm:text-base">
+              <p className="mt-4 text-base leading-relaxed text-secondary sm:text-lg">
                 Workshops, talks, and competitions from the student branch.
               </p>
             </div>
-            <Button href="/events" variant="outline">
+            <Button href="/events" variant="outline" size="lg">
               All events
             </Button>
           </div>
 
           {events.length === 0 ? (
-            <p className="border-t border-stone-200 py-12 text-sm text-secondary">
+            <p className="border-t border-stone-200 py-12 text-base text-secondary">
               No upcoming events yet. Check back soon or{" "}
               <Link href="/contact" className="font-semibold text-ieee-blue hover:underline">
                 contact the branch
@@ -86,7 +86,7 @@ export function HomeEventsSection({
           ) : (
             <div>
               <article className="grid overflow-hidden border border-stone-200 bg-body lg:grid-cols-12">
-                <div className="relative min-h-[12rem] border-b border-stone-200 bg-brand-50 lg:col-span-5 lg:min-h-[16rem] lg:border-b-0 lg:border-r">
+                <div className="relative min-h-[14rem] border-b border-stone-200 bg-brand-50 lg:col-span-5 lg:min-h-[20rem] lg:border-b-0 lg:border-r">
                   {featured.coverImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -105,35 +105,35 @@ export function HomeEventsSection({
                       }}
                     />
                   )}
-                  <div className="absolute bottom-4 left-4">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ieee-blue">
+                  <div className="absolute bottom-5 left-5">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-ieee-blue sm:text-sm">
                       Next up · {featured.category}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex flex-col justify-center bg-surface px-6 py-8 sm:px-10 lg:col-span-7">
-                  <h3 className="font-display text-2xl font-bold leading-snug text-ieee-navy sm:text-3xl">
+                <div className="flex flex-col justify-center bg-surface px-6 py-10 sm:px-10 sm:py-12 lg:col-span-7">
+                  <h3 className="font-display text-3xl font-bold leading-[1.15] tracking-tight text-ieee-navy sm:text-4xl">
                     <Link href={`/events/${featured.slug}`} className="hover:text-ieee-blue">
                       {featured.title}
                     </Link>
                   </h3>
-                  <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-secondary">
-                    <span className="inline-flex items-center gap-2">
-                      <Calendar className="h-4 w-4 text-ieee-blue" />
+                  <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-base text-secondary">
+                    <span className="inline-flex items-center gap-2.5">
+                      <Calendar className="h-5 w-5 shrink-0 text-ieee-blue" />
                       {formatEventDate(featured.startDate)}
                     </span>
-                    <span className="inline-flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-ieee-blue" />
+                    <span className="inline-flex items-center gap-2.5">
+                      <MapPin className="h-5 w-5 shrink-0 text-ieee-blue" />
                       {featured.venue || (featured.isOnline ? "Online" : "Venue TBA")}
                     </span>
                   </div>
-                  <div className="mt-8 flex flex-wrap gap-3">
-                    <Button href={`/events/${featured.slug}`} variant="primary">
+                  <div className="mt-10 flex flex-wrap gap-3">
+                    <Button href={`/events/${featured.slug}`} variant="primary" size="lg">
                       Event details
                     </Button>
                     {featured.registrationOpen && clubConfig.features.enableEventRegistration && (
-                      <Button href={`/events/${featured.slug}/register`} variant="outline">
+                      <Button href={`/events/${featured.slug}/register`} variant="outline" size="lg">
                         Register
                       </Button>
                     )}
@@ -149,23 +149,27 @@ export function HomeEventsSection({
                       <StaggerItem key={event.id}>
                         <Link
                           href={`/events/${event.slug}`}
-                          className="group grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 px-4 py-5 transition-colors hover:bg-body sm:gap-6 sm:px-6"
+                          className="group grid grid-cols-[5rem_1fr_auto] items-center gap-4 px-5 py-6 transition-colors hover:bg-body sm:gap-6 sm:px-8"
                         >
                           <div className="text-center">
-                            <p className="text-[10px] font-bold tracking-wider text-ieee-blue">{md.month}</p>
-                            <p className="font-display text-2xl font-bold leading-none text-ieee-navy">{md.day}</p>
+                            <p className="text-xs font-bold uppercase tracking-wider text-ieee-blue">
+                              {md.month}
+                            </p>
+                            <p className="mt-0.5 font-display text-3xl font-bold leading-none text-ieee-navy">
+                              {md.day}
+                            </p>
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate font-display text-base font-semibold text-ieee-navy group-hover:text-ieee-blue sm:text-lg">
+                            <p className="truncate font-display text-lg font-semibold text-ieee-navy group-hover:text-ieee-blue sm:text-xl">
                               {event.title}
                             </p>
-                            <p className="mt-0.5 truncate text-xs text-secondary">
+                            <p className="mt-1 truncate text-sm text-secondary sm:text-base">
                               {event.category}
                               {" · "}
                               {event.venue || (event.isOnline ? "Online" : "Venue TBA")}
                             </p>
                           </div>
-                          <ArrowRight className="h-4 w-4 shrink-0 text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-ieee-blue" />
+                          <ArrowRight className="h-5 w-5 shrink-0 text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-ieee-blue" />
                         </Link>
                       </StaggerItem>
                     );
@@ -185,25 +189,25 @@ export function HomePostsSection({ posts, title }: { posts: PostItem[]; title: s
     <Reveal>
       <section className="border-b border-stone-200 bg-body py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ieee-blue">
+          <div className="mb-12 flex flex-col gap-5 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-ieee-blue">
                 Insights
               </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ieee-navy sm:text-4xl">
+              <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl">
                 {title}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-secondary sm:text-base">
+              <p className="mt-4 text-base leading-relaxed text-secondary sm:text-lg">
                 Notes and stories from members of the branch.
               </p>
             </div>
-            <Button href="/blog" variant="outline">
+            <Button href="/blog" variant="outline" size="lg">
               All posts
             </Button>
           </div>
 
           {posts.length === 0 ? (
-            <p className="border-t border-stone-200 py-12 text-sm text-secondary">
+            <p className="border-t border-stone-200 py-12 text-base text-secondary">
               No published posts yet.
             </p>
           ) : (
@@ -212,21 +216,21 @@ export function HomePostsSection({ posts, title }: { posts: PostItem[]; title: s
                 <StaggerItem key={post.id}>
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="group grid gap-4 px-4 py-8 transition-colors hover:bg-body sm:grid-cols-[1fr_auto] sm:items-center sm:px-6"
+                    className="group grid gap-4 px-5 py-9 transition-colors hover:bg-body sm:grid-cols-[1fr_auto] sm:items-center sm:px-8"
                   >
                     <div className="min-w-0">
-                      <h3 className="font-display text-xl font-bold text-ieee-navy transition group-hover:text-ieee-blue sm:text-2xl">
+                      <h3 className="font-display text-2xl font-bold text-ieee-navy transition group-hover:text-ieee-blue sm:text-3xl">
                         {post.title}
                       </h3>
                       {post.excerpt && (
-                        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-secondary line-clamp-2">
+                        <p className="mt-3 max-w-2xl text-base leading-relaxed text-secondary line-clamp-2">
                           {post.excerpt}
                         </p>
                       )}
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-ieee-blue">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-ieee-blue">
                       Read
-                      <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                      <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                     </span>
                   </Link>
                 </StaggerItem>
@@ -250,16 +254,16 @@ export function HomeProofStrip({
     <Reveal>
       <section className="border-b border-stone-200 bg-surface py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="mb-8 text-xs font-semibold uppercase tracking-[0.18em] text-ieee-blue">
+          <p className="mb-8 text-sm font-semibold uppercase tracking-[0.16em] text-ieee-blue">
             At a glance
           </p>
           <dl className="grid grid-cols-2 gap-8 md:grid-cols-4">
             {items.map((item) => (
               <div key={item.label}>
-                <dt className="text-xs font-medium uppercase tracking-wider text-secondary">
+                <dt className="text-sm font-medium uppercase tracking-wider text-secondary">
                   {item.label}
                 </dt>
-                <dd className="mt-1 font-display text-3xl font-bold text-ieee-navy">{item.value}</dd>
+                <dd className="mt-2 font-display text-4xl font-bold text-ieee-navy">{item.value}</dd>
               </div>
             ))}
           </dl>
@@ -286,11 +290,11 @@ export function HomeJoinSection({
           className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(0,98,155,0.08),transparent_60%)]"
         />
         <div className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ieee-blue">Membership</p>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ieee-navy sm:text-4xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-ieee-blue">Membership</p>
+          <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl">
             {headline}
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-secondary sm:text-base">{body}</p>
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-secondary sm:text-lg">{body}</p>
           <div className="mt-10 flex justify-center">
             <Button href={cta.href} size="lg" variant="primary">
               {cta.label}

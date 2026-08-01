@@ -31,10 +31,12 @@ Edit [`config/club.config.ts`](./config/club.config.ts):
 Copy `.env.example` → `.env` and set:
 
 - `DATABASE_URL`
-- `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`
+- `AUTH_SECRET`
 - `RUSTFS_*` (or compatible S3)
-- `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAIL`
+- `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAIL` (optional locally — links log to console)
 - `NEXT_PUBLIC_APP_URL`
+
+See [docs/reference/environment.md](./docs/reference/environment.md).
 
 ## 5. Database & seed
 
@@ -43,7 +45,7 @@ pnpm db:migrate
 pnpm db:seed
 ```
 
-Then sign in with an allowed-domain Google account and promote your user to `admin` in the DB (or update seed emails).
+Sign in with an allowlisted college email (magic link), then promote your user to `admin` in the DB or via the Members dashboard.
 
 ### Optional: sync Discord photo albums
 

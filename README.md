@@ -8,7 +8,7 @@ Official website and structured CMS for the IEEE NCIT Student Branch.
 - **Astryx** design system + IEEE brand tokens (`#00629B`, `#00B5E2`, `#002855`)
 - **Framer Motion** / Skiper-style marketing accents
 - **PostgreSQL** + Drizzle ORM
-- **Auth.js** (email magic link via Resend + optional Google OAuth, college domain allowlist)
+- **Auth.js** (email magic link via Resend, college domain allowlist)
 - **RustFS** (S3-compatible media)
 - **Resend** (email)
 - Docker + GitHub Actions deploy
@@ -35,11 +35,17 @@ Official website and structured CMS for the IEEE NCIT Student Branch.
 
 ```bash
 pnpm install
-cp .env.example .env   # fill DATABASE_URL, Auth, RustFS, Resend
+cp .env.example .env   # fill DATABASE_URL, AUTH_SECRET, RustFS, optional Resend
 pnpm db:migrate        # drizzle-kit push
 pnpm db:seed
 pnpm dev
 ```
+
+Sign in at `/login` with an `@ncit.edu.np` email. Without Resend, the magic link is printed in the server console.
+
+## Documentation
+
+See [`docs/README.md`](./docs/README.md) for setup, auth, architecture, and env reference.
 
 ## Scripts
 

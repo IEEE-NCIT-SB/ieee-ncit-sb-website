@@ -3,8 +3,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { db } from "@/lib/db";
 import { homepageSections } from "@/lib/db/schema";
+import { PageHeader, Panel } from "@/components/dashboard";
 
 export const dynamic = "force-dynamic";
+
+const fieldLabel = "mb-1.5 block text-sm font-medium text-ieee-navy";
+const sectionTitle = "font-display text-base font-semibold capitalize text-ieee-navy";
+const fieldControl =
+  "min-h-40 w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2 font-mono text-xs transition-colors focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan";
 
 async function ensureDefaultSections() {
   const existing = await listHomepageSections();
@@ -85,39 +91,47 @@ export default async function HomepageAdminPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-ieee-navy">Homepage Sections</h1>
-        <p className="text-sm text-slate-500">
-          Typed sections only — enable, reorder, and edit JSON content (not a freeform builder).
-        </p>
-      </div>
+      <PageHeader
+        title="Homepage Sections"
+        description="Typed sections only — enable, reorder, and edit JSON content (not a freeform builder)."
+      />
 
       {sections.map((section) => (
-        <form
-          key={section.id}
-          action={saveHomepageSection}
-          className="space-y-3 rounded-xl border border-slate-200 bg-white p-6"
-        >
-          <input type="hidden" name="id" value={section.id} />
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-semibold capitalize text-ieee-navy">{section.type.replace("_", " ")}</h2>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="enabled" value="true" defaultChecked={section.enabled} />
-              Enabled
-            </label>
-          </div>
-          <Input name="title" defaultValue={section.title ?? ""} label="Title" />
-          <Input name="displayOrder" type="number" defaultValue={section.displayOrder} label="Order" />
-          <div>
-            <label className="mb-1 block text-sm font-medium">Content (JSON)</label>
-            <textarea
-              name="content"
-              defaultValue={JSON.stringify(section.content ?? {}, null, 2)}
-              className="min-h-40 w-full rounded-lg border border-slate-200 px-3 py-2 font-mono text-xs"
-            />
-          </div>
-          <Button type="submit">Save Section</Button>
-        </form>
+        <Panel key={section.id} padding="md">
+          <form action={saveHomepageSection} className="space-y-5">
+            <input type="hidden" name="id" value={section.id} />
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className={sectionTitle}>{section.type.replace("_", " ")}</h2>
+              <label className="flex cursor-pointer items-center gap-2 text-sm text-ieee-navy">
+                <input
+                  type="checkbox"
+                  name="enabled"
+                  value="true"
+                  defaultChecked={section.enabled}
+                  className="cursor-pointer rounded border-[var(--dash-border)] text-ieee-blue focus:ring-ieee-cyan"
+                />
+                Enabled
+              </label>
+            </div>
+
+            <Input name="title" defaultValue={section.title ?? ""} label="Title" />
+            <Input name="displayOrder" type="number" defaultValue={section.displayOrder} label="Order" />
+
+            <div>
+              <label className={fieldLabel}>Content (JSON)</label>
+              <textarea
+                name="content"
+                defaultValue={JSON.stringify(section.content ?? {}, null, 2)}
+                className={fieldControl}
+              />
+            </div>
+
+            <div className="flex justify-end">
+              <Button type="submit">Save Section</Button>
+            </div>
+          </form>
+        </Panel>
       ))}
     </div>
   );

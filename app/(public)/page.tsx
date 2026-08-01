@@ -9,7 +9,6 @@ import {
   HomeProofStrip,
   HomeJoinSection,
 } from "@/components/marketing/home-grids";
-import { AnnouncementTicker } from "@/components/marketing/announcement-ticker";
 
 export const dynamic = "force-dynamic";
 
@@ -55,7 +54,6 @@ export default async function HomePage() {
   const settingsMap = Object.fromEntries(settings.map((s) => [s.key, s.value]));
   const hero = getSection(sections, "hero");
   const stats = getSection(sections, "stats");
-  const announcements = getSection(sections, "announcements");
   const eventsSection = getSection(sections, "events_preview");
   const postsSection = getSection(sections, "posts_preview");
   const cta = getSection(sections, "cta");
@@ -76,9 +74,6 @@ export default async function HomePage() {
       { label: "Years Active", value: settingsMap.stat_years || "4+" },
     ];
 
-  const announcementItems =
-    ((announcements?.content as { items?: { text: string; link?: string }[] })?.items) || [];
-
   const ctaContent = (cta?.content ?? {}) as {
     headline?: string;
     body?: string;
@@ -98,12 +93,7 @@ export default async function HomePage() {
         secondaryCta={heroContent.secondaryCta || { label: "See events", href: "/events" }}
       />
 
-      {/* 2. Latest notice (optional) */}
-      {announcements && announcementItems.length > 0 && (
-        <AnnouncementTicker items={announcementItems} />
-      )}
-
-      {/* 3. Calendar */}
+      {/* 2. Calendar */}
       {(!eventsSection || eventsSection.enabled) && (
         <HomeEventsSection
           title={eventsSection?.title || "Upcoming"}

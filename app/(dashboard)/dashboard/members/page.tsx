@@ -4,9 +4,9 @@ import { users } from "@/lib/db/schema";
 import { canAccessDashboard, canManageRoles } from "@/lib/rbac";
 import { redirect } from "next/navigation";
 import { asc, ilike, or } from "drizzle-orm";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
 import { updateMemberRole } from "@/lib/actions/members";
 
 export default async function MembersPage({
@@ -34,102 +34,99 @@ export default async function MembersPage({
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Members</h1>
-        <div className="flex items-center gap-3">
-          <form className="flex items-center gap-2">
+    <div className="space-y-5">
+      <PageHeader
+        title="Members"
+        description="Browse branch members and manage roles when you have admin access."
+        actions={
+          <form className="flex flex-wrap items-center gap-2">
             <input
               type="search"
               name="q"
               defaultValue={q || ""}
               placeholder="Search members..."
-              className="block w-64 rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+              className="block w-56 cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2 text-sm text-ieee-navy shadow-sm transition-colors placeholder:text-slate-400 focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan sm:w-64"
             />
             <Button type="submit" size="sm">Search</Button>
-            {q && (
-              <a href="/dashboard/members">
-                <Button type="button" variant="ghost" size="sm">Clear</Button>
-              </a>
-            )}
+            {q ? (
+              <Button href="/dashboard/members" variant="ghost" size="sm">
+                Clear
+              </Button>
+            ) : null}
           </form>
-        </div>
-      </div>
+        }
+      />
 
-      <Card padding="none">
-        <CardContent>
-          {allMembers.length === 0 ? (
-            <div className="p-6 text-center">
-              <p className="text-gray-500">
-                {q ? "No members match your search." : "No members found."}
-              </p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50">
-                    <th className="px-6 py-3 font-medium text-gray-600">Name</th>
-                    <th className="px-6 py-3 font-medium text-gray-600">Email</th>
-                    <th className="px-6 py-3 font-medium text-gray-600">Role</th>
-                    <th className="px-6 py-3 font-medium text-gray-600">Batch</th>
-                    <th className="px-6 py-3 font-medium text-gray-600">Branch</th>
-                    {isAdmin && <th className="px-6 py-3 font-medium text-gray-600">Change Role</th>}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {allMembers.map((member) => (
-                    <tr key={member.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          {member.image && (
-                            <img
-                              src={member.image}
-                              alt=""
-                              className="h-8 w-8 rounded-full object-cover"
-                            />
-                          )}
-                          <span className="font-medium text-gray-900">{member.name}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-gray-600">{member.email}</td>
-                      <td className="px-6 py-4">
-                        <Badge
-                          variant={
-                            member.role === "admin" ? "error" :
-                            member.role === "officer" ? "info" : "default"
-                          }
+      <Panel>
+        {allMembers.length === 0 ? (
+          <EmptyState
+            title={q ? "No members match your search" : "No members found"}
+            description={q ? "Try a different name, email, or branch." : undefined}
+          />
+        ) : (
+          <DataTable>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Batch</th>
+                <th>Branch</th>
+                {isAdmin ? <th className="text-right">Change Role</th> : null}
+              </tr>
+            </thead>
+            <tbody>
+              {allMembers.map((member) => (
+                <tr key={member.id}>
+                  <td>
+                    <div className="flex items-center gap-3">
+                      {member.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={member.image}
+                          alt=""
+                          className="h-8 w-8 rounded-full object-cover"
+                        />
+                      ) : null}
+                      <span className="font-medium text-ieee-navy">{member.name}</span>
+                    </div>
+                  </td>
+                  <td>{member.email}</td>
+                  <td>
+                    <Badge
+                      variant={
+                        member.role === "admin" ? "error" :
+                        member.role === "officer" ? "info" : "default"
+                      }
+                    >
+                      {member.role}
+                    </Badge>
+                  </td>
+                  <td>{member.batch || "—"}</td>
+                  <td>{member.branch || "—"}</td>
+                  {isAdmin ? (
+                    <td className="text-right">
+                      <form action={updateMemberRole} className="flex items-center justify-end gap-2">
+                        <input type="hidden" name="userId" value={member.id} />
+                        <select
+                          name="role"
+                          defaultValue={member.role}
+                          className="cursor-pointer rounded-lg border border-[var(--dash-border)] px-2 py-1 text-xs text-ieee-navy shadow-sm focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan"
                         >
-                          {member.role}
-                        </Badge>
-                      </td>
-                      <td className="px-6 py-4 text-gray-600">{member.batch || "—"}</td>
-                      <td className="px-6 py-4 text-gray-600">{member.branch || "—"}</td>
-                      {isAdmin && (
-                        <td className="px-6 py-4">
-                          <form action={updateMemberRole} className="flex items-center gap-2">
-                            <input type="hidden" name="userId" value={member.id} />
-                            <select
-                              name="role"
-                              defaultValue={member.role}
-                              className="rounded-lg border border-gray-300 px-2 py-1 text-xs shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
-                            >
-                              <option value="member">Member</option>
-                              <option value="officer">Officer</option>
-                              <option value="admin">Admin</option>
-                            </select>
-                            <Button type="submit" size="sm" variant="outline">Save</Button>
-                          </form>
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                          <option value="member">Member</option>
+                          <option value="officer">Officer</option>
+                          <option value="admin">Admin</option>
+                        </select>
+                        <Button type="submit" size="sm" variant="outline">Save</Button>
+                      </form>
+                    </td>
+                  ) : null}
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+        )}
+      </Panel>
     </div>
   );
 }

@@ -1,7 +1,9 @@
+import { SiteChrome } from "@/components/layouts/site-chrome";
+
 export default function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return <SiteChrome>{children}</SiteChrome>;
 }

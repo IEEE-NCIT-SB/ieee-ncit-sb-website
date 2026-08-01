@@ -2,8 +2,6 @@ import { Suspense } from "react";
 import { LoginForm } from "./login-form";
 
 export default function LoginPage() {
-  const googleEnabled = Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-body px-4 py-12 sm:px-6 lg:px-8">
       <Suspense
@@ -15,7 +13,7 @@ export default function LoginPage() {
           </div>
         }
       >
-        <LoginForm googleEnabled={googleEnabled} />
+        <LoginForm />
       </Suspense>
     </div>
   );

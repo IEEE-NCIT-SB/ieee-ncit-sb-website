@@ -5,9 +5,22 @@ import { canAccessDashboard } from "@/lib/rbac";
 import { redirect } from "next/navigation";
 import { count, desc } from "drizzle-orm";
 import Link from "next/link";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import {
+  FilePlus,
+  CalendarPlus,
+  PenSquare,
+  Image,
+  Users,
+  Settings,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import {
+  PageHeader,
+  Panel,
+  StatCard,
+  EmptyState,
+  QuickAction,
+} from "@/components/dashboard";
 
 async function getStats() {
   const [eventCount] = await db.select({ count: count() }).from(events);
@@ -47,135 +60,194 @@ export default async function DashboardPage() {
     getRecentMessages(),
   ]);
 
+  const displayName = session.user.name?.trim() || "officer";
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-        <p className="text-sm text-gray-500">
-          Welcome back, {session.user.name}
-        </p>
+    <div className="space-y-5">
+      <PageHeader
+        title="Overview"
+        description={
+          <span className="flex min-w-0 items-baseline gap-x-1">
+            <span className="shrink-0">Welcome back,</span>
+            <span className="min-w-0 truncate font-medium text-ieee-navy">
+              {displayName}
+            </span>
+            <span className="shrink-0 text-slate-500">
+              · Branch site activity at a glance.
+            </span>
+          </span>
+        }
+      />
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <StatCard label="Events" value={stats.totalEvents} />
+        <StatCard label="Posts" value={stats.totalPosts} />
+        <StatCard label="Members" value={stats.totalMembers} />
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle>Total Events</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-bold text-primary-600">{stats.totalEvents}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Total Posts</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-bold text-primary-600">{stats.totalPosts}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Total Members</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-bold text-primary-600">{stats.totalMembers}</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Recent Events</CardTitle>
-            <Link href="/dashboard/events">
-              <Button variant="ghost" size="sm">View all</Button>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Panel padding="none">
+          <div className="flex items-center justify-between border-b border-[var(--dash-border,#d8dee6)] px-4 py-3 sm:px-5">
+            <h2 className="font-display text-sm font-semibold text-ieee-navy">
+              Recent Events
+            </h2>
+            <Link
+              href="/dashboard/events"
+              className="cursor-pointer text-xs font-semibold text-ieee-blue transition-colors duration-150 hover:text-ieee-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-1"
+            >
+              View all
             </Link>
-          </CardHeader>
-          <CardContent>
-            {recentEvents.length === 0 ? (
-              <p className="text-sm text-gray-500">No events yet.</p>
-            ) : (
-              <div className="space-y-3">
-                {recentEvents.map((event) => (
-                  <div key={event.id} className="flex items-center justify-between rounded-lg border p-3">
+          </div>
+          {recentEvents.length === 0 ? (
+            <EmptyState
+              title="No events yet"
+              description="Schedule a branch event to get started."
+              className="py-10"
+              action={
+                <Link
+                  href="/dashboard/events/new"
+                  className="inline-flex cursor-pointer items-center rounded-lg bg-ieee-blue px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-ieee-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-2"
+                >
+                  Create event
+                </Link>
+              }
+            />
+          ) : (
+            <ul className="divide-y divide-[var(--dash-border,#d8dee6)]">
+              {recentEvents.map((event) => (
+                <li key={event.id}>
+                  <Link
+                    href={`/dashboard/events/${event.id}`}
+                    className="flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5 transition-colors duration-150 hover:bg-brand-50/60 focus-visible:bg-brand-50/60 focus-visible:outline-none sm:px-5"
+                  >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-gray-900">{event.title}</p>
-                      <p className="text-xs text-gray-500">
-                        {event.startDate.toLocaleDateString()} &middot; {event.creator?.name}
+                      <p className="truncate text-sm font-medium text-ieee-navy">
+                        {event.title}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {event.startDate.toLocaleDateString()}
+                        {event.creator?.name ? (
+                          <> &middot; {event.creator.name}</>
+                        ) : null}
                       </p>
                     </div>
                     <Badge
                       variant={
-                        event.status === "published" ? "success" :
-                        event.status === "draft" ? "warning" : "default"
+                        event.status === "published"
+                          ? "success"
+                          : event.status === "draft"
+                            ? "warning"
+                            : "default"
                       }
                     >
                       {event.status}
                     </Badge>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Recent Messages</CardTitle>
-            <Link href="/dashboard/messages">
-              <Button variant="ghost" size="sm">View inbox</Button>
+        <Panel padding="none">
+          <div className="flex items-center justify-between border-b border-[var(--dash-border,#d8dee6)] px-4 py-3 sm:px-5">
+            <h2 className="font-display text-sm font-semibold text-ieee-navy">
+              Recent Messages
+            </h2>
+            <Link
+              href="/dashboard/messages"
+              className="cursor-pointer text-xs font-semibold text-ieee-blue transition-colors duration-150 hover:text-ieee-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-1"
+            >
+              View all
             </Link>
-          </CardHeader>
-          <CardContent>
-            {recentMessages.length === 0 ? (
-              <p className="text-sm text-gray-500">No messages yet.</p>
-            ) : (
-              <div className="space-y-3">
-                {recentMessages.map((msg) => (
-                  <div key={msg.id} className="rounded-lg border p-3">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-medium text-gray-900">{msg.name}</p>
+          </div>
+          {recentMessages.length === 0 ? (
+            <EmptyState
+              title="No messages yet"
+              description="Contact form submissions will show up here."
+              className="py-10"
+              action={
+                <Link
+                  href="/dashboard/messages"
+                  className="inline-flex cursor-pointer items-center rounded-lg border border-[var(--dash-border,#d8dee6)] bg-white px-3 py-2 text-sm font-semibold text-ieee-blue transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-2"
+                >
+                  Open inbox
+                </Link>
+              }
+            />
+          ) : (
+            <ul className="divide-y divide-[var(--dash-border,#d8dee6)]">
+              {recentMessages.map((msg) => (
+                <li key={msg.id}>
+                  <Link
+                    href="/dashboard/messages"
+                    className="block cursor-pointer px-4 py-2.5 transition-colors duration-150 hover:bg-brand-50/60 focus-visible:bg-brand-50/60 focus-visible:outline-none sm:px-5"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="truncate text-sm font-medium text-ieee-navy">
+                        {msg.name}
+                      </p>
                       <Badge variant={msg.read ? "default" : "warning"}>
                         {msg.read ? "Read" : "New"}
                       </Badge>
                     </div>
-                    <p className="mt-1 text-xs text-gray-500">{msg.subject}</p>
-                    <p className="mt-1 truncate text-sm text-gray-600">{msg.message}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                    <p className="mt-0.5 truncate text-xs text-slate-500">
+                      {msg.subject}
+                    </p>
+                    <p className="mt-1 truncate text-sm text-slate-600">
+                      {msg.message}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Quick Actions</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/dashboard/pages/new">
-              <Button variant="outline">Create Page</Button>
-            </Link>
-            <Link href="/dashboard/events/new">
-              <Button>Create Event</Button>
-            </Link>
-            <Link href="/dashboard/posts/new">
-              <Button variant="secondary">Create Post</Button>
-            </Link>
-            <Link href="/dashboard/media">
-              <Button variant="outline">Media Library</Button>
-            </Link>
-            <Link href="/dashboard/members">
-              <Button variant="outline">Manage Members</Button>
-            </Link>
-            <Link href="/dashboard/settings">
-              <Button variant="outline">Site Settings</Button>
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="space-y-3">
+        <h2 className="font-display text-sm font-semibold text-ieee-navy">
+          Quick actions
+        </h2>
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <QuickAction
+            href="/dashboard/pages/new"
+            label="Create Page"
+            description="Add a new CMS page"
+            icon={FilePlus}
+          />
+          <QuickAction
+            href="/dashboard/events/new"
+            label="Create Event"
+            description="Schedule a branch event"
+            icon={CalendarPlus}
+          />
+          <QuickAction
+            href="/dashboard/posts/new"
+            label="Create Post"
+            description="Publish a blog post"
+            icon={PenSquare}
+          />
+          <QuickAction
+            href="/dashboard/media"
+            label="Media Library"
+            description="Browse uploaded assets"
+            icon={Image}
+          />
+          <QuickAction
+            href="/dashboard/members"
+            label="Manage Members"
+            description="Review roles and access"
+            icon={Users}
+          />
+          <QuickAction
+            href="/dashboard/settings"
+            label="Site Settings"
+            description="Configure the branch site"
+            icon={Settings}
+          />
+        </div>
+      </div>
     </div>
   );
 }

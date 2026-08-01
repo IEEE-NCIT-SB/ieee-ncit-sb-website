@@ -9,7 +9,7 @@ This document describes the security controls, authentication protocols, threat 
 
 The application utilizes **Auth.js (NextAuth v5)** for robust, modern session-based authentication.
 
-* **OAuth Handshake**: Authentication is delegated to trusted identity providers (such as Google OAuth) to avoid storing raw password credentials.
+* **Email magic link**: Authentication uses Auth.js with a one-time link emailed to allowlisted college domains (Resend in production; console logging locally). No passwords are stored.
 * **Token Encryption**: Sessions are managed using secure database tokens matching the `sessions` schema.
 * **Cookie Isolation**:
   * All session cookies use the `HttpOnly` flag to prevent Cross-Site Scripting (XSS) client-side reads.

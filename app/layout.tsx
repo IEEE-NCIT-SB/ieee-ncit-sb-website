@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
 import { clubConfig } from "@/config/club.config";
-import { SiteChrome } from "@/components/layouts/site-chrome";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -30,9 +29,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <body className="min-h-screen bg-[var(--color-background-body)] text-[var(--color-text-primary)] antialiased">
-        <Providers>
-          <SiteChrome>{children}</SiteChrome>
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

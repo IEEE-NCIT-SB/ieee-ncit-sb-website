@@ -4,6 +4,8 @@ import { pages } from "@/lib/db/schema";
 import { desc } from "drizzle-orm";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
+import { deletePage } from "@/lib/actions/pages";
 
 export const dynamic = "force-dynamic";
 
@@ -11,57 +13,70 @@ export default async function DashboardPagesPage() {
   const rows = await db.select().from(pages).orderBy(desc(pages.updatedAt));
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-ieee-navy">Pages</h1>
-          <p className="text-sm text-slate-500">Manage CMS pages</p>
-        </div>
-        <Link href="/dashboard/pages/new">
-          <Button>New Page</Button>
-        </Link>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Pages"
+        description="Manage static CMS pages published on the site."
+        actions={<Button href="/dashboard/pages/new">New Page</Button>}
+      />
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
-            <tr>
-              <th className="px-4 py-3">Title</th>
-              <th className="px-4 py-3">Slug</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Updated</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 ? (
+      <Panel>
+        {rows.length === 0 ? (
+          <EmptyState
+            title="No pages yet"
+            description="Create a CMS page to publish content."
+            action={<Button href="/dashboard/pages/new">New Page</Button>}
+          />
+        ) : (
+          <DataTable>
+            <thead>
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
-                  No pages yet.
-                </td>
+                <th>Title</th>
+                <th>Slug</th>
+                <th>Status</th>
+                <th>Updated</th>
+                <th className="text-right">Actions</th>
               </tr>
-            ) : (
-              rows.map((page) => (
-                <tr key={page.id} className="border-b last:border-0">
-                  <td className="px-4 py-3 font-medium">{page.title}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-500">/p/{page.slug}</td>
-                  <td className="px-4 py-3">
-                    <Badge variant={page.status === "published" ? "success" : "default"}>{page.status}</Badge>
-                  </td>
-                  <td className="px-4 py-3 text-slate-500">
-                    {page.updatedAt.toLocaleDateString()}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <Link href={`/dashboard/pages/${page.id}`} className="text-ieee-blue hover:underline">
-                      Edit
+            </thead>
+            <tbody>
+              {rows.map((page) => (
+                <tr key={page.id}>
+                  <td>
+                    <Link
+                      href={`/dashboard/pages/${page.id}`}
+                      className="cursor-pointer text-ieee-blue hover:underline"
+                    >
+                      {page.title}
                     </Link>
                   </td>
+                  <td className="font-mono text-xs">/p/{page.slug}</td>
+                  <td>
+                    <Badge
+                      variant={
+                        page.status === "published" ? "success" :
+                        page.status === "draft" ? "warning" : "default"
+                      }
+                    >
+                      {page.status}
+                    </Badge>
+                  </td>
+                  <td>{page.updatedAt.toLocaleDateString()}</td>
+                  <td className="text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <Button href={`/dashboard/pages/${page.id}`} variant="outline" size="sm">
+                        Edit
+                      </Button>
+                      <form action={deletePage.bind(null, page.id)}>
+                        <Button variant="danger" size="sm" type="submit">Delete</Button>
+                      </form>
+                    </div>
+                  </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ))}
+            </tbody>
+          </DataTable>
+        )}
+      </Panel>
     </div>
   );
 }

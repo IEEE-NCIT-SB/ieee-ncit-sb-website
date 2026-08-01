@@ -1,0 +1,108 @@
+/* Admin CMS surface tokens — available on :root so pages work before .dash wraps */
+:root,
+.dash {
+  --dash-bg: #f4f6f8;
+  --dash-surface: #ffffff;
+  --dash-muted: #eef2f6;
+  --dash-border: #d8dee6;
+  --dash-text: #0f172a;
+  --dash-text-muted: #64748b;
+  --dash-rail: 240px;
+}
+
+.dash-canvas {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  height: 100vh;
+  background: var(--dash-bg, #f4f6f8);
+  overflow: hidden;
+}
+
+.dash-shell-body {
+  position: relative;
+  z-index: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Dense horizontal mobile nav — hide scrollbar without breaking scroll */
+.dash-mobile-nav {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.dash-mobile-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.dash-panel {
+  background: var(--dash-surface, #fff);
+  border: 1px solid var(--dash-border, #d8dee6);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+}
+
+.dash-table {
+  width: 100%;
+  text-align: left;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.dash-table thead tr {
+  border-bottom: 1px solid var(--dash-border, #d8dee6);
+  background: var(--dash-muted, #eef2f6);
+}
+
+.dash-table th {
+  padding: 0.75rem 1.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dash-text-muted, #64748b);
+}
+
+.dash-table tbody tr {
+  border-bottom: 1px solid var(--dash-border, #d8dee6);
+  transition: background-color 150ms ease;
+}
+
+.dash-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.dash-table tbody tr:hover {
+  background: color-mix(in srgb, var(--color-brand-50, #e6f2f8) 70%, white);
+}
+
+.dash-table td {
+  padding: 0.875rem 1.25rem;
+  color: var(--dash-text-muted, #64748b);
+  vertical-align: middle;
+}
+
+.dash-table td:first-child {
+  color: var(--dash-text, #0f172a);
+  font-weight: 500;
+}
+
+.dash-stat {
+  position: relative;
+  overflow: hidden;
+}
+
+.dash-stat::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--color-ieee-blue, #00629b);
+}
