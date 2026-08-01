@@ -132,13 +132,13 @@ body {
   animation-play-state: paused;
 }
 
-/* Offset for fixed IEEE header */
+/* Offset for fixed IEEE header (utility + brand band + blue nav) */
 .site-main {
-  padding-top: 8.5rem;
+  padding-top: 10.75rem;
 }
 
 @media (max-width: 1023px) {
   .site-main {
-    padding-top: 5.5rem;
+    padding-top: 5.75rem;
   }
 }

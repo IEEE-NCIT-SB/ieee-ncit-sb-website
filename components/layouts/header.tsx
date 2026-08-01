@@ -9,7 +9,6 @@ import { clubConfig } from "@/config/club.config";
 import BranchLogo from "@/components/branding/BranchLogo";
 import IEEELogo from "@/components/branding/IEEELogo";
 import { Button } from "@/components/ui/button";
-import { TextRoll } from "@/components/ui/skiper-ui/skiper58";
 
 type NavItem = { label: string; href: string };
 
@@ -26,112 +25,141 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
       ? navItems
       : clubConfig.navigation.header.map((i) => ({ label: i.label, href: i.href }));
 
+  const branchTitle = `${clubConfig.parentOrg.name} ${clubConfig.college.fullName} Student Branch`;
+
   return (
-    <header className="fixed left-0 top-0 z-50 w-full border-b border-stone-200/60 bg-surface shadow-sm">
-      <div className="hidden select-none border-b border-stone-200 bg-surface py-2 font-sans text-xs font-semibold text-stone-600 md:block">
-        <div className="mx-auto flex max-w-7xl items-center px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4 tracking-wide uppercase">
-            <a href="https://www.ieee.org" className="text-ieee-navy transition-colors hover:text-ieee-blue">IEEE.org</a>
-            <span className="text-stone-300">|</span>
-            <a href="https://ieeexplore.ieee.org" className="transition-colors hover:text-ieee-blue">IEEE Xplore</a>
-            <span className="text-stone-300">|</span>
-            <a href="https://standards.ieee.org" className="transition-colors hover:text-ieee-blue">Standards</a>
-            <span className="text-stone-300">|</span>
-            <a href="https://spectrum.ieee.org" className="transition-colors hover:text-ieee-blue">Spectrum</a>
-          </div>
-        </div>
-      </div>
-
-      <div className="mx-auto flex max-w-7xl items-center justify-between bg-surface px-4 py-3.5 sm:px-6 lg:px-8">
-        <Link href="/" className="flex select-none items-center gap-3.5">
-          <BranchLogo className="h-12 w-12" />
-          <div className="min-w-0">
-            <span className="block font-display text-base font-bold leading-tight tracking-tight text-ieee-navy sm:text-lg">
-              {clubConfig.shortName}
-            </span>
-            <p className="mt-0.5 truncate text-sm leading-snug text-secondary">
-              {clubConfig.college.fullName}
-            </p>
-          </div>
-        </Link>
-
-        <div className="hidden items-center space-x-3 lg:flex">
-          {session ? (
-            <div className="flex items-center space-x-2">
-              <Button href="/profile" variant="outline" size="sm">
-                Profile
-              </Button>
-              {canAccessDashboard && (
-                <Button href="/dashboard" variant="secondary" size="sm">
-                  Dashboard
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => signOut({ callbackUrl: "/" })}
-              >
-                Sign Out
-              </Button>
-            </div>
-          ) : (
-            <Button href="/login" variant="primary" size="sm">
-              Sign In
-            </Button>
-          )}
-
-          <div className="h-6 w-px bg-stone-200" />
-
-          <a href="https://www.ieee.org" className="opacity-90 transition-opacity hover:opacity-100">
-            <IEEELogo className="h-5 w-auto" />
+    <header className="fixed left-0 top-0 z-50 w-full bg-surface shadow-sm">
+      {/* IEEE network bar */}
+      <div className="hidden select-none border-b border-stone-200 bg-[#f0f5f9] py-1.5 text-[11px] font-semibold text-ieee-navy md:block">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+          <a href="https://www.ieee.org" className="hover:text-ieee-blue">
+            IEEE.org
+          </a>
+          <span className="text-stone-300">|</span>
+          <a href="https://ieeexplore.ieee.org" className="hover:text-ieee-blue">
+            IEEE Xplore Digital Library
+          </a>
+          <span className="text-stone-300">|</span>
+          <a href="https://standards.ieee.org" className="hover:text-ieee-blue">
+            IEEE Standards
+          </a>
+          <span className="text-stone-300">|</span>
+          <a href="https://spectrum.ieee.org" className="hover:text-ieee-blue">
+            IEEE Spectrum
+          </a>
+          <span className="text-stone-300">|</span>
+          <a href="https://www.ieee.org/sitemap.html" className="hover:text-ieee-blue">
+            More Sites
           </a>
         </div>
-
-        <div className="flex items-center space-x-2 lg:hidden">
-          {session && canAccessDashboard && (
-            <Link href="/dashboard" className="rounded-lg bg-muted p-1.5 text-secondary hover:bg-brand-50 hover:text-ieee-blue">
-              <LayoutDashboard className="h-4 w-4" />
-            </Link>
-          )}
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="inline-flex items-center justify-center rounded-lg p-1.5 text-secondary hover:bg-muted hover:text-ieee-blue"
-            aria-label="Toggle menu"
-          >
-            {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
-        </div>
       </div>
 
-      <div className="hidden border-t border-stone-100 bg-muted/80 py-3.5 backdrop-blur-sm lg:block">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <nav className="flex justify-start gap-2">
-            {items.map((item) => {
-              const isActive = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
-              return (
-                <Link
-                  key={item.href + item.label}
-                  href={item.href}
-                  className={`rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors ${
-                    isActive
-                      ? "bg-surface font-bold text-ieee-blue shadow-sm ring-1 ring-stone-200"
-                      : "text-stone-600 hover:bg-surface/70 hover:text-ieee-blue"
-                  }`}
+      {/* Brand band — fills width so the header doesn’t feel sparse */}
+      <div className="relative overflow-hidden border-b border-stone-200 bg-surface">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 92% 40%, rgba(0,98,155,0.55) 0%, transparent 42%), radial-gradient(circle at 88% 55%, transparent 28%, rgba(0,181,226,0.35) 29%, transparent 30%), linear-gradient(115deg, transparent 55%, rgba(0,98,155,0.12) 100%)",
+          }}
+        />
+        <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+          <Link href="/" className="flex min-w-0 items-center gap-3.5 sm:gap-4">
+            <BranchLogo className="h-12 w-12 shrink-0 sm:h-14 sm:w-14" />
+            <span className="font-display text-base font-bold leading-snug tracking-tight text-ieee-navy sm:text-xl lg:text-[1.35rem] lg:leading-tight">
+              {branchTitle}
+            </span>
+          </Link>
+
+          <div className="hidden shrink-0 items-center gap-4 lg:flex">
+            {session ? (
+              <div className="flex items-center gap-2">
+                <Button href="/profile" variant="outline" size="sm">
+                  Profile
+                </Button>
+                {canAccessDashboard && (
+                  <Button href="/dashboard" variant="secondary" size="sm">
+                    Dashboard
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => signOut({ callbackUrl: "/" })}
                 >
-                  <TextRoll className="text-sm font-semibold uppercase tracking-wide">
-                    {item.label}
-                  </TextRoll>
-                </Link>
-              );
-            })}
-          </nav>
+                  Sign Out
+                </Button>
+              </div>
+            ) : (
+              <Button href="/login" variant="primary" size="sm">
+                Sign In
+              </Button>
+            )}
+            <div className="h-8 w-px bg-stone-200" />
+            <a
+              href="https://www.ieee.org"
+              className="opacity-90 transition-opacity hover:opacity-100"
+              aria-label="IEEE"
+            >
+              <IEEELogo className="h-6 w-auto" />
+            </a>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2 lg:hidden">
+            {session && canAccessDashboard && (
+              <Link
+                href="/dashboard"
+                className="rounded-lg bg-muted p-1.5 text-secondary hover:bg-brand-50 hover:text-ieee-blue"
+              >
+                <LayoutDashboard className="h-4 w-4" />
+              </Link>
+            )}
+            <button
+              onClick={() => setIsOpen(!isOpen)}
+              className="inline-flex items-center justify-center rounded-lg p-1.5 text-secondary hover:bg-muted hover:text-ieee-blue"
+              aria-label="Toggle menu"
+            >
+              {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* Solid IEEE blue nav — full visual weight */}
+      <nav className="hidden bg-ieee-blue lg:block">
+        <div className="mx-auto flex max-w-7xl items-stretch px-2 sm:px-4 lg:px-6">
+          {items.map((item) => {
+            const isActive =
+              pathname === item.href ||
+              (item.href !== "/" && pathname.startsWith(item.href));
+            return (
+              <Link
+                key={item.href + item.label}
+                href={item.href}
+                className={`relative px-5 py-3.5 text-sm font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-white/10 ${
+                  isActive ? "bg-white/10" : ""
+                }`}
+              >
+                {item.label}
+                {isActive && (
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-5 bottom-0 h-0.5 bg-ieee-cyan"
+                  />
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
 
       {isOpen && (
         <div className="space-y-1 border-t border-slate-100 bg-white px-4 pb-4 pt-2 shadow-lg lg:hidden">
           {items.map((item) => {
-            const isActive = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
+            const isActive =
+              pathname === item.href ||
+              (item.href !== "/" && pathname.startsWith(item.href));
             return (
               <Link
                 key={item.href + item.label}
