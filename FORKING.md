@@ -45,6 +45,17 @@ pnpm db:seed
 
 Then sign in with an allowed-domain Google account and promote your user to `admin` in the DB (or update seed emails).
 
+### Optional: sync Discord photo albums
+
+Export your club `#photos` channel to HTML (DiscordChatExporter), then:
+
+```bash
+pnpm photos:sync -- --dry-run
+pnpm photos:sync -- path/to/export.html
+```
+
+Tune event titles in `scripts/discord-photo-events.json`. Images are re-hosted to RustFS (Discord CDN links expire).
+
 ## 6. Deploy
 
 ```bash

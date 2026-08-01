@@ -21,8 +21,9 @@ export const clubConfig = {
     primaryColor: "#00629B",
     secondaryColor: "#00B5E2",
     accentColor: "#C5A059",
-    logo: "/images/logo-ieee.svg",
-    favicon: "/images/logo-ieee.svg",
+    logo: "/images/logo-ieee-ncit.svg",
+    ieeeWordmark: "/images/logo-ieee.svg",
+    favicon: "/images/logo-ieee-ncit.svg",
   },
 
   contact: {

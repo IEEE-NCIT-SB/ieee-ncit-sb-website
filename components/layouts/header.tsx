@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { Menu, X, LogIn, LogOut, LayoutDashboard, User } from "lucide-react";
 import { clubConfig } from "@/config/club.config";
+import BranchLogo from "@/components/branding/BranchLogo";
 import IEEELogo from "@/components/branding/IEEELogo";
 import { Button } from "@/components/ui/button";
 import { TextRoll } from "@/components/ui/skiper-ui/skiper58";
@@ -27,9 +28,9 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
 
   return (
     <header className="fixed left-0 top-0 z-50 w-full border-b border-stone-200/60 bg-surface shadow-sm">
-      <div className="hidden select-none border-b border-stone-200 bg-surface py-1.5 font-sans text-[10px] font-semibold text-stone-600 md:block">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center space-x-3.5 tracking-wider uppercase">
+      <div className="hidden select-none border-b border-stone-200 bg-surface py-2 font-sans text-xs font-semibold text-stone-600 md:block">
+        <div className="mx-auto flex max-w-7xl items-center px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-4 tracking-wide uppercase">
             <a href="https://www.ieee.org" className="text-ieee-navy transition-colors hover:text-ieee-blue">IEEE.org</a>
             <span className="text-stone-300">|</span>
             <a href="https://ieeexplore.ieee.org" className="transition-colors hover:text-ieee-blue">IEEE Xplore</a>
@@ -38,18 +39,17 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
             <span className="text-stone-300">|</span>
             <a href="https://spectrum.ieee.org" className="transition-colors hover:text-ieee-blue">Spectrum</a>
           </div>
-          <div className="font-mono text-[9px] tracking-tight text-stone-500">
-            STB CODE: {clubConfig.branch.code} · {clubConfig.branch.region}
-          </div>
         </div>
       </div>
 
       <div className="mx-auto flex max-w-7xl items-center justify-between bg-surface px-4 py-3.5 sm:px-6 lg:px-8">
-        <Link href="/" className="flex select-none items-center space-x-3">
-          <IEEELogo className="h-9 text-ieee-blue" />
-          <div className="border-l border-stone-200 pl-3">
-            <span className="text-xs font-bold tracking-wide text-ieee-blue">STUDENT BRANCH</span>
-            <p className="mt-0.5 font-mono text-[10px] leading-tight text-secondary">
+        <Link href="/" className="flex select-none items-center gap-3.5">
+          <BranchLogo className="h-12 w-12" />
+          <div className="min-w-0">
+            <span className="block font-display text-base font-bold leading-tight tracking-tight text-ieee-navy sm:text-lg">
+              {clubConfig.shortName}
+            </span>
+            <p className="mt-0.5 truncate text-sm leading-snug text-secondary">
               {clubConfig.college.fullName}
             </p>
           </div>
@@ -83,8 +83,7 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
           <div className="h-6 w-px bg-stone-200" />
 
           <a href="https://www.ieee.org" className="opacity-90 transition-opacity hover:opacity-100">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/logo-ieee.svg" alt="IEEE" className="h-5 w-auto" />
+            <IEEELogo className="h-5 w-auto" />
           </a>
         </div>
 
@@ -104,22 +103,22 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
         </div>
       </div>
 
-      <div className="hidden border-t border-stone-100 bg-muted/80 py-2 backdrop-blur-sm lg:block">
+      <div className="hidden border-t border-stone-100 bg-muted/80 py-3.5 backdrop-blur-sm lg:block">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <nav className="flex justify-start gap-1">
+          <nav className="flex justify-start gap-2">
             {items.map((item) => {
               const isActive = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
               return (
                 <Link
                   key={item.href + item.label}
                   href={item.href}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors ${
                     isActive
                       ? "bg-surface font-bold text-ieee-blue shadow-sm ring-1 ring-stone-200"
                       : "text-stone-600 hover:bg-surface/70 hover:text-ieee-blue"
                   }`}
                 >
-                  <TextRoll className="text-xs font-semibold uppercase tracking-wide">
+                  <TextRoll className="text-sm font-semibold uppercase tracking-wide">
                     {item.label}
                   </TextRoll>
                 </Link>

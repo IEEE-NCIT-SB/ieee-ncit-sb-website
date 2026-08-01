@@ -8,7 +8,7 @@ Official website and structured CMS for the IEEE NCIT Student Branch.
 - **Astryx** design system + IEEE brand tokens (`#00629B`, `#00B5E2`, `#002855`)
 - **Framer Motion** / Skiper-style marketing accents
 - **PostgreSQL** + Drizzle ORM
-- **Auth.js** (Google OAuth, college domain allowlist)
+- **Auth.js** (email magic link via Resend + optional Google OAuth, college domain allowlist)
 - **RustFS** (S3-compatible media)
 - **Resend** (email)
 - Docker + GitHub Actions deploy
@@ -52,6 +52,23 @@ pnpm dev
 | `pnpm test:e2e` | Playwright smoke tests |
 | `pnpm db:migrate` | Push schema |
 | `pnpm db:seed` | Seed demo content |
+| `pnpm photos:sync -- --dry-run` | Preview Discord photo → events sync |
+| `pnpm photos:sync` | Download DiscordChatExporter photos into RustFS + CMS events |
+
+### Sync Discord photos
+
+1. Export the `#photos` channel with [DiscordChatExporter](https://github.com/Tyrrrz/DiscordChatExporter) (HTML).
+2. Place the file in the repo root (or pass its path).
+3. While CDN links are still valid:
+
+```bash
+pnpm photos:sync -- --dry-run
+pnpm photos:sync -- "[DiscordKit] photos_IEEE NCIT_….html"
+```
+
+Optional titles/slugs: edit [`scripts/discord-photo-events.json`](./scripts/discord-photo-events.json). Re-runs upsert by slug.
+
+**Note:** HEIC attachments are skipped unless libvips/libheif is available for Sharp — convert those offline to JPEG/PNG first.
 
 ## Forking
 

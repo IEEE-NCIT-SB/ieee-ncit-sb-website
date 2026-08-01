@@ -1,18 +1,23 @@
-import { S3Client, PutObjectCommand, DeleteObjectCommand, ListObjectsV2Command, GetObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, DeleteObjectCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import sharp from "sharp";
 
-const s3 = new S3Client({
-  endpoint: process.env.RUSTFS_ENDPOINT!,
-  region: process.env.RUSTFS_REGION || "us-east-1",
-  credentials: {
-    accessKeyId: process.env.RUSTFS_ACCESS_KEY!,
-    secretAccessKey: process.env.RUSTFS_SECRET_KEY!,
-  },
-  forcePathStyle: true,
-});
+function getS3() {
+  return new S3Client({
+    endpoint: process.env.RUSTFS_ENDPOINT!,
+    region: process.env.RUSTFS_REGION || "us-east-1",
+    credentials: {
+      accessKeyId: process.env.RUSTFS_ACCESS_KEY!,
+      secretAccessKey: process.env.RUSTFS_SECRET_KEY!,
+    },
+    forcePathStyle: true,
+  });
+}
 
-const BUCKET = process.env.RUSTFS_BUCKET!;
+function getBucket() {
+  return process.env.RUSTFS_BUCKET!;
+}
+
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
 type ImageSize = { width: number; height: number; suffix: string };
@@ -24,72 +29,125 @@ const SIZES: ImageSize[] = [
   { width: 150, height: 150, suffix: "thumb" },
 ];
 
-export async function uploadImage(file: File, folder: string = "general"): Promise<{ url: string; thumbnail: string; sizes: Record<string, string> }> {
+export async function uploadImage(
+  file: File,
+  folder: string = "general",
+): Promise<{ url: string; thumbnail: string; sizes: Record<string, string> }> {
   if (!ALLOWED_TYPES.includes(file.type)) {
     throw new Error(`Invalid file type: ${file.type}. Allowed: ${ALLOWED_TYPES.join(", ")}`);
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  const ext = file.type.split("/")[1];
-  const key = `${folder}/${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+  return uploadImageBuffer(buffer, file.type, folder);
+}
+
+/** Upload from a Buffer (scripts / Discord sync). Converts HEIC → JPEG when needed. */
+export async function uploadImageBuffer(
+  buffer: Buffer,
+  mimeType: string,
+  folder: string = "general",
+  filenameHint?: string,
+): Promise<{ url: string; thumbnail: string; key: string; sizes: Record<string, string> }> {
+  let working = buffer;
+  let mime = mimeType.split(";")[0]!.trim().toLowerCase();
+
+  if (mime === "image/heic" || mime === "image/heif" || /\.heic$/i.test(filenameHint || "")) {
+    try {
+      working = await sharp(buffer).jpeg({ quality: 88 }).toBuffer();
+      mime = "image/jpeg";
+    } catch (err) {
+      throw new Error(
+        `HEIC conversion failed (${filenameHint || "file"}). Install libheif support or convert offline. ${
+          err instanceof Error ? err.message : ""
+        }`,
+      );
+    }
+  }
+
+  if (!ALLOWED_TYPES.includes(mime)) {
+    throw new Error(`Invalid file type: ${mime}. Allowed: ${ALLOWED_TYPES.join(", ")}`);
+  }
+
+  const s3 = getS3();
+  const BUCKET = getBucket();
+  const ext = mime.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
+  const safeHint = (filenameHint || "img")
+    .replace(/[^a-zA-Z0-9._-]+/g, "-")
+    .slice(0, 40);
+  const key = `${folder}/${Date.now()}-${safeHint}-${Math.random().toString(36).substring(2, 8)}`;
+  const publicBase =
+    process.env.RUSTFS_PUBLIC_URL || `${process.env.RUSTFS_ENDPOINT}/${BUCKET}`;
 
   const sizes: Record<string, string> = {};
 
   for (const size of SIZES) {
-    const resized = await sharp(buffer)
+    const resized = await sharp(working)
       .resize(size.width, size.height, { fit: "cover", position: "center" })
       .webp({ quality: 80 })
       .toBuffer();
 
     const sizeKey = `${key}_${size.suffix}.webp`;
-    await s3.send(new PutObjectCommand({
-      Bucket: BUCKET,
-      Key: sizeKey,
-      Body: resized,
-      ContentType: "image/webp",
-      CacheControl: "public, max-age=31536000, immutable",
-    }));
+    await s3.send(
+      new PutObjectCommand({
+        Bucket: BUCKET,
+        Key: sizeKey,
+        Body: resized,
+        ContentType: "image/webp",
+        CacheControl: "public, max-age=31536000, immutable",
+      }),
+    );
 
-    sizes[size.suffix] = `${process.env.RUSTFS_ENDPOINT}/${BUCKET}/${sizeKey}`;
+    sizes[size.suffix] = `${publicBase}/${sizeKey}`;
   }
 
   const originalKey = `${key}_original.${ext}`;
-  await s3.send(new PutObjectCommand({
-    Bucket: BUCKET,
-    Key: originalKey,
-    Body: buffer,
-    ContentType: file.type,
-    CacheControl: "public, max-age=31536000, immutable",
-  }));
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: BUCKET,
+      Key: originalKey,
+      Body: working,
+      ContentType: mime,
+      CacheControl: "public, max-age=31536000, immutable",
+    }),
+  );
 
   return {
-    url: `${process.env.RUSTFS_ENDPOINT}/${BUCKET}/${originalKey}`,
+    url: `${publicBase}/${originalKey}`,
     thumbnail: sizes.thumb,
+    key: originalKey,
     sizes,
   };
 }
 
 export async function deleteImage(key: string): Promise<void> {
+  const s3 = getS3();
+  const BUCKET = getBucket();
   const prefix = key.split("_").slice(0, -1).join("_");
 
-  const list = await s3.send(new ListObjectsV2Command({
-    Bucket: BUCKET,
-    Prefix: prefix,
-  }));
+  const list = await s3.send(
+    new ListObjectsV2Command({
+      Bucket: BUCKET,
+      Prefix: prefix,
+    }),
+  );
 
   if (list.Contents) {
     await Promise.all(
       list.Contents.map((item) =>
-        s3.send(new DeleteObjectCommand({
-          Bucket: BUCKET,
-          Key: item.Key!,
-        }))
-      )
+        s3.send(
+          new DeleteObjectCommand({
+            Bucket: BUCKET,
+            Key: item.Key!,
+          }),
+        ),
+      ),
     );
   }
 }
 
 export async function getUploadUrl(key: string, contentType: string): Promise<string> {
+  const s3 = getS3();
+  const BUCKET = getBucket();
   const command = new PutObjectCommand({
     Bucket: BUCKET,
     Key: key,

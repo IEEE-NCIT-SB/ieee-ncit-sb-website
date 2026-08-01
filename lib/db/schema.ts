@@ -1,6 +1,6 @@
 import {
   pgTable, serial, text, varchar, timestamp, boolean,
-  integer, pgEnum, index, uniqueIndex, jsonb,
+  integer, pgEnum, index, uniqueIndex, jsonb, primaryKey,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
@@ -21,7 +21,7 @@ export const homepageSectionTypeEnum = pgEnum("homepage_section_type", [
 export const users = pgTable("users", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   email: varchar("email", { length: 320 }).notNull().unique(),
-  name: text("name").notNull(),
+  name: text("name").notNull().default(""),
   emailVerified: timestamp("email_verified", { mode: "date" }),
   image: text("image"),
   role: roleEnum("role").notNull().default("member"),
@@ -57,11 +57,17 @@ export const sessions = pgTable("sessions", {
   expires: timestamp("expires", { withTimezone: true }).notNull(),
 });
 
-export const verificationTokens = pgTable("verification_tokens", {
-  identifier: varchar("identifier", { length: 255 }).notNull(),
-  token: varchar("token", { length: 255 }).notNull().unique(),
-  expires: timestamp("expires", { withTimezone: true }).notNull(),
-});
+export const verificationTokens = pgTable(
+  "verification_tokens",
+  {
+    identifier: varchar("identifier", { length: 255 }).notNull(),
+    token: varchar("token", { length: 255 }).notNull(),
+    expires: timestamp("expires", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.identifier, t.token] }),
+  ],
+);
 
 export const media = pgTable("media", {
   id: serial("id").primaryKey(),

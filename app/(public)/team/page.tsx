@@ -70,7 +70,7 @@ export default async function TeamPage() {
                       {facultyAdvisor.name.charAt(0)}
                     </div>
                   )}
- <span className="absolute bottom-0 left-0 right-0 bg-ieee-navy text-white text-[8px] font-mono font-bold py-1 text-center uppercase tracking-wide">
+                  <span className="absolute bottom-0 left-0 right-0 bg-brand-50 py-1 text-center font-mono text-[8px] font-bold uppercase tracking-wide text-ieee-blue">
                     FACULTY ADVISOR
                   </span>
                 </div>

@@ -1,5 +1,5 @@
 import { clubConfig } from "@/config/club.config";
-import IEEELogo from "@/components/branding/IEEELogo";
+import BranchLogo from "@/components/branding/BranchLogo";
 import { Link000, Link001 } from "@/components/ui/skiper-ui/skiper40";
 
 type FooterItem = { label: string; href: string };
@@ -28,10 +28,15 @@ export function Footer({
         <div className="grid gap-8 md:grid-cols-4">
           <div className="col-span-2 space-y-4">
             <div className="flex items-center space-x-3">
-              <IEEELogo className="h-10 text-ieee-blue" />
-              <span className="font-display text-sm font-semibold tracking-wider text-ieee-blue">
-                STUDENT BRANCH
-              </span>
+              <BranchLogo className="h-12 w-12" />
+              <div>
+                <span className="block font-display text-sm font-semibold tracking-wider text-ieee-navy">
+                  {clubConfig.shortName}
+                </span>
+                <span className="text-[10px] font-medium uppercase tracking-wider text-ieee-blue">
+                  Student Branch
+                </span>
+              </div>
             </div>
             <p className="max-w-sm text-xs leading-relaxed text-stone-600">
               Empowering students through technology, innovation, and professional growth.

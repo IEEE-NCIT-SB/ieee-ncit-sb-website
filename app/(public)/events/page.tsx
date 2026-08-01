@@ -157,8 +157,8 @@ export default async function EventsPage({
  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       ) : (
- <div className="w-full h-full bg-gradient-to-br from-ieee-blue to-ieee-navy flex items-center justify-center">
- <Calendar className="h-12 w-12 text-white/40" />
+                        <div className="flex h-full w-full items-center justify-center bg-brand-50">
+                          <Calendar className="h-12 w-12 text-ieee-blue/40" />
                         </div>
                       )}
                       
