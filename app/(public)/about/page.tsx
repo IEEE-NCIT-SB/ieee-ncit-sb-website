@@ -1,138 +1,281 @@
 import React from "react";
 import type { Metadata } from "next";
-import { Target, Eye, Compass, ExternalLink, Award, MapPin } from "lucide-react";
+import Link from "next/link";
+import {
+  Target,
+  Eye,
+  Compass,
+  ExternalLink,
+  Award,
+  BookOpen,
+  Cpu,
+  Users,
+  ShieldCheck,
+  ChevronRight,
+} from "lucide-react";
 import { clubConfig } from "@/config/club.config";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "About Us",
-  description: "Learn more about the IEEE Student Branch at Nepal College of Information Technology (NCIT).",
+  title: "About Us | IEEE NCIT Student Branch",
+  description:
+    "Learn about the IEEE Student Branch at Nepal College of Information Technology (NCIT) — STB98471, IEEE Region 10, IEEE Nepal Section.",
 };
 
 export default function AboutPage() {
+  const pillars = [
+    {
+      icon: Cpu,
+      title: "Technical Excellence",
+      description:
+        "Conducting practical bootcamps, hardware hackathons, competitive programming, and emerging technology workshops that bridge academic theory with modern engineering practice.",
+    },
+    {
+      icon: Users,
+      title: "Professional Leadership",
+      description:
+        "Fostering essential leadership, project management, and public speaking skills through student-led committees, conference organization, and regional summits.",
+    },
+    {
+      icon: BookOpen,
+      title: "Research & Publications",
+      description:
+        "Guiding students toward technical writing, peer-reviewed research papers, and deep utilization of the IEEE Xplore Digital Library.",
+    },
+    {
+      icon: Award,
+      title: "Community & Humanitarian Tech",
+      description:
+        "Applying engineering solutions to solve real community challenges through IEEE SIGHT (Special Interest Group on Humanitarian Technology) initiatives.",
+    },
+  ];
+
+  const branchSpecs = [
+    { label: "Branch Code", value: clubConfig.branch.code, sub: "IEEE Global Registry" },
+    { label: "Regional Section", value: clubConfig.branch.region, sub: "Asia-Pacific Region" },
+    { label: "National Section", value: clubConfig.branch.section, sub: "Headquarters" },
+    { label: "Host Institution", value: clubConfig.college.fullName, sub: clubConfig.college.location },
+  ];
+
   const objectives = [
-    "Empower students with deep, practical knowledge of emerging engineering and computing fields.",
-    "Build a strong platform for technical collaborations, hacking events, and academic research.",
-    "Form mentorship bridges between current IEEE student members, alumni, and industry professionals.",
-    "Promote technical development activities under the standards of the IEEE global community.",
-    "Inspire diverse participation through the local Women in Engineering (WIE) Affinity Group."
+    "Empower students with deep practical knowledge of emerging software, electronics, and telecom fields.",
+    "Cultivate a collaborative platform for student hackathons, open-source projects, and academic symposiums.",
+    "Establish mentorship conduits between active student members, university alumni, and senior IEEE professionals.",
+    "Adhere to IEEE global standards of ethics, technical rigor, and humanitarian technological development.",
+    "Champion inclusion and diversity through our Women in Engineering (WIE) Affinity Group activities.",
   ];
 
   return (
- <div className="w-full bg-white ">
- <section className="py-20 border-b border-slate-100">
- <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Header Block */}
- <div className="text-center max-w-3xl mx-auto mb-16">
- <h1 className="font-display font-bold text-4xl text-ieee-navy">
+    <div className="w-full bg-body min-h-screen">
+      {/* 1. Hero / Header */}
+      <section className="relative overflow-hidden border-b border-stone-200 bg-surface py-20 sm:py-24">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 90% 30%, rgba(0,98,155,0.7) 0%, transparent 45%), linear-gradient(135deg, transparent 60%, rgba(0,181,226,0.3) 100%)",
+          }}
+        />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-ieee-blue sm:text-sm">
+              IEEE NCIT STUDENT BRANCH • STB98471
+            </p>
+            <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl lg:text-6xl">
               Advancing Technology for Humanity
             </h1>
- <div className="w-16 h-1 bg-ieee-blue mx-auto my-4 rounded"></div>
- <p className="text-slate-500 text-sm">
-              Learn more about the Institute of Electrical and Electronics Engineers and our local Student Branch activities.
+            <div className="mx-auto my-6 h-1 w-20 rounded bg-ieee-blue" />
+            <p className="text-base leading-relaxed text-secondary sm:text-lg">
+              Empowering engineers, innovators, and leaders at {clubConfig.college.fullName} through the world&apos;s largest technical professional community.
             </p>
           </div>
 
-          {/* Brand Description & Details */}
- <div className="grid lg:grid-cols-12 gap-12 items-start">
-            {/* Left Block - IEEE Info */}
- <div className="lg:col-span-7 space-y-6">
- <h3 className="font-display font-bold text-xl text-slate-800 flex items-center space-x-2">
- <span className="text-ieee-blue font-mono font-black">#</span>
-                <span>What is IEEE?</span>
-              </h3>
- <p className="text-slate-600 leading-relaxed">
-                IEEE (the Institute of Electrical and Electronics Engineers) is the world&apos;s largest technical professional organization dedicated to advancing technology for the benefit of humanity. Through its highly cited publications, conferences, technology standards, and professional and educational activities, IEEE is the trusted voice in a wide variety of areas ranging from aerospace systems, computers, and telecommunications to biomedical engineering, electric power, and consumer electronics.
-              </p>
- <p className="text-slate-600 leading-relaxed">
-                With over 400,000 members across more than 160 countries, IEEE provides an active gateway to global academic and industrial communities, publishing over 30% of the world&apos;s literature in electrical, electronic, and computer sciences.
-              </p>
+          {/* Quick Registry Metrics */}
+          <div className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:gap-6">
+            {branchSpecs.map((spec) => (
+              <div
+                key={spec.label}
+                className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition-all hover:border-ieee-blue/40"
+              >
+                <p className="font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue">
+                  {spec.label}
+                </p>
+                <p className="mt-2 font-display text-xl font-bold text-ieee-navy sm:text-2xl">
+                  {spec.value}
+                </p>
+                <p className="mt-1 text-xs text-secondary">{spec.sub}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
- <div className="pt-2">
-                <a
-                  href="https://www.ieee.org"
-                  target="_blank"
-                  rel="noopener noreferrer"
- className="inline-flex items-center space-x-2 text-ieee-blue font-bold text-sm hover:text-ieee-navy transition-colors hover:underline group"
-                >
-                  <span>Visit IEEE Global Portal</span>
- <ExternalLink className="h-4 w-4 transform group-hover:translate-y-[-1px] group-hover:translate-x-[1px] transition-transform" />
-                </a>
+      {/* 2. Global & Local Story */}
+      <section className="border-b border-stone-200 bg-body py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
+            {/* Left Narrative */}
+            <div className="space-y-8 lg:col-span-7">
+              <div>
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue">
+                  01 / GLOBAL ROOTS
+                </span>
+                <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
+                  What is IEEE?
+                </h2>
+                <div className="mt-5 space-y-4 text-base leading-relaxed text-secondary sm:text-lg">
+                  <p>
+                    The Institute of Electrical and Electronics Engineers (IEEE) is the world&apos;s largest technical professional organization dedicated to advancing technology for the benefit of humanity. With over 460,000 members in more than 160 countries, IEEE is the trusted voice across computing, telecommunications, artificial intelligence, robotics, electrical engineering, and biomedical innovations.
+                  </p>
+                  <p>
+                    IEEE sponsors more than 2,000 annual international conferences, publishes nearly a third of the world&apos;s technical literature in electrical and computer disciplines via the IEEE Xplore Digital Library, and leads global standards programs including IEEE 802.11 (Wi-Fi) and IEEE 802.3 (Ethernet).
+                  </p>
+                </div>
+                <div className="mt-6">
+                  <a
+                    href="https://www.ieee.org"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center space-x-2 text-sm font-bold text-ieee-blue hover:text-ieee-navy hover:underline"
+                  >
+                    <span>Explore IEEE.org Global Portal</span>
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </div>
               </div>
 
-              {/* Division Line */}
- <div className="h-px bg-slate-100 my-8"></div>
-
-              {/* Student Branch History */}
- <h3 className="font-display font-bold text-xl text-slate-800 flex items-center space-x-2">
- <span className="text-ieee-blue font-mono font-black">#</span>
-                <span>Branch History & Affiliation</span>
-              </h3>
- <p className="text-slate-600 leading-relaxed">
-                The official IEEE Student Branch at Nepal College of Information Technology (NCIT) was established to guide student activity, hardware experimentation, and technical workshops. Since then, the branch has been affiliated directly with the Section Headquarters, forming a crucial node for student activity, hardware experimentation, and regional conferences in Nepal.
-              </p>
-
- <div className="grid sm:grid-cols-3 gap-4 pt-4">
- <div className="bg-slate-50 border border-slate-100 p-4 rounded-xl">
- <p className="text-xs text-slate-400 uppercase tracking-wider font-mono">Branch Code</p>
- <p className="text-base font-bold text-slate-800 font-display">STB98471</p>
-                </div>
- <div className="bg-slate-50 border border-slate-100 p-4 rounded-xl">
- <p className="text-xs text-slate-400 uppercase tracking-wider font-mono">Section Region</p>
- <p className="text-base font-bold text-slate-800 font-display">Region 10 (R10)</p>
-                </div>
- <div className="bg-slate-50 border border-slate-100 p-4 rounded-xl">
- <p className="text-xs text-slate-400 uppercase tracking-wider font-mono">Institution</p>
- <p className="text-base font-bold text-slate-800 font-display">{clubConfig.college.name}</p>
+              <div className="border-t border-stone-200 pt-8">
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue">
+                  02 / CAMPUS MISSION
+                </span>
+                <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
+                  The NCIT Student Branch
+                </h2>
+                <div className="mt-5 space-y-4 text-base leading-relaxed text-secondary sm:text-lg">
+                  <p>
+                    Established under the IEEE Nepal Section (Region 10), the IEEE Student Branch at Nepal College of Information Technology (NCIT) serves as an active catalyst for student-driven technology culture in Lalitpur, Nepal.
+                  </p>
+                  <p>
+                    Our members participate in prestigious global programs such as IEEE Xtreme 24-Hour Programming Competition, regional congresses, IEEE Day celebrations, and humanitarian initiatives through IEEE SIGHT. We also host the Women in Engineering (WIE) Affinity Group, championing women leaders in STEM.
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* Right Block - Stats & Context */}
- <div className="lg:col-span-5 space-y-6">
-              {/* Vision & Mission Cards */}
- <div className="bg-slate-50 border border-slate-100 p-6 rounded-2xl space-y-6">
- <div className="space-y-2">
- <div className="flex items-center space-x-2.5 text-ieee-blue">
- <Eye className="h-5 w-5" />
- <h4 className="font-display font-bold text-lg text-slate-800">Our Vision</h4>
+            {/* Right Cards: Vision, Mission & Core Objectives */}
+            <div className="space-y-6 lg:col-span-5">
+              {/* Vision Card */}
+              <div className="rounded-2xl border border-stone-200 bg-white p-7 shadow-sm">
+                <div className="flex items-center space-x-3 text-ieee-blue">
+                  <div className="rounded-xl bg-brand-50 p-2.5">
+                    <Eye className="h-6 w-6 text-ieee-blue" />
                   </div>
- <p className="text-slate-600 text-sm leading-relaxed">
-                    To be a premier learning and innovation community that empowers future technologists to create standard engineering solutions for global community enhancement.
-                  </p>
+                  <h3 className="font-display text-2xl font-bold text-ieee-navy">Our Vision</h3>
                 </div>
-
- <div className="h-px bg-slate-200/60"></div>
-
- <div className="space-y-2">
- <div className="flex items-center space-x-2.5 text-emerald-600">
- <Target className="h-5 w-5" />
- <h4 className="font-display font-bold text-lg text-slate-800">Our Mission</h4>
-                  </div>
- <p className="text-slate-600 text-sm leading-relaxed">
-                    To foster technical education, scientific research, and active engineering practices through local student chapters, collaborative project builds, and industry mentorships.
-                  </p>
-                </div>
+                <p className="mt-4 text-base leading-relaxed text-secondary">
+                  To be Nepal&apos;s leading university tech community that empowers student engineers to create impactful, world-class technological solutions for sustainable societal development.
+                </p>
               </div>
 
-              {/* Objectives */}
- <div className="bg-white border border-slate-100 p-6 rounded-2xl shadow-sm">
- <div className="flex items-center space-x-2.5 text-ieee-gold mb-4">
- <Compass className="h-5 w-5" />
- <h4 className="font-display font-bold text-lg text-slate-800">Core Objectives</h4>
+              {/* Mission Card */}
+              <div className="rounded-2xl border border-stone-200 bg-white p-7 shadow-sm">
+                <div className="flex items-center space-x-3 text-emerald-600">
+                  <div className="rounded-xl bg-emerald-50 p-2.5">
+                    <Target className="h-6 w-6 text-emerald-600" />
+                  </div>
+                  <h3 className="font-display text-2xl font-bold text-ieee-navy">Our Mission</h3>
                 </div>
- <ul className="space-y-3.5">
+                <p className="mt-4 text-base leading-relaxed text-secondary">
+                  To foster technical education, research mindset, and ethical engineering practices through experiential workshops, peer mentorship, industry partnerships, and active participation in IEEE global initiatives.
+                </p>
+              </div>
+
+              {/* Core Objectives */}
+              <div className="rounded-2xl border border-stone-200 bg-white p-7 shadow-sm">
+                <div className="flex items-center space-x-3">
+                  <div className="rounded-xl bg-amber-50 p-2.5 text-amber-700">
+                    <Compass className="h-6 w-6 text-amber-700" />
+                  </div>
+                  <h3 className="font-display text-2xl font-bold text-ieee-navy">Core Objectives</h3>
+                </div>
+                <ul className="mt-5 space-y-3.5">
                   {objectives.map((obj, i) => (
- <li key={i} className="flex items-start space-x-3 text-sm text-slate-600">
- <span className="flex-shrink-0 w-5 h-5 bg-blue-50 text-ieee-blue rounded-full flex items-center justify-center text-xs font-bold font-mono mt-0.5">
+                    <li key={i} className="flex items-start space-x-3 text-base text-secondary">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 font-mono text-xs font-bold text-ieee-blue">
                         {i + 1}
                       </span>
- <span className="leading-relaxed">{obj}</span>
+                      <span className="leading-snug">{obj}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Core Pillars Grid */}
+      <section className="border-b border-stone-200 bg-surface py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto mb-14 max-w-2xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-ieee-blue">
+              Four Core Pillars
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
+              How We Create Impact
+            </h2>
+            <p className="mt-3 text-base text-secondary sm:text-lg">
+              Structured initiatives designed to cultivate well-rounded engineering graduates ready for the global workforce.
+            </p>
+          </div>
+
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {pillars.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <div
+                  key={pillar.title}
+                  className="rounded-2xl border border-stone-200 bg-white p-7 shadow-sm transition-all hover:border-ieee-blue/40 hover:shadow-md"
+                >
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-ieee-blue">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="mt-5 font-display text-xl font-bold text-ieee-navy">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-secondary">
+                    {pillar.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Action Banner */}
+      <section className="bg-body py-20 sm:py-24">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-ieee-blue">
+            Get Involved
+          </p>
+          <h2 className="mt-3 font-display text-4xl font-bold text-ieee-navy sm:text-5xl">
+            Start Your IEEE Journey Today
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-secondary sm:text-lg">
+            Join a vibrant network of fellow students, researchers, and mentors. Discover membership perks, upcoming workshops, and executive committee elections.
+          </p>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+            <Button href="/membership" size="lg" variant="primary">
+              Join as Student Member
+            </Button>
+            <Button href="/team" size="lg" variant="outline">
+              Meet Executive Team
+            </Button>
+            <Button href="/events" size="lg" variant="secondary">
+              Explore Events
+            </Button>
           </div>
         </div>
       </section>

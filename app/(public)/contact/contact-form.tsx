@@ -61,15 +61,17 @@ export function ContactForm() {
         />
       </div>
       {state.message && !state.success && (
-        <p className="text-sm text-red-500">{state.message}</p>
+        <p className="text-sm text-red-600">{state.message}</p>
       )}
       <Button
         type="submit"
+        variant="primary"
+        size="lg"
         loading={pending}
-        className="w-full py-3 bg-ieee-blue hover:bg-ieee-navy text-white rounded-xl text-xs font-bold font-display shadow transition-colors flex items-center justify-center space-x-2 cursor-pointer"
+        className="w-full"
       >
-        <Send className="h-4 w-4" />
-        <span>{pending ? "Sending message..." : "Submit Contact Inquiry"}</span>
+        <Send className="h-4 w-4 mr-2" />
+        <span>{pending ? "Sending message..." : "Send Message"}</span>
       </Button>
     </form>
   );

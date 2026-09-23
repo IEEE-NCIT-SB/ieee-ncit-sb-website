@@ -102,9 +102,9 @@ export default async function EventDetailPage({ params }: Props) {
 
       {event.registrationOpen && clubConfig.features.enableEventRegistration && (
         <div className="mt-8">
-          <Link href={`/events/${event.slug}/register`}>
-            <Button size="lg">Register Now</Button>
-          </Link>
+          <Button href={`/events/${event.slug}/register`} size="lg" variant="primary">
+            Register Now
+          </Button>
         </div>
       )}
 
