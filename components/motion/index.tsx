@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, type HTMLMotionProps } from "framer-motion";
+import { motion, useReducedMotion, type HTMLMotionProps } from "framer-motion";
 import type { ReactNode } from "react";
 
 export { ImageReveal, HoverLift } from "./skiper-effects";
@@ -19,12 +19,14 @@ export function FadeIn({
   delay?: number;
   y?: number;
 } & HTMLMotionProps<"div">) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, delay, ease }}
+      transition={{ duration: 0.5, delay, ease }}
       {...props}
     >
       {children}
@@ -32,7 +34,7 @@ export function FadeIn({
   );
 }
 
-/** Skiper-style scroll reveal */
+/** Smooth, accessible scroll reveal */
 export function Reveal({
   children,
   className,
@@ -42,13 +44,15 @@ export function Reveal({
   className?: string;
   delay?: number;
 }) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 28, filter: "blur(4px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.65, delay, ease }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -40px 0px" }}
+      transition={{ duration: 0.5, delay, ease }}
     >
       {children}
     </motion.div>
@@ -64,12 +68,14 @@ export function Stagger({
   className?: string;
   stagger?: number;
 }) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <motion.div
       className={className}
-      initial="hidden"
+      initial={shouldReduceMotion ? "show" : "hidden"}
       whileInView="show"
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, margin: "0px 0px -30px 0px" }}
       variants={{
         hidden: {},
         show: { transition: { staggerChildren: stagger } },

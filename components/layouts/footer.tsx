@@ -103,7 +103,7 @@ export function Footer(props: {
             </div>
 
             {/* Quick Links */}
-            <div className="space-y-4 lg:col-span-2 lg:col-start-6">
+            <div className="space-y-4 lg:col-span-2">
               <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
                 Quick Links
               </h3>
@@ -115,7 +115,7 @@ export function Footer(props: {
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-slate-300 transition-colors hover:text-ieee-cyan"
+                        className="inline-flex items-center gap-1.5 text-slate-200 transition-colors hover:text-ieee-cyan"
                       >
                         <span>{item.label}</span>
                         <ExternalLink className="h-3 w-3 opacity-70" />
@@ -123,7 +123,7 @@ export function Footer(props: {
                     ) : (
                       <Link
                         href={item.href}
-                        className="text-slate-300 transition-colors hover:text-ieee-cyan"
+                        className="text-slate-200 transition-colors hover:text-ieee-cyan"
                       >
                         {item.label}
                       </Link>
@@ -146,7 +146,7 @@ export function Footer(props: {
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-slate-300 transition-colors hover:text-ieee-cyan"
+                        className="inline-flex items-center gap-1.5 text-slate-200 transition-colors hover:text-ieee-cyan"
                       >
                         <span>{item.label}</span>
                         <ExternalLink className="h-3 w-3 opacity-70" />
@@ -154,7 +154,7 @@ export function Footer(props: {
                     ) : (
                       <Link
                         href={item.href}
-                        className="text-slate-300 transition-colors hover:text-ieee-cyan"
+                        className="text-slate-200 transition-colors hover:text-ieee-cyan"
                       >
                         {item.label}
                       </Link>
@@ -169,16 +169,16 @@ export function Footer(props: {
               <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
                 Branch Office
               </h3>
-              <div className="space-y-3 text-sm text-slate-300">
+              <div className="space-y-3 text-sm text-slate-200">
                 <p className="flex items-start gap-2.5">
-                  <MapPin className="h-4 w-4 shrink-0 text-ieee-cyan mt-1" />
+                  <MapPin className="h-4 w-4 shrink-0 text-cyan-400 mt-1" />
                   <span>
                     {clubConfig.contact.address},<br />
                     {clubConfig.college.fullName}
                   </span>
                 </p>
                 <p className="flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 shrink-0 text-ieee-cyan" />
+                  <Mail className="h-4 w-4 shrink-0 text-cyan-400" />
                   <a
                     href={`mailto:${clubConfig.contact.email}`}
                     className="hover:text-white hover:underline"
@@ -187,7 +187,7 @@ export function Footer(props: {
                   </a>
                 </p>
                 <p className="flex items-center gap-2.5">
-                  <Phone className="h-4 w-4 shrink-0 text-ieee-cyan" />
+                  <Phone className="h-4 w-4 shrink-0 text-cyan-400" />
                   <span>{clubConfig.contact.phone}</span>
                 </p>
               </div>
