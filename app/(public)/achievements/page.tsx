@@ -67,7 +67,7 @@ export default function AchievementsPage() {
             </h1>
  <div className="w-16 h-1 bg-ieee-blue mx-auto my-4 rounded"></div>
  <p className="text-slate-500 text-sm">
-              Reflecting our student branch's dedication to academic success, coding competitions, research achievements, and regional service.
+              Reflecting our student branch&apos;s dedication to academic success, coding competitions, research achievements, and regional service.
             </p>
           </div>
 

@@ -42,10 +42,10 @@ export default function AboutPage() {
                 <span>What is IEEE?</span>
               </h3>
  <p className="text-slate-600 leading-relaxed">
-                IEEE (the Institute of Electrical and Electronics Engineers) is the world's largest technical professional organization dedicated to advancing technology for the benefit of humanity. Through its highly cited publications, conferences, technology standards, and professional and educational activities, IEEE is the trusted voice in a wide variety of areas ranging from aerospace systems, computers, and telecommunications to biomedical engineering, electric power, and consumer electronics.
+                IEEE (the Institute of Electrical and Electronics Engineers) is the world&apos;s largest technical professional organization dedicated to advancing technology for the benefit of humanity. Through its highly cited publications, conferences, technology standards, and professional and educational activities, IEEE is the trusted voice in a wide variety of areas ranging from aerospace systems, computers, and telecommunications to biomedical engineering, electric power, and consumer electronics.
               </p>
  <p className="text-slate-600 leading-relaxed">
-                With over 400,000 members across more than 160 countries, IEEE provides an active gateway to global academic and industrial communities, publishing over 30% of the world's literature in electrical, electronic, and computer sciences.
+                With over 400,000 members across more than 160 countries, IEEE provides an active gateway to global academic and industrial communities, publishing over 30% of the world&apos;s literature in electrical, electronic, and computer sciences.
               </p>
 
  <div className="pt-2">

@@ -137,7 +137,7 @@ export default async function EventsPage({
  <div className="bg-white border border-slate-100 rounded-2xl p-12 text-center text-slate-400 max-w-lg mx-auto shadow-sm">
  <Calendar className="h-10 w-10 mx-auto text-slate-300 mb-4" />
  <h3 className="font-display font-semibold text-slate-700 text-lg mb-1">No Events Found</h3>
- <p className="text-xs text-slate-400">We couldn't find any activities matching your active filters.</p>
+ <p className="text-xs text-slate-400">We couldn&apos;t find any activities matching your active filters.</p>
             </div>
           ) : (
  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">

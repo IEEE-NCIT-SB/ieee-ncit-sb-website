@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Image as ImageIcon, ChevronLeft, ChevronRight, X, Calendar, Filter } from "lucide-react";
 
 interface GalleryEvent {
@@ -39,15 +39,15 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
     return true;
   });
 
-  const handlePrev = () => {
-    if (lightboxIndex === null) return;
-    setLightboxIndex(lightboxIndex === 0 ? filteredGallery.length - 1 : lightboxIndex - 1);
-  };
+  const handlePrev = useCallback(() => {
+    if (lightboxIndex === null || filteredGallery.length === 0) return;
+    setLightboxIndex((idx) => (idx === null ? null : idx === 0 ? filteredGallery.length - 1 : idx - 1));
+  }, [filteredGallery.length, lightboxIndex]);
 
-  const handleNext = () => {
-    if (lightboxIndex === null) return;
-    setLightboxIndex(lightboxIndex === filteredGallery.length - 1 ? 0 : lightboxIndex + 1);
-  };
+  const handleNext = useCallback(() => {
+    if (lightboxIndex === null || filteredGallery.length === 0) return;
+    setLightboxIndex((idx) => (idx === null ? null : idx === filteredGallery.length - 1 ? 0 : idx + 1));
+  }, [filteredGallery.length, lightboxIndex]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -58,7 +58,7 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [lightboxIndex, filteredGallery]);
+  }, [lightboxIndex, handlePrev, handleNext]);
 
   return (
     <div className="min-h-screen w-full bg-body">
