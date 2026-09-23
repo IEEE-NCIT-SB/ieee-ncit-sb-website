@@ -65,16 +65,23 @@ export const authConfig = {
         token.name = user.name || token.name;
         token.email = user.email || token.email;
         token.picture = user.image || token.picture;
-      } else if (token.sub && !token.role) {
+        return token;
+      }
+
+      // Refresh role from DB so admin role changes apply without waiting for re-login
+      if (token.sub) {
         const dbUser = await db.query.users.findFirst({
           where: (u, { eq: e }) => e(u.id, token.sub!),
+          columns: { role: true, name: true, email: true, image: true, isActive: true },
         });
-        if (dbUser) {
-          token.role = dbUser.role as AppRole;
-          token.name = dbUser.name || token.name;
-          token.email = dbUser.email || token.email;
-          token.picture = dbUser.image || token.picture;
+        if (!dbUser || !dbUser.isActive) {
+          token.role = "member";
+          return token;
         }
+        token.role = dbUser.role as AppRole;
+        token.name = dbUser.name || token.name;
+        token.email = dbUser.email || token.email;
+        token.picture = dbUser.image || token.picture;
       }
       return token;
     },
