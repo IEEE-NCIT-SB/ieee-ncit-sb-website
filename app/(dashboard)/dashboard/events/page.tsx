@@ -25,7 +25,7 @@ export default async function EventsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Events"
-        description="Create, publish, and manage student branch events."
+        description="Create and publish events, including cover photos and gallery images for the public gallery."
         actions={<Button href="/dashboard/events/new">Create Event</Button>}
       />
 
@@ -44,12 +44,15 @@ export default async function EventsPage() {
                 <th>Category</th>
                 <th>Status</th>
                 <th>Date</th>
+                <th>Gallery</th>
                 <th>Created By</th>
                 <th className="text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {allEvents.map((event) => (
+              {allEvents.map((event) => {
+                const galleryCount = Array.isArray(event.gallery) ? event.gallery.length : 0;
+                return (
                 <tr key={event.id}>
                   <td>
                     <Link
@@ -71,6 +74,9 @@ export default async function EventsPage() {
                     </Badge>
                   </td>
                   <td>{event.startDate.toLocaleDateString()}</td>
+                  <td className="text-slate-600">
+                    {galleryCount > 0 ? `${galleryCount} photo${galleryCount === 1 ? "" : "s"}` : "—"}
+                  </td>
                   <td>{event.creator?.name}</td>
                   <td className="text-right">
                     <div className="flex items-center justify-end gap-2">
@@ -83,7 +89,8 @@ export default async function EventsPage() {
                     </div>
                   </td>
                 </tr>
-              ))}
+              );
+              })}
             </tbody>
           </DataTable>
         )}

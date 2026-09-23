@@ -7,6 +7,7 @@ export const insertEventSchema = createInsertSchema(events).omit({
 }).extend({
   startDate: z.coerce.date(),
   endDate: z.coerce.date().optional(),
+  gallery: z.array(z.string().min(1)).nullable().optional(),
 });
 
 export const selectEventSchema = createSelectSchema(events);
@@ -19,6 +20,8 @@ export const selectPostSchema = createSelectSchema(posts);
 
 export const insertTeamMemberSchema = createInsertSchema(teamMembers).omit({
   id: true, createdAt: true,
+}).extend({
+  bodyId: z.coerce.number().int().positive(),
 });
 
 export const contactFormSchema = z.object({

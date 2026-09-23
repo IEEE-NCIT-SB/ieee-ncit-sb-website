@@ -28,7 +28,9 @@ export async function saveEvent(formData: FormData) {
   const rawData: Record<string, unknown> = {};
   for (const [key, value] of formData.entries()) {
     if (key === "coverImage" && value instanceof File && value.size === 0) continue;
+    if (key === "galleryFiles" || key === "gallery") continue;
     if (key === "id") continue;
+    if (value instanceof File) continue;
     rawData[key] = value;
   }
 
@@ -43,12 +45,28 @@ export async function saveEvent(formData: FormData) {
     coverImageUrl = uploadResult.url;
   }
 
+  // Gallery: one URL per line + optional new uploads (public /gallery reads this)
+  const galleryFromText = String(formData.get("gallery") ?? "")
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const galleryUrls = [...galleryFromText];
+  for (const file of formData.getAll("galleryFiles")) {
+    if (file instanceof File && file.size > 0) {
+      const uploaded = await uploadImage(file, "events");
+      galleryUrls.push(uploaded.url);
+    }
+  }
+
   const parsed = insertEventSchema.safeParse({
     ...rawData,
     startDate: rawData.startDate ? new Date(rawData.startDate as string) : undefined,
     endDate: rawData.endDate ? new Date(rawData.endDate as string) : undefined,
     maxAttendees: rawData.maxAttendees ? Number(rawData.maxAttendees) : null,
+    isOnline: rawData.isOnline === "true" || rawData.isOnline === true,
+    registrationOpen: rawData.registrationOpen === "true" || rawData.registrationOpen === true,
     coverImage: coverImageUrl || rawData.coverImage || null,
+    gallery: galleryUrls.length > 0 ? galleryUrls : null,
   });
 
   if (!parsed.success) {
@@ -69,6 +87,8 @@ export async function saveEvent(formData: FormData) {
   }
 
   revalidatePath("/dashboard/events");
+  revalidatePath("/gallery");
+  revalidatePath("/events");
   redirect("/dashboard/events");
 }
 
