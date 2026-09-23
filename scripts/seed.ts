@@ -94,9 +94,81 @@ async function seed() {
 
   const authorId = "admin-user-id";
 
+  // Global role catalog (display order for the public team page)
+  const roleSeed = new Map<string, { title: string; displayOrder: number; isAdvisor: boolean }>();
+  for (const member of roster) {
+    const prev = roleSeed.get(member.role);
+    if (!prev || member.displayOrder < prev.displayOrder) {
+      roleSeed.set(member.role, {
+        title: member.role,
+        displayOrder: member.displayOrder,
+        isAdvisor: member.role.toLowerCase().includes("advisor"),
+      });
+    }
+  }
+  const roleRows = [...roleSeed.values()].sort((a, b) => a.displayOrder - b.displayOrder);
+  if (roleRows.length > 0) {
+    await db
+      .insert(schema.teamRoles)
+      .values(
+        roleRows.map((r) => ({
+          title: r.title,
+          slug: r.title
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, ""),
+          displayOrder: r.displayOrder,
+          isAdvisor: r.isAdvisor,
+        })),
+      )
+      .onConflictDoNothing();
+    console.log(`Seeded ${roleRows.length} team roles`);
+  }
+
+  // Team bodies (academic years) — members attach to a body
+  const yearSeed = new Map<string, number>();
+  for (const member of roster) {
+    const prev = yearSeed.get(member.academicYear);
+    if (prev === undefined || member.displayOrder < prev) {
+      yearSeed.set(member.academicYear, member.displayOrder);
+    }
+  }
+  const yearRows = [...yearSeed.entries()]
+    .map(([label], i) => ({
+      label,
+      slug: label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
+      displayOrder: i + 1,
+      isCurrent: true,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  // Only the newest year is current if multiple
+  if (yearRows.length > 1) {
+    yearRows.forEach((y, idx) => {
+      y.isCurrent = idx === yearRows.length - 1;
+      y.displayOrder = idx + 1;
+    });
+  }
+
+  const bodyByLabel = new Map<string, number>();
+  if (yearRows.length > 0) {
+    for (const y of yearRows) {
+      const [row] = await db
+        .insert(schema.teamBodies)
+        .values(y)
+        .onConflictDoNothing()
+        .returning();
+      if (row) bodyByLabel.set(row.label, row.id);
+    }
+    // Load ids if conflict skipped
+    const existingBodies = await db.select().from(schema.teamBodies);
+    for (const b of existingBodies) bodyByLabel.set(b.label, b.id);
+    console.log(`Seeded ${bodyByLabel.size} team bodies`);
+  }
+
   await db.insert(schema.teamMembers).values(
     roster.map((member) => ({
       ...member,
+      bodyId: bodyByLabel.get(member.academicYear) ?? null,
       userId: member.role === "Chair" ? "officer-user-id" : null,
     })),
   );
