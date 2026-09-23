@@ -3,11 +3,13 @@ import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { canAccessDashboard, canManageRoles } from "@/lib/rbac";
 import { redirect } from "next/navigation";
-import { asc, ilike, or } from "drizzle-orm";
+import { asc, desc, ilike, or, sql } from "drizzle-orm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
 import { updateMemberRole } from "@/lib/actions/members";
+import { ui } from "@/lib/design";
+import { cn } from "@/lib/utils";
 
 export default async function MembersPage({
   searchParams,
@@ -22,6 +24,7 @@ export default async function MembersPage({
   const { q } = await searchParams;
   const isAdmin = canManageRoles(session.user.role as "member" | "officer" | "admin" | undefined);
 
+  // Admins first, then officers, then members — clearer role separation in the list
   const allMembers = await db.query.users.findMany({
     where: q
       ? or(
@@ -30,7 +33,10 @@ export default async function MembersPage({
           ilike(users.branch || "", `%${q}%`),
         )
       : undefined,
-    orderBy: [asc(users.name)],
+    orderBy: [
+      desc(sql`CASE ${users.role} WHEN 'admin' THEN 2 WHEN 'officer' THEN 1 ELSE 0 END`),
+      asc(users.name),
+    ],
   });
 
   return (
@@ -99,26 +105,34 @@ export default async function MembersPage({
                         member.role === "officer" ? "info" : "default"
                       }
                     >
-                      {member.role}
+                      {member.role === "admin"
+                        ? "Admin"
+                        : member.role === "officer"
+                          ? "Officer"
+                          : "Member"}
                     </Badge>
                   </td>
                   <td>{member.batch || "—"}</td>
                   <td>{member.branch || "—"}</td>
                   {isAdmin ? (
                     <td className="text-right">
-                      <form action={updateMemberRole} className="flex items-center justify-end gap-2">
-                        <input type="hidden" name="userId" value={member.id} />
-                        <select
-                          name="role"
-                          defaultValue={member.role}
-                          className="cursor-pointer rounded-lg border border-[var(--dash-border)] px-2 py-1 text-xs text-ieee-navy shadow-sm focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan"
-                        >
-                          <option value="member">Member</option>
-                          <option value="officer">Officer</option>
-                          <option value="admin">Admin</option>
-                        </select>
-                        <Button type="submit" size="sm" variant="outline">Save</Button>
-                      </form>
+                      {member.id === session.user.id ? (
+                        <span className="text-sm text-slate-500">You</span>
+                      ) : (
+                        <form action={updateMemberRole} className="flex items-center justify-end gap-2">
+                          <input type="hidden" name="userId" value={member.id} />
+                          <select
+                            name="role"
+                            defaultValue={member.role}
+                            className={cn(ui.selectControl, "max-w-[9rem] py-1.5 text-sm")}
+                          >
+                            <option value="member">Member</option>
+                            <option value="officer">Officer</option>
+                            <option value="admin">Admin</option>
+                          </select>
+                          <Button type="submit" size="sm" variant="outline">Save</Button>
+                        </form>
+                      )}
                     </td>
                   ) : null}
                 </tr>
