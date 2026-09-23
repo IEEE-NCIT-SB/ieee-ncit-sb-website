@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
-import { teamMembers } from "@/lib/db/schema";
-import { eq, asc } from "drizzle-orm";
+import { teamBodies, teamMembers, teamRoles } from "@/lib/db/schema";
+import { eq, asc, desc, sql, and } from "drizzle-orm";
 import { Mail, Linkedin, Github, Twitter, GraduationCap, Calendar } from "lucide-react";
 import { clubConfig } from "@/config/club.config";
 
@@ -12,230 +12,295 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function TeamPage() {
-  const members = await db
-    .select()
+type MemberCard = typeof teamMembers.$inferSelect & { isAdvisor: boolean };
+
+async function membersForBody(bodyId: number): Promise<MemberCard[]> {
+  const rows = await db
+    .select({
+      member: teamMembers,
+      isAdvisor: teamRoles.isAdvisor,
+    })
     .from(teamMembers)
-    .where(eq(teamMembers.isActive, true))
-    .orderBy(asc(teamMembers.displayOrder), asc(teamMembers.academicYear));
+    .leftJoin(teamRoles, eq(teamMembers.role, teamRoles.title))
+    .where(and(eq(teamMembers.bodyId, bodyId), eq(teamMembers.isActive, true)))
+    .orderBy(
+      asc(sql`coalesce(${teamRoles.displayOrder}, ${teamMembers.displayOrder})`),
+      asc(teamMembers.name),
+    );
 
-  // Faculty Advisor is handled separately (displayOrder: 0 or contains "advisor")
-  const facultyAdvisor = members.find(
-    (m) => m.displayOrder === 0 || m.role.toLowerCase().includes("advisor")
+  return rows.map((r) => ({
+    ...r.member,
+    isAdvisor:
+      r.isAdvisor === true || r.member.role.toLowerCase().includes("advisor"),
+  }));
+}
+
+function OfficerCard({ member }: { member: MemberCard }) {
+  return (
+    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-ieee-blue/40 hover:shadow-md">
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100">
+        {member.photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={member.photo}
+            alt={member.name}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-ieee-blue/10 via-brand-50 to-ieee-navy/10 font-display text-5xl font-black text-ieee-blue/40">
+            {member.name.charAt(0)}
+          </div>
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent opacity-60" />
+        <span className="absolute bottom-3 left-3 rounded-md bg-white/95 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-ieee-navy shadow-xs backdrop-blur">
+          Officer
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col justify-between p-5">
+        <div className="space-y-1.5">
+          <h4 className="line-clamp-1 font-display text-lg font-bold text-ieee-navy transition-colors group-hover:text-ieee-blue">
+            {member.name}
+          </h4>
+          <p className="text-sm font-semibold text-ieee-blue">{member.role}</p>
+          {member.bio ? (
+            <p className="line-clamp-3 pt-1 text-sm leading-relaxed text-slate-600">
+              {member.bio}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5">
+          <span className="font-mono text-xs text-slate-400">STB-NCIT-{member.id}</span>
+          <div className="flex items-center space-x-1.5">
+            {member.email ? (
+              <a
+                href={`mailto:${member.email}`}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue"
+                title={`Email ${member.name}`}
+                aria-label={`Email ${member.name}`}
+              >
+                <Mail className="h-4 w-4" />
+              </a>
+            ) : null}
+            {member.linkedin ? (
+              <a
+                href={member.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue"
+                title={`${member.name} on LinkedIn`}
+                aria-label={`${member.name} on LinkedIn`}
+              >
+                <Linkedin className="h-4 w-4" />
+              </a>
+            ) : null}
+            {member.github ? (
+              <a
+                href={member.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue"
+                title={`${member.name} on GitHub`}
+                aria-label={`${member.name} on GitHub`}
+              >
+                <Github className="h-4 w-4" />
+              </a>
+            ) : null}
+            {member.twitter ? (
+              <a
+                href={member.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue"
+                title={`${member.name} on Twitter / X`}
+                aria-label={`${member.name} on Twitter / X`}
+              >
+                <Twitter className="h-4 w-4" />
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </div>
   );
+}
 
-  // Officers (excluding advisor)
-  const officers = members.filter((m) => m.id !== facultyAdvisor?.id);
+export default async function TeamPage() {
+  const bodies = await db
+    .select()
+    .from(teamBodies)
+    .orderBy(desc(teamBodies.displayOrder), desc(teamBodies.label));
 
-  // Group officers by academic year
-  const groupedOfficers = officers.reduce<Record<string, typeof officers>>((acc, m) => {
-    const year = m.academicYear;
-    if (!acc[year]) acc[year] = [];
-    acc[year].push(m);
-    return acc;
-  }, {});
+  const currentBody =
+    bodies.find((b) => b.isCurrent) ?? bodies[0] ?? null;
+  const pastBodies = bodies.filter((b) => b.id !== currentBody?.id);
 
-  const years = Object.keys(groupedOfficers).sort().reverse();
+  const currentMembers = currentBody ? await membersForBody(currentBody.id) : [];
+  const facultyAdvisor = currentMembers.find((m) => m.isAdvisor);
+  const officers = currentMembers.filter((m) => m.id !== facultyAdvisor?.id);
+
+  const pastSections = await Promise.all(
+    pastBodies.map(async (body) => ({
+      body,
+      members: (await membersForBody(body.id)).filter((m) => !m.isAdvisor),
+    })),
+  );
+  const pastWithPeople = pastSections.filter((s) => s.members.length > 0);
 
   return (
- <div className="w-full bg-white min-h-screen">
- <section className="py-20">
- <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Header Block */}
- <div className="text-center max-w-3xl mx-auto mb-16">
- <h1 className="font-display font-bold text-4xl text-ieee-navy">
+    <div className="min-h-screen w-full bg-white">
+      <section className="py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto mb-16 max-w-3xl text-center">
+            <h1 className="font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl">
               {facultyAdvisor ? "Executive Committee & Advisors" : "Team Members"}
             </h1>
- <div className="w-16 h-1 bg-ieee-blue mx-auto my-4 rounded"></div>
- <p className="text-slate-500 text-sm">
-              {facultyAdvisor
-                ? `Meet the student leadership team, chapter chairs, and advisory boards driving our branch missions forward at ${clubConfig.college.name}.`
+            <div className="mx-auto my-4 h-1.5 w-16 rounded-full bg-ieee-blue" />
+            <p className="text-base leading-relaxed text-slate-600 sm:text-lg">
+              {currentBody
+                ? `Committee term ${currentBody.label} at ${clubConfig.college.name}.`
                 : `Meet the student leadership team of the IEEE NCIT Student Branch at ${clubConfig.college.name}.`}
             </p>
+
+            {pastWithPeople.length > 0 ? (
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Jump to term:
+                </span>
+                {currentBody ? (
+                  <a
+                    href="#current-term"
+                    className="rounded-full border border-ieee-blue bg-brand-50 px-4 py-1.5 text-xs font-bold text-ieee-blue transition-colors hover:bg-brand-100"
+                  >
+                    {currentBody.label} (Current)
+                  </a>
+                ) : null}
+                {pastWithPeople.map(({ body, members }) => (
+                  <a
+                    key={body.id}
+                    href={`#term-${body.slug}`}
+                    className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-ieee-blue hover:text-ieee-navy"
+                  >
+                    {body.label} ({members.length})
+                  </a>
+                ))}
+              </div>
+            ) : null}
           </div>
 
-          {/* 1. FACULTY ADVISOR SPOTLIGHT */}
-          {facultyAdvisor && (
- <div className="max-w-3xl mx-auto bg-slate-50 border border-slate-100 rounded-2xl p-6 sm:p-8 mb-16 shadow-sm hover:shadow-md transition-shadow">
- <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8">
-                {/* Photo */}
- <div className="relative w-32 h-32 flex-shrink-0 rounded-2xl overflow-hidden bg-slate-100 border border-white shadow-md">
+          {facultyAdvisor ? (
+            <div className="mx-auto mb-20 max-w-3xl overflow-hidden rounded-2xl border border-slate-200/90 border-t-4 border-t-ieee-blue bg-white p-6 shadow-xs transition-shadow hover:shadow-md sm:p-8">
+              <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:gap-8">
+                <div className="relative h-36 w-36 shrink-0 overflow-hidden rounded-2xl border-2 border-slate-100 bg-slate-100 shadow-sm sm:h-44 sm:w-44">
                   {facultyAdvisor.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={facultyAdvisor.photo}
                       alt={facultyAdvisor.name}
- className="w-full h-full object-cover"
+                      className="h-full w-full object-cover"
                     />
                   ) : (
- <div className="w-full h-full bg-ieee-blue/10 flex items-center justify-center text-3xl font-bold text-ieee-blue">
+                    <div className="flex h-full w-full items-center justify-center bg-ieee-blue/10 font-display text-4xl font-bold text-ieee-blue">
                       {facultyAdvisor.name.charAt(0)}
                     </div>
                   )}
-                  <span className="absolute bottom-0 left-0 right-0 bg-brand-50 py-1 text-center font-mono text-[8px] font-bold uppercase tracking-wide text-ieee-blue">
-                    FACULTY ADVISOR
+                  <span className="absolute bottom-0 left-0 right-0 bg-brand-50 py-1 text-center font-mono text-[10px] font-bold uppercase tracking-wider text-ieee-blue">
+                    Faculty Advisor
                   </span>
                 </div>
-
-                {/* Bio & Links */}
- <div className="flex-1 text-center sm:text-left space-y-3.5">
- <div className="space-y-1.5">
- <div className="inline-flex items-center space-x-1 bg-blue-100 text-ieee-blue px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider">
- <GraduationCap className="h-3.5 w-3.5" />
-                      <span>Advisor Panel</span>
+                <div className="flex-1 space-y-3 text-center sm:text-left">
+                  <div className="space-y-1">
+                    <div className="inline-flex items-center space-x-1.5 rounded-md bg-brand-50 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-ieee-blue">
+                      <GraduationCap className="h-4 w-4" />
+                      <span>Academic Advisor</span>
                     </div>
- <h3 className="font-display font-bold text-xl sm:text-2xl text-slate-800">
+                    <h3 className="font-display text-2xl font-bold text-ieee-navy sm:text-3xl">
                       {facultyAdvisor.name}
                     </h3>
- <p className="text-sm font-semibold text-ieee-blue">
-                      {facultyAdvisor.role}
-                    </p>
+                    <p className="text-base font-semibold text-ieee-blue">{facultyAdvisor.role}</p>
                   </div>
-
- <p className="text-xs text-slate-500 leading-relaxed">
-                    {facultyAdvisor.bio || "Providing continuous academic governance, research direction, and institutional liaison for the IEEE student branch community."}
+                  <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+                    {facultyAdvisor.bio ||
+                      "Providing continuous academic governance, research direction, and institutional liaison for the IEEE student branch community."}
                   </p>
-
-                  {/* Contact Socials */}
- <div className="flex items-center justify-center sm:justify-start space-x-3 pt-2">
-                    {facultyAdvisor.email && (
-                      <a
-                        href={`mailto:${facultyAdvisor.email}`}
- className="p-1.5 rounded-lg text-slate-500 hover:text-ieee-blue bg-white hover:bg-blue-50 border border-slate-200 shadow-sm transition-colors"
-                        title="Send Email"
-                      >
- <Mail className="h-4 w-4" />
-                      </a>
-                    )}
-                    {facultyAdvisor.linkedin && (
-                      <a
-                        href={facultyAdvisor.linkedin}
-                        target="_blank"
-                        rel="noopener noreferrer"
- className="p-1.5 rounded-lg text-slate-500 hover:text-ieee-blue bg-white hover:bg-blue-50 border border-slate-200 shadow-sm transition-colors"
-                        title="LinkedIn Profile"
-                      >
- <Linkedin className="h-4 w-4" />
-                      </a>
-                    )}
-                  </div>
+                  {facultyAdvisor.email || facultyAdvisor.linkedin ? (
+                    <div className="flex items-center justify-center gap-2 pt-2 sm:justify-start">
+                      {facultyAdvisor.email ? (
+                        <a
+                          href={`mailto:${facultyAdvisor.email}`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue"
+                          title="Email Advisor"
+                          aria-label="Email Advisor"
+                        >
+                          <Mail className="h-4 w-4" />
+                        </a>
+                      ) : null}
+                      {facultyAdvisor.linkedin ? (
+                        <a
+                          href={facultyAdvisor.linkedin}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue"
+                          title="LinkedIn Profile"
+                          aria-label="LinkedIn Profile"
+                        >
+                          <Linkedin className="h-4 w-4" />
+                        </a>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </div>
               </div>
             </div>
-          )}
+          ) : null}
 
-          {/* 2. OFFICERS LIST BY COMMITTEE TERM */}
-          {years.length === 0 ? (
- <p className="py-12 text-center text-slate-500 bg-slate-50 border border-slate-100 rounded-2xl max-w-lg mx-auto shadow-sm">
+          {officers.length === 0 && !facultyAdvisor ? (
+            <p className="mx-auto max-w-lg rounded-2xl border border-slate-100 bg-slate-50 py-12 text-center text-slate-500 shadow-xs">
               Team information coming soon. Stay tuned!
             </p>
-          ) : (
-            years.map((year) => (
- <div key={year} className="space-y-8 mb-16">
- <div className="flex items-center space-x-3 border-b border-slate-100 pb-3">
- <Calendar className="h-5 w-5 text-ieee-blue" />
- <h2 className="font-display font-bold text-xl text-slate-800">
-                    Committee Term: {year}
-                  </h2>
-                </div>
-
- <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-                  {groupedOfficers[year].map((member) => (
-                    <div
-                      key={member.id}
- className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col group relative"
-                    >
-                      {/* Photo */}
- <div className="h-64 bg-slate-100 overflow-hidden relative">
-                        {member.photo ? (
-                          <img
-                            src={member.photo}
-                            alt={member.name}
- className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
-                          />
-                        ) : (
- <div className="w-full h-full bg-gradient-to-br from-ieee-blue/10 to-ieee-navy/10 flex items-center justify-center text-4xl font-extrabold text-ieee-blue/40">
-                            {member.name.charAt(0)}
-                          </div>
-                        )}
- <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-slate-900/10 to-transparent"></div>
-                        
- <span className="absolute bottom-3 left-3 bg-white/95 backdrop-blur text-ieee-navy text-[8px] font-bold px-2 py-0.5 rounded shadow">
-                          OFFICER
-                        </span>
-                      </div>
-
-                      {/* Details content */}
- <div className="p-5 flex-1 flex flex-col justify-between">
- <div className="space-y-1">
- <h4 className="font-display font-bold text-base text-slate-800 line-clamp-1">
-                            {member.name}
-                          </h4>
- <p className="text-xs font-semibold text-ieee-blue">
-                            {member.role}
-                          </p>
-                          {member.bio && (
- <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed pt-1.5 border-t border-slate-50 mt-1.5">
-                              {member.bio}
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Social Buttons */}
- <div className="flex items-center justify-between border-t border-slate-50 pt-3.5 mt-4">
- <span className="text-[10px] text-slate-400 font-mono">STB-NCIT-{member.id}</span>
- <div className="flex items-center space-x-2">
-                            {member.email && (
-                              <a
-                                href={`mailto:${member.email}`}
- className="p-1 rounded hover:bg-blue-50 text-slate-400 hover:text-ieee-blue transition-colors border border-slate-100"
-                                title="Email"
-                              >
- <Mail className="h-3.5 w-3.5" />
-                              </a>
-                            )}
-                            {member.linkedin && (
-                              <a
-                                href={member.linkedin}
-                                target="_blank"
-                                rel="noopener noreferrer"
- className="p-1 rounded hover:bg-blue-50 text-slate-400 hover:text-ieee-blue transition-colors border border-slate-100"
-                                title="LinkedIn"
-                              >
- <Linkedin className="h-3.5 w-3.5" />
-                              </a>
-                            )}
-                            {member.github && (
-                              <a
-                                href={member.github}
-                                target="_blank"
-                                rel="noopener noreferrer"
- className="p-1 rounded hover:bg-blue-50 text-slate-400 hover:text-ieee-blue transition-colors border border-slate-100"
-                                title="GitHub"
-                              >
- <Github className="h-3.5 w-3.5" />
-                              </a>
-                            )}
-                            {member.twitter && (
-                              <a
-                                href={member.twitter}
-                                target="_blank"
-                                rel="noopener noreferrer"
- className="p-1 rounded hover:bg-blue-50 text-slate-400 hover:text-ieee-blue transition-colors border border-slate-100"
-                                title="Twitter / X"
-                              >
- <Twitter className="h-3.5 w-3.5" />
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+          ) : officers.length > 0 ? (
+            <div id="current-term" className="mb-20 scroll-mt-24 space-y-8">
+              <div className="flex items-center space-x-3 border-b border-slate-100 pb-3">
+                <Calendar className="h-5 w-5 text-ieee-blue" />
+                <h2 className="font-display text-2xl font-bold text-ieee-navy">
+                  Current Committee
+                  {currentBody ? `: ${currentBody.label}` : ""}
+                </h2>
               </div>
-            ))
-          )}
+              <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                {officers.map((member) => (
+                  <OfficerCard key={member.id} member={member} />
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {pastWithPeople.length > 0 ? (
+            <div className="space-y-16 border-t border-slate-100 pt-16">
+              <div className="text-center">
+                <h2 className="font-display text-3xl font-bold text-ieee-navy">Past Committees</h2>
+                <p className="mt-2 text-base text-slate-500">
+                  Previous executive committees and officers by academic year.
+                </p>
+              </div>
+              {pastWithPeople.map(({ body, members }) => (
+                <div key={body.id} id={`term-${body.slug}`} className="scroll-mt-24 space-y-6">
+                  <div className="flex items-center space-x-3 border-b border-slate-100 pb-3">
+                    <Calendar className="h-5 w-5 text-slate-400" />
+                    <h3 className="font-display text-xl font-bold text-slate-800">
+                      Committee Term: {body.label}
+                    </h3>
+                  </div>
+                  <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                    {members.map((member) => (
+                      <OfficerCard key={member.id} member={member} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
       </section>
     </div>

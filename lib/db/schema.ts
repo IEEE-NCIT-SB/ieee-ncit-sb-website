@@ -165,10 +165,30 @@ export const postTags = pgTable("post_tags", {
   uniqueIndex("post_tags_unique_idx").on(t.postId, t.tagId),
 ]);
 
+/** Academic-year bodies (e.g. 2025-2026). New elections add a body; old teams stay. */
+export const teamBodies = pgTable("team_bodies", {
+  id: serial("id").primaryKey(),
+  /** Display label, usually “YYYY-YYYY” */
+  label: varchar("label", { length: 40 }).notNull(),
+  slug: varchar("slug", { length: 60 }).notNull(),
+  /** Only one should be current — shown as the live executive committee */
+  isCurrent: boolean("is_current").notNull().default(false),
+  /** Higher = newer term (for sorting past teams) */
+  displayOrder: integer("display_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("team_bodies_label_idx").on(t.label),
+  uniqueIndex("team_bodies_slug_idx").on(t.slug),
+  index("team_bodies_current_idx").on(t.isCurrent),
+]);
+
 export const teamMembers = pgTable("team_members", {
   id: serial("id").primaryKey(),
   userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+  /** Which election-year body this person belongs to */
+  bodyId: integer("body_id").references(() => teamBodies.id, { onDelete: "restrict" }),
   name: varchar("name", { length: 100 }).notNull(),
+  /** Matches `team_roles.title` — order comes from the role catalog */
   role: varchar("role", { length: 100 }).notNull(),
   bio: text("bio"),
   photo: text("photo"),
@@ -176,11 +196,30 @@ export const teamMembers = pgTable("team_members", {
   linkedin: text("linkedin"),
   github: text("github"),
   twitter: text("twitter"),
+  /** Synced from team_roles.displayOrder on save — prefer ordering via roles */
   displayOrder: integer("display_order").notNull().default(0),
   isActive: boolean("is_active").notNull().default(true),
+  /** Denormalized from team_bodies.label for display / legacy queries */
   academicYear: varchar("academic_year", { length: 20 }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  index("team_members_body_idx").on(t.bodyId),
+]);
+
+/** Global team role titles + sort order (Chair, Vice Chair, …). */
+export const teamRoles = pgTable("team_roles", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 100 }).notNull(),
+  slug: varchar("slug", { length: 120 }).notNull(),
+  displayOrder: integer("display_order").notNull().default(0),
+  /** Spotlight as faculty advisor on the public team page */
+  isAdvisor: boolean("is_advisor").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("team_roles_title_idx").on(t.title),
+  uniqueIndex("team_roles_slug_idx").on(t.slug),
+  index("team_roles_order_idx").on(t.displayOrder),
+]);
 
 export const eventAttendees = pgTable("event_attendees", {
   id: serial("id").primaryKey(),
