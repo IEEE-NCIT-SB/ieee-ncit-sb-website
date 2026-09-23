@@ -2,12 +2,24 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { teamBodies, teamMembers, teamRoles } from "@/lib/db/schema";
 import { eq, asc, desc, sql, and } from "drizzle-orm";
-import { Mail, Linkedin, Github, Twitter, GraduationCap, Calendar } from "lucide-react";
+import {
+  Mail,
+  Linkedin,
+  Github,
+  Twitter,
+  GraduationCap,
+  Calendar,
+  Award,
+  Users,
+  Briefcase,
+  Sparkles,
+} from "lucide-react";
 import { clubConfig } from "@/config/club.config";
 
 export const metadata: Metadata = {
-  title: "Executive Committee & Advisors",
-  description: "Meet the student leadership team and advisors behind the IEEE NCIT Student Branch.",
+  title: "Executive Committee & Leadership | IEEE NCIT Student Branch",
+  description:
+    "Meet the student officers, branch coordinators, and faculty advisors of the IEEE NCIT Student Branch (STB98471).",
 };
 
 export const dynamic = "force-dynamic";
@@ -35,7 +47,41 @@ async function membersForBody(bodyId: number): Promise<MemberCard[]> {
   }));
 }
 
+function getRoleTier(role: string): { label: string; badgeClass: string } {
+  const r = role.toLowerCase();
+  if (
+    r === "chair" ||
+    r === "vice chair" ||
+    r === "secretary" ||
+    r === "treasurer" ||
+    r === "webmaster"
+  ) {
+    return {
+      label: "Executive Board",
+      badgeClass: "bg-brand-50 text-ieee-blue border-brand-200",
+    };
+  }
+  if (r.includes("coordinator")) {
+    return {
+      label: "Coordinator",
+      badgeClass: "bg-sky-50 text-sky-700 border-sky-200",
+    };
+  }
+  if (r.includes("tech") || r.includes("research")) {
+    return {
+      label: "Committee",
+      badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    };
+  }
+  return {
+    label: "Executive Member",
+    badgeClass: "bg-slate-50 text-slate-700 border-slate-200",
+  };
+}
+
 function OfficerCard({ member }: { member: MemberCard }) {
+  const tier = getRoleTier(member.role);
+
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-ieee-blue/40 hover:shadow-md">
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100">
@@ -52,16 +98,18 @@ function OfficerCard({ member }: { member: MemberCard }) {
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent opacity-60" />
-        <span className="absolute bottom-3 left-3 rounded-md bg-white/95 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-ieee-navy shadow-xs backdrop-blur">
-          Officer
+        <span
+          className={`absolute bottom-3 left-3 rounded-md border px-2.5 py-1 text-xs font-bold uppercase tracking-wider shadow-xs backdrop-blur ${tier.badgeClass}`}
+        >
+          {tier.label}
         </span>
       </div>
 
       <div className="flex flex-1 flex-col justify-between p-5">
         <div className="space-y-1.5">
-          <h4 className="line-clamp-1 font-display text-lg font-bold text-ieee-navy transition-colors group-hover:text-ieee-blue">
+          <h3 className="line-clamp-1 font-display text-lg font-bold text-ieee-navy transition-colors group-hover:text-ieee-blue">
             {member.name}
-          </h4>
+          </h3>
           <p className="text-sm font-semibold text-ieee-blue">{member.role}</p>
           {member.bio ? (
             <p className="line-clamp-3 pt-1 text-sm leading-relaxed text-slate-600">
@@ -132,13 +180,36 @@ export default async function TeamPage() {
     .from(teamBodies)
     .orderBy(desc(teamBodies.displayOrder), desc(teamBodies.label));
 
-  const currentBody =
-    bodies.find((b) => b.isCurrent) ?? bodies[0] ?? null;
+  const currentBody = bodies.find((b) => b.isCurrent) ?? bodies[0] ?? null;
   const pastBodies = bodies.filter((b) => b.id !== currentBody?.id);
 
   const currentMembers = currentBody ? await membersForBody(currentBody.id) : [];
   const facultyAdvisor = currentMembers.find((m) => m.isAdvisor);
   const officers = currentMembers.filter((m) => m.id !== facultyAdvisor?.id);
+
+  // Group officers into clear institutional tiers
+  const execBoard = officers.filter((m) => {
+    const r = m.role.toLowerCase();
+    return (
+      r === "chair" ||
+      r === "vice chair" ||
+      r === "secretary" ||
+      r === "treasurer" ||
+      r === "webmaster"
+    );
+  });
+
+  const coordinators = officers.filter((m) => {
+    const r = m.role.toLowerCase();
+    return r.includes("coordinator");
+  });
+
+  const committeesAndMembers = officers.filter((m) => {
+    return (
+      !execBoard.some((e) => e.id === m.id) &&
+      !coordinators.some((c) => c.id === m.id)
+    );
+  });
 
   const pastSections = await Promise.all(
     pastBodies.map(async (body) => ({
@@ -150,47 +221,80 @@ export default async function TeamPage() {
 
   return (
     <div className="min-h-screen w-full bg-white">
-      <section className="py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto mb-16 max-w-3xl text-center">
-            <h1 className="font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl">
-              {facultyAdvisor ? "Executive Committee & Advisors" : "Team Members"}
-            </h1>
-            <div className="mx-auto my-4 h-1.5 w-16 rounded-full bg-ieee-blue" />
-            <p className="text-base leading-relaxed text-slate-600 sm:text-lg">
-              {currentBody
-                ? `Committee term ${currentBody.label} at ${clubConfig.college.name}.`
-                : `Meet the student leadership team of the IEEE NCIT Student Branch at ${clubConfig.college.name}.`}
-            </p>
+      {/* 1. Header Banner */}
+      <section className="relative overflow-hidden border-b border-stone-200 bg-surface py-20 sm:py-24">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 90% 30%, rgba(0,98,155,0.7) 0%, transparent 45%), linear-gradient(135deg, transparent 60%, rgba(0,181,226,0.3) 100%)",
+          }}
+        />
+        <div className="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+          <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-ieee-blue sm:text-sm">
+            LEADERSHIP &amp; GOVERNANCE • STB98471
+          </p>
+          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl lg:text-6xl">
+            Executive Committee &amp; Leadership
+          </h1>
+          <div className="mx-auto my-5 h-1.5 w-16 rounded-full bg-ieee-blue" />
+          <p className="mx-auto max-w-3xl text-base leading-relaxed text-secondary sm:text-lg">
+            {currentBody
+              ? `Student officers and academic mentors steering the IEEE NCIT Student Branch term ${currentBody.label} at ${clubConfig.college.fullName}.`
+              : `Meet the student leadership team of the IEEE NCIT Student Branch at ${clubConfig.college.fullName}.`}
+          </p>
 
-            {pastWithPeople.length > 0 ? (
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Jump to term:
-                </span>
-                {currentBody ? (
-                  <a
-                    href="#current-term"
-                    className="rounded-full border border-ieee-blue bg-brand-50 px-4 py-1.5 text-xs font-bold text-ieee-blue transition-colors hover:bg-brand-100"
-                  >
-                    {currentBody.label} (Current)
-                  </a>
-                ) : null}
-                {pastWithPeople.map(({ body, members }) => (
-                  <a
-                    key={body.id}
-                    href={`#term-${body.slug}`}
-                    className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-ieee-blue hover:text-ieee-navy"
-                  >
-                    {body.label} ({members.length})
-                  </a>
-                ))}
-              </div>
+          {/* Quick Jump Links */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Jump to:
+            </span>
+            {facultyAdvisor ? (
+              <a
+                href="#faculty-advisor"
+                className="rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-ieee-blue hover:text-ieee-navy"
+              >
+                Branch Counselor
+              </a>
+            ) : null}
+            {execBoard.length > 0 ? (
+              <a
+                href="#executive-board"
+                className="rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-ieee-blue hover:text-ieee-navy"
+              >
+                Executive Board ({execBoard.length})
+              </a>
+            ) : null}
+            {coordinators.length > 0 ? (
+              <a
+                href="#coordinators"
+                className="rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-ieee-blue hover:text-ieee-navy"
+              >
+                Branch Coordinators ({coordinators.length})
+              </a>
+            ) : null}
+            {committeesAndMembers.length > 0 ? (
+              <a
+                href="#committees"
+                className="rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-ieee-blue hover:text-ieee-navy"
+              >
+                Committees &amp; Members ({committeesAndMembers.length})
+              </a>
             ) : null}
           </div>
+        </div>
+      </section>
 
+      {/* 2. Main Content */}
+      <section className="py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {/* Faculty Advisor Spotlight */}
           {facultyAdvisor ? (
-            <div className="mx-auto mb-20 max-w-3xl overflow-hidden rounded-2xl border border-slate-200/90 border-t-4 border-t-ieee-blue bg-white p-6 shadow-xs transition-shadow hover:shadow-md sm:p-8">
+            <div
+              id="faculty-advisor"
+              className="mx-auto mb-20 max-w-3xl scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200/90 border-t-4 border-t-ieee-blue bg-white p-6 shadow-xs transition-shadow hover:shadow-md sm:p-8"
+            >
               <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:gap-8">
                 <div className="relative h-36 w-36 shrink-0 overflow-hidden rounded-2xl border-2 border-slate-100 bg-slate-100 shadow-sm sm:h-44 sm:w-44">
                   {facultyAdvisor.photo ? (
@@ -205,7 +309,7 @@ export default async function TeamPage() {
                       {facultyAdvisor.name.charAt(0)}
                     </div>
                   )}
-                  <span className="absolute bottom-0 left-0 right-0 bg-brand-50 py-1 text-center font-mono text-[10px] font-bold uppercase tracking-wider text-ieee-blue">
+                  <span className="absolute bottom-0 left-0 right-0 bg-brand-50 py-1 text-center font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue">
                     Faculty Advisor
                   </span>
                 </div>
@@ -213,12 +317,14 @@ export default async function TeamPage() {
                   <div className="space-y-1">
                     <div className="inline-flex items-center space-x-1.5 rounded-md bg-brand-50 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-ieee-blue">
                       <GraduationCap className="h-4 w-4" />
-                      <span>Academic Advisor</span>
+                      <span>Academic Advisor &amp; Counselor</span>
                     </div>
-                    <h3 className="font-display text-2xl font-bold text-ieee-navy sm:text-3xl">
+                    <h2 className="font-display text-2xl font-bold text-ieee-navy sm:text-3xl">
                       {facultyAdvisor.name}
-                    </h3>
-                    <p className="text-base font-semibold text-ieee-blue">{facultyAdvisor.role}</p>
+                    </h2>
+                    <p className="text-base font-semibold text-ieee-blue">
+                      {facultyAdvisor.role}
+                    </p>
                   </div>
                   <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
                     {facultyAdvisor.bio ||
@@ -255,31 +361,88 @@ export default async function TeamPage() {
             </div>
           ) : null}
 
-          {officers.length === 0 && !facultyAdvisor ? (
-            <p className="mx-auto max-w-lg rounded-2xl border border-slate-100 bg-slate-50 py-12 text-center text-slate-500 shadow-xs">
-              Team information coming soon. Stay tuned!
-            </p>
-          ) : officers.length > 0 ? (
-            <div id="current-term" className="mb-20 scroll-mt-24 space-y-8">
-              <div className="flex items-center space-x-3 border-b border-slate-100 pb-3">
-                <Calendar className="h-5 w-5 text-ieee-blue" />
-                <h2 className="font-display text-2xl font-bold text-ieee-navy">
-                  Current Committee
-                  {currentBody ? `: ${currentBody.label}` : ""}
-                </h2>
+          {/* Section 1: Executive Board */}
+          {execBoard.length > 0 && (
+            <div id="executive-board" className="mb-20 scroll-mt-24 space-y-6">
+              <div className="border-b border-slate-100 pb-4">
+                <div className="flex items-center space-x-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-ieee-blue">
+                    <Award className="h-4 w-4" />
+                  </div>
+                  <h2 className="font-display text-2xl font-bold text-ieee-navy">
+                    Executive Board
+                  </h2>
+                </div>
+                <p className="mt-1.5 text-sm text-slate-500">
+                  Principal branch officers leading governance, administration, secretarial records, finances, and web platforms.
+                </p>
               </div>
-              <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                {officers.map((member) => (
+
+              <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                {execBoard.map((member) => (
                   <OfficerCard key={member.id} member={member} />
                 ))}
               </div>
             </div>
-          ) : null}
+          )}
 
+          {/* Section 2: Branch Coordinators */}
+          {coordinators.length > 0 && (
+            <div id="coordinators" className="mb-20 scroll-mt-24 space-y-6">
+              <div className="border-b border-slate-100 pb-4">
+                <div className="flex items-center space-x-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
+                    <Briefcase className="h-4 w-4" />
+                  </div>
+                  <h2 className="font-display text-2xl font-bold text-ieee-navy">
+                    Branch Coordinators &amp; Functional Leads
+                  </h2>
+                </div>
+                <p className="mt-1.5 text-sm text-slate-500">
+                  Leading specialized initiatives in technical development, academic research, event organization, and public relations.
+                </p>
+              </div>
+
+              <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                {coordinators.map((member) => (
+                  <OfficerCard key={member.id} member={member} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Section 3: Committees & Executive Members */}
+          {committeesAndMembers.length > 0 && (
+            <div id="committees" className="mb-20 scroll-mt-24 space-y-6">
+              <div className="border-b border-slate-100 pb-4">
+                <div className="flex items-center space-x-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                    <Users className="h-4 w-4" />
+                  </div>
+                  <h2 className="font-display text-2xl font-bold text-ieee-navy">
+                    Committees &amp; Executive Members
+                  </h2>
+                </div>
+                <p className="mt-1.5 text-sm text-slate-500">
+                  Active student engineers driving hackathon infrastructure, research initiatives, and branch operations.
+                </p>
+              </div>
+
+              <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                {committeesAndMembers.map((member) => (
+                  <OfficerCard key={member.id} member={member} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Past Committees */}
           {pastWithPeople.length > 0 ? (
             <div className="space-y-16 border-t border-slate-100 pt-16">
               <div className="text-center">
-                <h2 className="font-display text-3xl font-bold text-ieee-navy">Past Committees</h2>
+                <h2 className="font-display text-3xl font-bold text-ieee-navy">
+                  Past Committees
+                </h2>
                 <p className="mt-2 text-base text-slate-500">
                   Previous executive committees and officers by academic year.
                 </p>
