@@ -1,49 +1,54 @@
 "use client";
 
 import React, { useState } from "react";
-import { Award, Calendar, ShieldCheck, Filter } from "lucide-react";
+import { Award, Calendar, ShieldCheck, Filter, Trophy, Sparkles } from "lucide-react";
+import { clubConfig } from "@/config/club.config";
 
 // Achievements data
 const initialAchievements = [
   {
     id: "ac-1",
     title: "IEEE Regional Exemplary Student Branch Award",
-    description: "Awarded by IEEE MGA for showing outstanding performance, member engagement, and consistent technical, professional, and community activities throughout the academic year.",
+    description:
+      "Awarded by IEEE Member and Geographic Activities (MGA) for showing outstanding performance, high member engagement, and consistent technical, professional, and community initiatives throughout the academic year.",
     date: "2025-11-20",
     category: "Branch Award",
-    year: 2025
+    year: 2025,
   },
   {
     id: "ac-2",
-    title: "Top 3 Placement at IEEE Xtreme 19.0 (Section)",
-    description: "Our core student coding team 'NCITCoders' secured the 3rd rank in our regional IEEE Section during the 24-hour virtual competitive programming marathon.",
+    title: "Top 3 Placement at IEEE Xtreme 19.0 (Nepal Section)",
+    description:
+      "Our student competitive programming team 'NCITCoders' secured the 3rd rank in the regional IEEE Section during the grueling 24-hour virtual programming marathon, competing against hundreds of university teams.",
     date: "2025-10-25",
-    category: "Competition / Team Award",
-    year: 2025
+    category: "Competition Award",
+    year: 2025,
   },
   {
     id: "ac-3",
     title: "Richard E. Merwin Student Scholarship",
-    description: "Our Computer Society Chapter Chairperson Aarav Sharma was awarded the prestigious Merwin Scholarship ($1000) by the IEEE Computer Society for leadership and academic excellence.",
+    description:
+      "Computer Society Chapter Chairperson Aarav Sharma was awarded the prestigious Merwin Scholarship ($1,000 USD) by the IEEE Computer Society for leadership and academic excellence in engineering.",
     date: "2025-08-05",
     category: "Member Achievement",
-    year: 2025
+    year: 2025,
   },
   {
     id: "ac-4",
-    title: "IEEE SIGHT Project Grant",
-    description: "Secured a $1,500 project funding grant from IEEE SIGHT (Special Interest Group on Humanitarian Technology) for developing an affordable IoT air quality sensor mesh network for local schools.",
+    title: "IEEE SIGHT Humanitarian Project Grant",
+    description:
+      "Secured a $1,500 USD project funding grant from IEEE SIGHT (Special Interest Group on Humanitarian Technology) for deploying an affordable IoT air quality sensor mesh network across local Kathmandu schools.",
     date: "2024-05-14",
     category: "Branch Award",
-    year: 2024
-  }
+    year: 2024,
+  },
 ];
 
 export default function AchievementsPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedYear, setSelectedYear] = useState<string>("All");
 
-  const categories = ["All", "Branch Award", "Member Achievement", "Competition / Team Award"];
+  const categories = ["All", "Branch Award", "Member Achievement", "Competition Award"];
   const years = ["All", "2025", "2024"];
 
   const filteredAchievements = initialAchievements.filter((ach) => {
@@ -57,50 +62,66 @@ export default function AchievementsPage() {
   );
 
   return (
- <div className="w-full bg-slate-50/50 min-h-screen">
- <section className="py-20">
- <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header Block */}
- <div className="text-center max-w-3xl mx-auto mb-12">
- <h1 className="font-display font-bold text-4xl text-ieee-navy">
-              Awards & Recognition
+    <div className="w-full bg-body min-h-screen">
+      {/* 1. Header */}
+      <section className="relative overflow-hidden border-b border-stone-200 bg-surface py-20 sm:py-24">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 90% 30%, rgba(0,98,155,0.7) 0%, transparent 45%), linear-gradient(135deg, transparent 60%, rgba(0,181,226,0.3) 100%)",
+          }}
+        />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-ieee-blue sm:text-sm">
+              EXCELLENCE & RECOGNITION
+            </p>
+            <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl lg:text-6xl">
+              Awards & Achievements
             </h1>
- <div className="w-16 h-1 bg-ieee-blue mx-auto my-4 rounded"></div>
- <p className="text-slate-500 text-sm">
-              Reflecting our student branch&apos;s dedication to academic success, coding competitions, research achievements, and regional service.
+            <div className="mx-auto my-6 h-1 w-20 rounded bg-ieee-blue" />
+            <p className="text-base leading-relaxed text-secondary sm:text-lg">
+              Celebrating our student branch&apos;s dedication to academic success, global hackathons, research publications, and community engineering service.
             </p>
           </div>
+        </div>
+      </section>
 
+      {/* 2. Content & Filters */}
+      <section className="border-b border-stone-200 bg-body py-16 sm:py-20">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           {/* Filter Toolbar */}
- <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm mb-12 flex flex-col sm:flex-row gap-4 justify-between items-center">
- <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider font-mono">
-              Filter accomplishments ({sortedAchievements.length})
+          <div className="mb-12 flex flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-secondary">
+              Showing {sortedAchievements.length} of {initialAchievements.length} honors
             </span>
 
- <div className="flex flex-wrap gap-3 items-center justify-end w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-3">
               {/* Category Filter */}
- <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-medium text-slate-500">
+              <div className="flex rounded-xl bg-stone-100 p-1 text-sm font-semibold">
                 {categories.map((cat) => (
                   <button
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
- className={`px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
+                    className={`cursor-pointer rounded-lg px-3 py-1.5 transition-all duration-200 ${
                       selectedCategory === cat
-                        ? "bg-white text-ieee-blue shadow-sm font-bold"
-                        : "hover:text-slate-800"
+                        ? "bg-white text-ieee-navy shadow-sm font-bold"
+                        : "text-stone-600 hover:text-stone-900"
                     }`}
                   >
-                    {cat === "All" ? "All Types" : cat.split(" ")[0]}
+                    {cat}
                   </button>
                 ))}
               </div>
 
-              {/* Year Selector Dropdown */}
- <div className="relative">
+              {/* Year Dropdown */}
+              <div className="relative">
                 <select
                   value={selectedYear}
                   onChange={(e) => setSelectedYear(e.target.value)}
- className="text-xs font-semibold text-slate-700 bg-white border border-slate-200 px-3 py-2 rounded-xl focus:outline-none focus:ring-1 focus:ring-ieee-blue cursor-pointer appearance-none pr-8"
+                  className="cursor-pointer appearance-none rounded-xl border border-stone-200 bg-white px-4 py-2 pr-9 text-sm font-semibold text-stone-700 shadow-sm focus:border-ieee-blue focus:outline-none"
                 >
                   <option value="All">All Years</option>
                   {years
@@ -111,8 +132,8 @@ export default function AchievementsPage() {
                       </option>
                     ))}
                 </select>
- <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400">
- <Filter className="h-3 w-3" />
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-stone-400">
+                  <Filter className="h-4 w-4" />
                 </div>
               </div>
             </div>
@@ -120,31 +141,34 @@ export default function AchievementsPage() {
 
           {/* Timeline Layout */}
           {sortedAchievements.length === 0 ? (
- <div className="text-center py-12 text-slate-400 bg-white border border-slate-100 rounded-2xl p-6 max-w-md mx-auto shadow-sm">
- <Award className="h-8 w-8 mx-auto text-slate-300 mb-2 animate-bounce" />
- <p className="text-xs">No awards listed for this filtered subset.</p>
+            <div className="mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-12 text-center text-secondary shadow-sm">
+              <Trophy className="mx-auto mb-3 h-12 w-12 text-stone-300" />
+              <h3 className="font-display text-xl font-bold text-ieee-navy">No Records Found</h3>
+              <p className="mt-2 text-sm text-secondary">
+                No achievements match your currently selected filters.
+              </p>
             </div>
           ) : (
- <div className="relative border-l-2 border-slate-200/80 max-w-4xl mx-auto pl-6 sm:pl-10 space-y-12">
+            <div className="relative space-y-8 pl-6 border-l-2 border-stone-200 sm:pl-10">
               {sortedAchievements.map((ach, idx) => (
- <div key={ach.id} className="relative group">
-                  {/* Timeline Bullet */}
- <div className="absolute -left-12 sm:-left-16 top-1 w-6 h-6 rounded-full bg-white border-2 border-ieee-blue flex items-center justify-center shadow-sm group-hover:bg-ieee-blue group-hover:scale-105 transition-all duration-300">
- <div className="w-2 h-2 rounded-full bg-ieee-blue group-hover:bg-white"></div>
+                <div key={ach.id} className="group relative">
+                  {/* Timeline Node Bullet */}
+                  <div className="absolute -left-[31px] sm:-left-[47px] top-1.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-ieee-blue bg-white shadow-sm transition-all duration-300 group-hover:scale-110 group-hover:bg-ieee-blue">
+                    <div className="h-2 w-2 rounded-full bg-ieee-blue transition-colors group-hover:bg-white" />
                   </div>
 
                   {/* Card Container */}
- <div className="bg-white border border-slate-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
- <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
- <div className="space-y-1">
- <div className="flex flex-wrap items-center gap-2">
- <span className="inline-flex items-center space-x-1 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-100">
- <Award className="h-3 w-3" />
+                  <div className="rounded-2xl border border-stone-200 bg-white p-7 shadow-sm transition-all hover:border-ieee-blue/40 hover:shadow-md">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center space-x-1.5 rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-ieee-blue">
+                            <Award className="h-3.5 w-3.5" />
                             <span>{ach.category}</span>
                           </span>
 
- <span className="text-[10px] text-slate-400 font-medium font-mono flex items-center space-x-1">
- <Calendar className="h-3.5 w-3.5" />
+                          <span className="flex items-center space-x-1.5 font-mono text-xs font-semibold text-secondary">
+                            <Calendar className="h-3.5 w-3.5 text-stone-400" />
                             <span>
                               {new Date(ach.date).toLocaleDateString("en-US", {
                                 month: "short",
@@ -154,25 +178,25 @@ export default function AchievementsPage() {
                           </span>
                         </div>
 
- <h3 className="font-display font-bold text-lg text-slate-800 pt-1">
+                        <h3 className="font-display text-2xl font-bold text-ieee-navy pt-1">
                           {ach.title}
                         </h3>
                       </div>
 
- <span className="text-sm font-black font-display text-slate-300 sm:text-right font-mono">
+                      <span className="font-mono text-lg font-black text-stone-300 sm:text-right">
                         #{idx + 1}
                       </span>
                     </div>
 
- <p className="text-slate-600 text-sm leading-relaxed mt-3 whitespace-pre-line">
+                    <p className="mt-4 text-base leading-relaxed text-secondary">
                       {ach.description}
                     </p>
 
- <div className="border-t border-slate-50 pt-3.5 mt-4 flex items-center justify-between text-[11px] text-slate-400 font-semibold font-mono">
-                      <span>IEEE STB • NCIT CAMPUS</span>
- <span className="flex items-center space-x-1 text-emerald-600 uppercase">
- <ShieldCheck className="h-4 w-4" />
-                        <span>Verified Record</span>
+                    <div className="mt-6 flex items-center justify-between border-t border-stone-100 pt-4 font-mono text-xs font-semibold text-secondary">
+                      <span>{clubConfig.shortName} • STB98471</span>
+                      <span className="flex items-center space-x-1.5 text-emerald-700 font-bold uppercase tracking-wider">
+                        <ShieldCheck className="h-4 w-4" />
+                        <span>Verified IEEE Record</span>
                       </span>
                     </div>
                   </div>
