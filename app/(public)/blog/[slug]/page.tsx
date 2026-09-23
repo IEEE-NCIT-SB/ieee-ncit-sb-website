@@ -1,17 +1,26 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { posts, users, tags, postTags } from "@/lib/db/schema";
 import { eq, desc, and, not, inArray } from "drizzle-orm";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SafeContent } from "@/components/content/safe-content";
 import { clubConfig } from "@/config/club.config";
-import { redirect } from "next/navigation";
+import { ShareButtons } from "@/components/marketing/share-buttons";
+import {
+  Calendar,
+  Clock,
+  BookOpen,
+  ArrowLeft,
+  ArrowRight,
+  User as UserIcon,
+  Bookmark,
+  Sparkles,
+} from "lucide-react";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -36,12 +45,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .where(eq(posts.slug, slug))
     .then((r) => r[0] ?? null);
 
-  if (!post) return { title: "Post Not Found" };
+  if (!post) return { title: "Article Not Found | IEEE NCIT" };
 
   return {
-    title: post.title,
+    title: `${post.title} | IEEE NCIT Technical Blog`,
     description: post.excerpt || post.content.slice(0, 160),
-    openGraph: post.coverImage ? { images: [{ url: post.coverImage }] } : undefined,
+    openGraph: post.coverImage
+      ? {
+          title: post.title,
+          description: post.excerpt || undefined,
+          images: [{ url: post.coverImage }],
+        }
+      : undefined,
   };
 }
 
@@ -58,7 +73,11 @@ export default async function BlogDetailPage({ params }: Props) {
   if (!post || post.status !== "published") notFound();
 
   const [author, postTagRows] = await Promise.all([
-    db.select().from(users).where(eq(users.id, post.authorId)).then((r) => r[0] ?? null),
+    db
+      .select()
+      .from(users)
+      .where(eq(users.id, post.authorId))
+      .then((r) => r[0] ?? null),
     db
       .select({ tag: tags })
       .from(postTags)
@@ -68,123 +87,304 @@ export default async function BlogDetailPage({ params }: Props) {
 
   const postTagsList = postTagRows.map((r) => r.tag);
 
-  const relatedPosts = postTagsList.length > 0
-    ? await db
-        .select()
-        .from(posts)
-        .innerJoin(postTags, eq(posts.id, postTags.postId))
-        .where(
-          and(
-            eq(posts.status, "published"),
-            not(eq(posts.id, post.id)),
-            inArray(
-              postTags.tagId,
-              postTagsList.map((t) => t.id),
-            ),
-          ),
-        )
-        .orderBy(desc(posts.publishedAt))
-        .limit(3)
-        .then((rows) => {
-          const seen = new Set<number>();
-          return rows.filter((r) => {
-            if (seen.has(r.posts.id)) return false;
-            seen.add(r.posts.id);
-            return true;
-          }).map((r) => r.posts);
-        })
-    : [];
+  const relatedPosts =
+    postTagsList.length > 0
+      ? await db
+          .select()
+          .from(posts)
+          .innerJoin(postTags, eq(posts.id, postTags.postId))
+          .where(
+            and(
+              eq(posts.status, "published"),
+              not(eq(posts.id, post.id)),
+              inArray(
+                postTags.tagId,
+                postTagsList.map((t) => t.id)
+              )
+            )
+          )
+          .orderBy(desc(posts.publishedAt))
+          .limit(3)
+          .then((rows) => {
+            const seen = new Set<number>();
+            return rows
+              .filter((r) => {
+                if (seen.has(r.posts.id)) return false;
+                seen.add(r.posts.id);
+                return true;
+              })
+              .map((r) => r.posts);
+          })
+      : await db
+          .select()
+          .from(posts)
+          .where(and(eq(posts.status, "published"), not(eq(posts.id, post.id))))
+          .orderBy(desc(posts.publishedAt))
+          .limit(3);
+
+  // Approximate reading time (200 words per min)
+  const wordCount = post.content.split(/\s+/).filter(Boolean).length;
+  const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
+
+  const formattedDate = post.publishedAt
+    ? new Date(post.publishedAt).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    : null;
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-16">
-      {post.coverImage && (
-        <img src={post.coverImage} alt={post.title} className="mb-8 h-72 w-full rounded-xl object-cover" />
-      )}
+    <div className="w-full bg-body min-h-screen">
+      {/* Sub-header Breadcrumb Bar */}
+      <div className="border-b border-stone-200/80 bg-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+          <nav className="flex items-center space-x-2 text-xs font-semibold text-secondary sm:text-sm">
+            <Link href="/" className="hover:text-ieee-blue transition-colors">
+              Home
+            </Link>
+            <span className="text-stone-300">/</span>
+            <Link href="/blog" className="hover:text-ieee-blue transition-colors">
+              Blog & Publications
+            </Link>
+            <span className="text-stone-300">/</span>
+            <span className="max-w-[200px] truncate text-ieee-navy font-bold sm:max-w-md">
+              {post.title}
+            </span>
+          </nav>
 
-      <h1 className="mb-4 text-4xl font-bold text-gray-900">{post.title}</h1>
-
-      <div className="mb-6 flex flex-wrap items-center gap-4 text-sm text-gray-500">
-        {author && (
-          <div className="flex items-center gap-2">
-            {author.image && (
-              <img src={author.image} alt={author.name} className="h-8 w-8 rounded-full" />
-            )}
-            <span>{author.name}</span>
-          </div>
-        )}
-        {post.publishedAt && (
-          <span>
-            {new Date(post.publishedAt).toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })}
-          </span>
-        )}
+          <Button href="/blog" variant="ghost" size="sm" className="hidden sm:inline-flex">
+            <ArrowLeft className="h-4 w-4" />
+            <span>All Articles</span>
+          </Button>
+        </div>
       </div>
 
-      {postTagsList.length > 0 && (
-        <div className="mb-6 flex flex-wrap gap-2">
-          {postTagsList.map((tag) => (
-            <Link key={tag.id} href={`/blog?tag=${tag.slug}`}>
-              <Badge variant="default">{tag.name}</Badge>
-            </Link>
-          ))}
-        </div>
-      )}
-
-      <SafeContent content={post.content} />
-
-      {author && (
-        <section className="mt-12 rounded-xl bg-gray-50 p-6">
-          <div className="flex items-start gap-4">
-            {author.image && (
-              <img src={author.image} alt={author.name} className="h-16 w-16 rounded-full object-cover" />
+      {/* Article Header Hero Block */}
+      <header className="border-b border-stone-200/80 bg-white py-12 sm:py-16">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div className="space-y-6">
+            {/* Tag Pills */}
+            {postTagsList.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                {postTagsList.map((tag) => (
+                  <Link
+                    key={tag.id}
+                    href={`/blog?tag=${tag.slug}`}
+                    className="rounded-md bg-brand-50 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue border border-ieee-blue/20 hover:bg-brand-100 hover:border-ieee-blue transition-colors"
+                  >
+                    #{tag.name}
+                  </Link>
+                ))}
+              </div>
             )}
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900">{author.name}</h3>
-              {author.bio && <p className="mt-1 text-sm text-gray-600">{author.bio}</p>}
+
+            {/* Article Headline */}
+            <h1 className="font-display text-3xl font-bold tracking-tight text-ieee-navy sm:text-4xl lg:text-5xl leading-tight">
+              {post.title}
+            </h1>
+
+            {/* Subtitle / Excerpt */}
+            {post.excerpt && (
+              <p className="text-lg sm:text-xl text-secondary leading-relaxed font-sans">
+                {post.excerpt}
+              </p>
+            )}
+
+            {/* Author Byline & Reading Metadata Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-6">
+              <div className="flex items-center space-x-3">
+                {author?.image ? (
+                  <img
+                    src={author.image}
+                    alt={author.name}
+                    className="h-11 w-11 rounded-full object-cover border border-stone-200"
+                  />
+                ) : (
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-ieee-blue font-bold text-sm border border-ieee-blue/20">
+                    {author?.name ? author.name.charAt(0) : "A"}
+                  </div>
+                )}
+                <div>
+                  <div className="font-bold text-sm sm:text-base text-ieee-navy">
+                    {author?.name || "IEEE NCIT Contributor"}
+                  </div>
+                  <div className="text-xs text-secondary">
+                    {author?.role || "Student Branch Member"} · IEEE NCIT
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-4 text-xs sm:text-sm text-secondary">
+                {formattedDate && (
+                  <div className="flex items-center space-x-1.5">
+                    <Calendar className="h-4 w-4 text-ieee-blue" />
+                    <span>{formattedDate}</span>
+                  </div>
+                )}
+                <div className="flex items-center space-x-1.5">
+                  <Clock className="h-4 w-4 text-ieee-blue" />
+                  <span>{readingTimeMinutes} min read</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Article Container */}
+      <article className="py-12 sm:py-16">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-10">
+          {/* Featured Cover Banner */}
+          {post.coverImage && (
+            <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+              <img
+                src={post.coverImage}
+                alt={post.title}
+                className="h-72 w-full object-cover sm:h-96"
+              />
+              <div className="flex items-center justify-between bg-stone-50 px-4 py-2.5 text-xs text-secondary border-t border-stone-100">
+                <span className="font-mono text-xs uppercase tracking-wider text-slate-500">
+                  IEEE NCIT Publications · Research & Technical Series
+                </span>
+                <span className="font-medium text-slate-600">STB98471</span>
+              </div>
+            </div>
+          )}
+
+          {/* Article Prose Content */}
+          <div className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-10 shadow-sm">
+            <SafeContent
+              content={post.content}
+              className="prose-ieee max-w-none text-slate-800 leading-relaxed text-base sm:text-lg"
+            />
+          </div>
+
+          {/* Share & Quick Actions Strip */}
+          <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <ShareButtons title={`${post.title} - IEEE NCIT Technical Blog`} />
+
+            <Button href="/blog" variant="outline" size="sm">
+              <ArrowLeft className="h-4 w-4 mr-1.5" />
+              <span>Back to Articles</span>
+            </Button>
+          </div>
+
+          {/* Author Profile Bio Box */}
+          {author && (
+            <div className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8 shadow-sm">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                {author.image ? (
+                  <img
+                    src={author.image}
+                    alt={author.name}
+                    className="h-16 w-16 rounded-full object-cover border-2 border-ieee-blue/20 shrink-0"
+                  />
+                ) : (
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-ieee-blue text-xl font-bold border border-ieee-blue/20 shrink-0">
+                    {author.name.charAt(0)}
+                  </div>
+                )}
+                <div className="space-y-1.5 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-display text-lg font-bold text-ieee-navy">
+                      {author.name}
+                    </h3>
+                    <span className="rounded bg-brand-50 px-2 py-0.5 font-mono text-xs font-bold text-ieee-blue border border-ieee-blue/20">
+                      Author & Contributor
+                    </span>
+                  </div>
+                  <p className="text-sm text-secondary leading-relaxed">
+                    {author.bio ||
+                      "Branch member contributing to technical publications, workshops, and research initiatives at IEEE NCIT Student Branch (STB98471)."}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </article>
+
+      {/* Related Articles Section */}
+      {relatedPosts.length > 0 && (
+        <section className="border-t border-stone-200/80 bg-white py-16 sm:py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-8 flex items-end justify-between">
+              <div>
+                <p className="font-mono text-xs font-bold uppercase tracking-widest text-ieee-blue">
+                  Related Insights
+                </p>
+                <h2 className="font-display text-2xl font-bold text-ieee-navy sm:text-3xl">
+                  More Technical Publications
+                </h2>
+              </div>
+              <Button href="/blog" variant="outline" size="sm">
+                <span>View All Articles</span>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
+
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedPosts.map((rp) => (
+                <div
+                  key={rp.id}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md"
+                >
+                  <div className="relative h-44 overflow-hidden bg-stone-100">
+                    {rp.coverImage ? (
+                      <img
+                        src={rp.coverImage}
+                        alt={rp.title}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-brand-50">
+                        <BookOpen className="h-10 w-10 text-ieee-blue/40" />
+                      </div>
+                    )}
+                    <span className="absolute bottom-2.5 left-2.5 rounded-md bg-white/95 px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-ieee-navy shadow-sm backdrop-blur">
+                      NCIT Publication
+                    </span>
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div className="space-y-2">
+                      <div className="flex items-center space-x-2 text-xs text-secondary">
+                        <Calendar className="h-3.5 w-3.5 text-ieee-blue" />
+                        <span>
+                          {rp.publishedAt
+                            ? new Date(rp.publishedAt).toLocaleDateString("en-US", {
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                              })
+                            : "Draft"}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-lg font-bold text-ieee-navy transition-colors group-hover:text-ieee-blue line-clamp-2">
+                        <Link href={`/blog/${rp.slug}`}>{rp.title}</Link>
+                      </h3>
+                      <p className="text-xs text-secondary line-clamp-2">
+                        {rp.excerpt || rp.content}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-stone-100">
+                      <Link
+                        href={`/blog/${rp.slug}`}
+                        className="inline-flex items-center space-x-1 text-xs font-bold text-ieee-blue hover:text-ieee-navy hover:underline"
+                      >
+                        <span>Read Article</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </section>
       )}
-
-      {relatedPosts.length > 0 && (
-        <section className="mt-16">
-          <h2 className="mb-6 text-2xl font-bold text-gray-900">Related Posts</h2>
-          <div className="grid gap-6 md:grid-cols-3">
-            {relatedPosts.map((rp) => (
-              <Link key={rp.id} href={`/blog/${rp.slug}`}>
-                <Card className="h-full transition-shadow hover:shadow-lg">
-                  {rp.coverImage && (
-                    <img src={rp.coverImage} alt={rp.title} className="h-40 w-full rounded-t-xl object-cover" />
-                  )}
-                  <CardHeader>
-                    <CardTitle>{rp.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-xs text-gray-500">
-                      {rp.publishedAt
-                        ? new Date(rp.publishedAt).toLocaleDateString("en-US", {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          })
-                        : null}
-                    </p>
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <div className="mt-8">
-        <Link href="/blog">
-          <Button variant="outline">&larr; Back to Blog</Button>
-        </Link>
-      </div>
     </div>
   );
 }
