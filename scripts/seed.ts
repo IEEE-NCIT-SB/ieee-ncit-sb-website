@@ -36,7 +36,20 @@ function loadTeamRoster(): TeamSeed[] {
   const raw = JSON.parse(
     readFileSync(join(__dirname, "../data/team-members.json"), "utf8"),
   ) as Array<TeamSeed & { source?: string }>;
-  return raw.map(({ source: _source, ...member }) => member);
+  const students = raw.map(({ source: _source, ...member }) => member);
+  const advisor: TeamSeed = {
+    name: "Er. Subash Gautam",
+    role: "Faculty Advisor",
+    email: "subash.gautam@ncit.edu.np",
+    photo: null,
+    linkedin: "https://www.linkedin.com/school/ncitnepal/",
+    github: null,
+    twitter: null,
+    displayOrder: 0,
+    isActive: true,
+    academicYear: "2025-2026",
+  };
+  return [advisor, ...students];
 }
 
 async function seed() {
@@ -164,6 +177,7 @@ async function seed() {
     console.log(`Seeded ${bodyByLabel.size} team bodies`);
   }
 
+  await db.delete(schema.teamMembers);
   await db.insert(schema.teamMembers).values(
     roster.map((member) => ({
       ...member,
