@@ -144,14 +144,14 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
                     loading="lazy"
                     className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-white/95 via-white/45 to-transparent p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                    <span className="mb-2 self-start rounded bg-ieee-blue px-2 py-0.5 text-[8px] font-bold uppercase tracking-wider text-white">
+                  <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-stone-950/80 via-stone-950/40 to-transparent p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <span className="mb-2 self-start rounded bg-ieee-blue px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-white">
                       {img.eventName}
                     </span>
-                    <p className="line-clamp-2 text-sm font-semibold text-ieee-navy">
+                    <p className="line-clamp-2 text-base font-semibold text-white">
                       IEEE Event Capture
                     </p>
-                    <p className="mt-1 font-mono text-[10px] text-secondary">
+                    <p className="mt-1 font-mono text-xs text-stone-200">
                       Academic Year: {img.year}
                     </p>
                   </div>
@@ -161,9 +161,9 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
           )}
 
           {lightboxIndex !== null && filteredGallery[lightboxIndex] && (
-            <div className="fixed inset-0 z-50 flex animate-fadeIn flex-col justify-between bg-stone-900/75 p-4 backdrop-blur-sm sm:p-6">
+            <div className="fixed inset-0 z-50 flex animate-fadeIn flex-col justify-between bg-stone-950/85 p-4 backdrop-blur-sm sm:p-6">
               <div className="z-10 flex items-center justify-between border-b border-white/10 pb-3 text-white">
-                <span className="rounded border border-white/20 bg-white/10 px-2.5 py-1 font-mono text-xs font-bold">
+                <span className="rounded border border-white/20 bg-white/10 px-3 py-1 font-mono text-xs font-bold">
                   IMAGE {lightboxIndex + 1} OF {filteredGallery.length}
                 </span>
                 <button
@@ -206,13 +206,13 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
                 </button>
               </div>
 
-              <div className="z-10 mx-auto w-full max-w-2xl space-y-2 rounded-xl border border-stone-200 bg-surface p-5 text-center text-ieee-navy shadow-lg">
-                <span className="rounded-full bg-ieee-blue px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">
+              <div className="z-10 mx-auto w-full max-w-2xl space-y-2 rounded-xl border border-stone-200 bg-white p-5 text-center text-ieee-navy shadow-lg">
+                <span className="inline-block rounded-full bg-ieee-blue px-3 py-1 text-xs font-bold uppercase tracking-wider text-white">
                   {filteredGallery[lightboxIndex].eventName}
                 </span>
-                <p className="text-sm font-medium">Event Photo Documentation</p>
-                <div className="flex items-center justify-center space-x-1.5 font-mono text-[10px] text-secondary">
-                  <Calendar className="h-3.5 w-3.5" />
+                <p className="text-base font-semibold text-stone-900">Event Photo Documentation</p>
+                <div className="flex items-center justify-center space-x-1.5 font-mono text-xs text-secondary">
+                  <Calendar className="h-4 w-4" />
                   <span>Captured in: {filteredGallery[lightboxIndex].year}</span>
                 </div>
               </div>

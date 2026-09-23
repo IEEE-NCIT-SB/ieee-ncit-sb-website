@@ -4,6 +4,7 @@ import { clubConfig } from "@/config/club.config";
 import { eq, desc, gte, and, asc } from "drizzle-orm";
 import { HeroMotion } from "@/components/marketing/hero-motion";
 import {
+  HomeAnnouncementsStrip,
   HomeEventsSection,
   HomePostsSection,
   HomeProofStrip,
@@ -54,6 +55,7 @@ export default async function HomePage() {
   const settingsMap = Object.fromEntries(settings.map((s) => [s.key, s.value]));
   const hero = getSection(sections, "hero");
   const stats = getSection(sections, "stats");
+  const announcements = getSection(sections, "announcements");
   const eventsSection = getSection(sections, "events_preview");
   const postsSection = getSection(sections, "posts_preview");
   const cta = getSection(sections, "cta");
@@ -65,13 +67,16 @@ export default async function HomePage() {
     secondaryCta?: { label: string; href: string };
   };
 
+  const announcementsItems =
+    ((announcements?.content as { items?: { text: string; link?: string }[] })?.items) || [];
+
   const statsItems =
     ((stats?.content as { items?: { label: string; value: string }[] })?.items) ||
     [
-      { label: "Active Members", value: settingsMap.stat_members || "120+" },
-      { label: "Events Organized", value: settingsMap.stat_events || "45+" },
-      { label: "Awards & Grants", value: settingsMap.stat_awards || "8+" },
-      { label: "Years Active", value: settingsMap.stat_years || "4+" },
+      { label: "Active Members", value: settingsMap.stat_members || "140+" },
+      { label: "Events Organized", value: settingsMap.stat_events || "48+" },
+      { label: "Awards & Honors", value: settingsMap.stat_awards || "10+" },
+      { label: "Years Active", value: settingsMap.stat_years || "5+" },
     ];
 
   const ctaContent = (cta?.content ?? {}) as {
@@ -93,10 +98,15 @@ export default async function HomePage() {
         secondaryCta={heroContent.secondaryCta || { label: "See events", href: "/events" }}
       />
 
+      {/* 1b. Announcements ticker strip */}
+      {announcementsItems.length > 0 && (
+        <HomeAnnouncementsStrip items={announcementsItems} />
+      )}
+
       {/* 2. Calendar */}
       {(!eventsSection || eventsSection.enabled) && (
         <HomeEventsSection
-          title={eventsSection?.title || "Upcoming"}
+          title={eventsSection?.title || "Upcoming Events"}
           events={upcomingEvents.map((e) => ({
             id: e.id,
             title: e.title,
@@ -127,7 +137,7 @@ export default async function HomePage() {
       )}
 
       {/* 5. Quiet proof — after the story, not in the hero */}
-      {stats && <HomeProofStrip items={statsItems} />}
+      {(!stats || stats.enabled) && <HomeProofStrip items={statsItems} />}
 
       {/* 6. Membership */}
       <HomeJoinSection

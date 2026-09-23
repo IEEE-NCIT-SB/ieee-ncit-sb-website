@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Calendar, MapPin } from "lucide-react";
+import { ArrowRight, Bell, Calendar, MapPin } from "lucide-react";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { clubConfig } from "@/config/club.config";
@@ -305,3 +305,42 @@ export function HomeJoinSection({
     </Reveal>
   );
 }
+
+export function HomeAnnouncementsStrip({
+  items,
+}: {
+  items: { text: string; link?: string }[];
+}) {
+  if (!items.length) return null;
+
+  return (
+    <aside aria-label="Branch Announcements" className="border-b border-stone-200 bg-brand-50/70 py-3.5">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
+          <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ieee-blue px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-xs">
+            <Bell className="h-3.5 w-3.5" />
+            <span>Notices</span>
+          </div>
+          <div className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-2 text-sm text-secondary">
+            {items.map((item, idx) => (
+              <div key={idx} className="inline-flex items-center gap-2">
+                {idx > 0 && <span className="hidden text-stone-300 sm:inline" aria-hidden>•</span>}
+                {item.link ? (
+                  <Link
+                    href={item.link}
+                    className="font-medium text-ieee-navy hover:text-ieee-blue hover:underline"
+                  >
+                    {item.text}
+                  </Link>
+                ) : (
+                  <span className="font-medium text-ieee-navy">{item.text}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
