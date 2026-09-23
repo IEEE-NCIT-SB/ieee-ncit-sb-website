@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
-import { Menu, X, LogIn, LogOut, LayoutDashboard, User } from "lucide-react";
+import { Menu, X, LogIn, LogOut, LayoutDashboard, User, Search } from "lucide-react";
 import { clubConfig } from "@/config/club.config";
 import BranchLogo from "@/components/branding/BranchLogo";
 import IEEELogo from "@/components/branding/IEEELogo";
@@ -31,26 +31,35 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
     <header className="sticky top-0 z-50 w-full bg-surface shadow-sm">
       {/* IEEE network bar */}
       <div className="hidden select-none border-b border-stone-200 bg-[#f0f5f9] py-1.5 text-xs font-medium text-ieee-navy md:block">
-        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
-          <a href="https://www.ieee.org" className="hover:text-ieee-blue">
-            IEEE.org
-          </a>
-          <span className="text-stone-300">|</span>
-          <a href="https://ieeexplore.ieee.org" className="hover:text-ieee-blue">
-            IEEE Xplore Digital Library
-          </a>
-          <span className="text-stone-300">|</span>
-          <a href="https://standards.ieee.org" className="hover:text-ieee-blue">
-            IEEE Standards
-          </a>
-          <span className="text-stone-300">|</span>
-          <a href="https://spectrum.ieee.org" className="hover:text-ieee-blue">
-            IEEE Spectrum
-          </a>
-          <span className="text-stone-300">|</span>
-          <a href="https://www.ieee.org/sitemap.html" className="hover:text-ieee-blue">
-            More Sites
-          </a>
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2">
+            <a href="https://www.ieee.org" className="hover:text-ieee-blue">
+              IEEE.org
+            </a>
+            <span className="text-stone-300">|</span>
+            <a href="https://ieeexplore.ieee.org" className="hover:text-ieee-blue">
+              IEEE Xplore Digital Library
+            </a>
+            <span className="text-stone-300">|</span>
+            <a href="https://standards.ieee.org" className="hover:text-ieee-blue">
+              IEEE Standards
+            </a>
+            <span className="text-stone-300">|</span>
+            <a href="https://spectrum.ieee.org" className="hover:text-ieee-blue">
+              IEEE Spectrum
+            </a>
+            <span className="text-stone-300">|</span>
+            <a href="https://www.ieee.org/sitemap.html" className="hover:text-ieee-blue">
+              More Sites
+            </a>
+          </div>
+          <Link
+            href="/search"
+            className="flex items-center gap-1.5 font-semibold text-ieee-navy transition-colors hover:text-ieee-blue"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span>Search</span>
+          </Link>
         </div>
       </div>
 
@@ -73,6 +82,14 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
           </Link>
 
           <div className="hidden shrink-0 items-center gap-4 lg:flex">
+            <Link
+              href="/search"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 text-slate-600 transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue"
+              title="Search IEEE NCIT"
+              aria-label="Search IEEE NCIT"
+            >
+              <Search className="h-4 w-4" />
+            </Link>
             {session ? (
               <div className="flex items-center gap-2">
                 <Button href="/profile" variant="outline" size="sm">
@@ -107,6 +124,13 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2 lg:hidden">
+            <Link
+              href="/search"
+              className="rounded-lg p-2 text-secondary hover:bg-brand-50 hover:text-ieee-blue"
+              aria-label="Search"
+            >
+              <Search className="h-5 w-5" />
+            </Link>
             {session && canAccessDashboard && (
               <Link
                 href="/dashboard"
@@ -156,6 +180,14 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
 
       {isOpen && (
         <div className="space-y-1 border-t border-slate-100 bg-white px-4 pb-5 pt-3 shadow-xl lg:hidden">
+          <Link
+            href="/search"
+            onClick={() => setIsOpen(false)}
+            className="mb-2 flex w-full items-center gap-2.5 rounded-xl border border-stone-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue"
+          >
+            <Search className="h-4 w-4 text-ieee-blue" />
+            <span>Search events, articles, team...</span>
+          </Link>
           {items.map((item) => {
             const isActive =
               pathname === item.href ||

@@ -6,10 +6,10 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const parsed = searchSchema.safeParse({
-      q: searchParams.get("q"),
-      type: searchParams.get("type"),
-      limit: searchParams.get("limit"),
-      offset: searchParams.get("offset"),
+      q: searchParams.get("q") ?? undefined,
+      type: searchParams.get("type") || undefined,
+      limit: searchParams.get("limit") || undefined,
+      offset: searchParams.get("offset") || undefined,
     });
 
     if (!parsed.success) {
