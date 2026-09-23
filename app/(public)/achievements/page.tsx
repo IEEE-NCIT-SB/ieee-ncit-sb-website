@@ -26,21 +26,57 @@ const initialAchievements = [
   },
   {
     id: "ac-3",
-    title: "Richard E. Merwin Student Scholarship",
+    title: "Richard E. Merwin Student Scholarship ($1,000 USD)",
     description:
-      "Computer Society Chapter Chairperson Aarav Sharma was awarded the prestigious Merwin Scholarship ($1,000 USD) by the IEEE Computer Society for leadership and academic excellence in engineering.",
+      "Student Branch leadership was awarded the prestigious Merwin Scholarship by the IEEE Computer Society for exemplary leadership, academic excellence, and contributions to computer engineering education.",
     date: "2025-08-05",
     category: "Member Achievement",
     year: 2025,
   },
   {
     id: "ac-4",
-    title: "IEEE SIGHT Humanitarian Project Grant",
+    title: "Best Student Branch Website Award (IEEE Nepal Section)",
     description:
-      "Secured a $1,500 USD project funding grant from IEEE SIGHT (Special Interest Group on Humanitarian Technology) for deploying an affordable IoT air quality sensor mesh network across local Kathmandu schools.",
+      "Recognized by the IEEE Nepal Section Congress for delivering high accessibility standards, real-time event registrations, technical publications, and institutional digital transparency.",
+    date: "2025-06-15",
+    category: "Branch Award",
+    year: 2025,
+  },
+  {
+    id: "ac-5",
+    title: "IEEE SIGHT Humanitarian Project Grant ($1,500 USD)",
+    description:
+      "Secured project funding from IEEE SIGHT (Special Interest Group on Humanitarian Technology) for deploying an affordable IoT air quality sensor mesh network across local Kathmandu Valley schools.",
     date: "2024-05-14",
     category: "Branch Award",
     year: 2024,
+  },
+  {
+    id: "ac-6",
+    title: "Outstanding Student Branch Counselor Recognition",
+    description:
+      "Our Branch Counselor was commended by IEEE Region 10 SAC for continuous faculty mentorship, nurturing undergraduate research publications, and fostering IEEE student branch growth.",
+    date: "2024-12-10",
+    category: "Member Achievement",
+    year: 2024,
+  },
+  {
+    id: "ac-7",
+    title: "IEEE Xtreme 18.0 Top 5 National Placement",
+    description:
+      "NCIT competitive algorithmic programming squads solved complex dynamic programming, graph theory, and cryptanalysis problems to secure a top 5 national position in Nepal.",
+    date: "2024-10-28",
+    category: "Competition Award",
+    year: 2024,
+  },
+  {
+    id: "ac-8",
+    title: "IEEE Day Global Photo Contest Winner (Region 10)",
+    description:
+      "Student members won regional recognition in the annual worldwide IEEE Day photo contest celebrating community teamwork, ethical innovation, and campus engineering spirit.",
+    date: "2023-10-06",
+    category: "Branch Award",
+    year: 2023,
   },
 ];
 
@@ -49,7 +85,7 @@ export default function AchievementsPage() {
   const [selectedYear, setSelectedYear] = useState<string>("All");
 
   const categories = ["All", "Branch Award", "Member Achievement", "Competition Award"];
-  const years = ["All", "2025", "2024"];
+  const years = ["All", "2025", "2024", "2023"];
 
   const filteredAchievements = initialAchievements.filter((ach) => {
     if (selectedCategory !== "All" && ach.category !== selectedCategory) return false;
