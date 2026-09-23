@@ -7,7 +7,7 @@ import { eq, desc, and, not, inArray } from "drizzle-orm";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { sanitizeHtml } from "@/lib/sanitize";
+import { SafeContent } from "@/components/content/safe-content";
 import { clubConfig } from "@/config/club.config";
 import { redirect } from "next/navigation";
 
@@ -133,10 +133,7 @@ export default async function BlogDetailPage({ params }: Props) {
         </div>
       )}
 
-      <div
-        className="prose-ieee prose prose-slate max-w-none"
-        dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }}
-      />
+      <SafeContent content={post.content} />
 
       {author && (
         <section className="mt-12 rounded-xl bg-gray-50 p-6">

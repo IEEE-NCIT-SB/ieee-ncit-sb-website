@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SafeContent } from "@/components/content/safe-content";
 import { clubConfig } from "@/config/club.config";
 
 export const dynamic = 'force-dynamic';
@@ -97,9 +98,7 @@ export default async function EventDetailPage({ params }: Props) {
         )}
       </div>
 
-      <div className="prose prose-gray max-w-none">
-        <p className="whitespace-pre-wrap text-gray-700">{event.description}</p>
-      </div>
+      <SafeContent content={event.description} className="prose-gray" />
 
       {event.registrationOpen && clubConfig.features.enableEventRegistration && (
         <div className="mt-8">
