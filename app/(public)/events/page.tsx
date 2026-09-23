@@ -54,7 +54,7 @@ export default async function EventsPage({
   const categories = eventCategoryEnum.enumValues;
 
   return (
-    <div className="w-full bg-slate-50/50 min-h-screen">
+    <div className="w-full bg-body min-h-screen">
       <section className="py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Header Block */}
@@ -223,7 +223,7 @@ export default async function EventsPage({
 
                         {isUpcoming && event.registrationOpen && (
                           <Link
-                            href={`/events/${event.slug}`}
+                            href={`/events/${event.slug}/register`}
                             className="inline-flex items-center space-x-1.5 rounded-lg bg-ieee-blue px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-ieee-navy"
                           >
                             <span>Register</span>

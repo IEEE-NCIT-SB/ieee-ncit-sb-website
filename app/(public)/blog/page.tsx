@@ -9,8 +9,9 @@ import { clubConfig } from "@/config/club.config";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "Technical Blogs & Newsletters",
-  description: "Read technical articles, bootcamps, and official reports from IEEE NCIT members.",
+  title: "Technical Blogs & Newsletters | IEEE NCIT",
+  description:
+    "Read technical articles, research breakthroughs, and branch activities from IEEE NCIT members.",
 };
 
 export const dynamic = "force-dynamic";
@@ -28,10 +29,10 @@ export default async function BlogPage({
 
   const allTags = await db.select().from(tags);
 
-  let blogPosts: typeof posts.$inferSelect[] = [];
-  
+  let blogPosts: (typeof posts.$inferSelect)[] = [];
+
   // Build query conditions
-  let conditions = [eq(posts.status, "published")];
+  const conditions = [eq(posts.status, "published")];
 
   if (tagFilter) {
     const matchedTag = await db
@@ -63,7 +64,7 @@ export default async function BlogPage({
     .where(and(...conditions))
     .orderBy(desc(posts.publishedAt));
 
-  // Client side search filter emulation (or query level)
+  // Client side search filter
   if (searchQuery.trim() !== "") {
     const query = searchQuery.toLowerCase();
     blogPosts = blogPosts.filter(
@@ -85,32 +86,30 @@ export default async function BlogPage({
   );
 
   return (
- <div className="w-full bg-slate-50/50 min-h-screen">
- <section className="py-20">
- <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+    <div className="w-full bg-body min-h-screen">
+      <section className="py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Header Block */}
- <div className="text-center max-w-3xl mx-auto mb-12">
- <h1 className="font-display font-bold text-4xl text-ieee-navy">
+          <div className="mx-auto mb-12 max-w-3xl text-center">
+            <h1 className="font-display text-4xl font-bold text-ieee-navy sm:text-5xl">
               Technical Blogs & Newsletters
             </h1>
- <div className="w-16 h-1 bg-ieee-blue mx-auto my-4 rounded"></div>
- <p className="text-slate-500 text-sm">
+            <div className="mx-auto my-4 h-1 w-16 rounded bg-ieee-blue" />
+            <p className="text-base text-secondary sm:text-lg">
               Discover student-authored technical deep dives, official campus announcements, and event reviews from our branch officers.
             </p>
           </div>
 
           {/* Filters controls bar */}
- <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm mb-10 space-y-4 md:space-y-0 md:flex md:items-center md:justify-between md:space-x-4">
-            
+          <div className="mb-10 space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm md:flex md:items-center md:justify-between md:space-y-0 md:space-x-4">
             {/* Category pills */}
- <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
               <Link
                 href="/blog"
- className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
+                className={`rounded-lg px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-all duration-200 ${
                   !tagFilter
                     ? "bg-ieee-blue text-white shadow-sm"
-                    : "bg-slate-50 text-slate-500 hover:text-slate-700"
+                    : "bg-stone-100 text-stone-600 hover:text-stone-900"
                 }`}
               >
                 All Articles
@@ -119,10 +118,10 @@ export default async function BlogPage({
                 <Link
                   key={tag.id}
                   href={`?tag=${tag.slug}`}
- className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 capitalize ${
+                  className={`rounded-lg px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-all duration-200 capitalize ${
                     tagFilter === tag.slug
                       ? "bg-ieee-blue text-white shadow-sm"
-                      : "bg-slate-50 text-slate-500 hover:text-slate-700"
+                      : "bg-stone-100 text-stone-600 hover:text-stone-900"
                   }`}
                 >
                   {tag.name}
@@ -131,17 +130,21 @@ export default async function BlogPage({
             </div>
 
             {/* Search Input Box */}
- <form method="GET" className="relative max-w-xs w-full">
+            <form method="GET" className="relative w-full max-w-xs">
               {tagFilter && <input type="hidden" name="tag" value={tagFilter} />}
               <input
                 type="text"
                 name="query"
                 placeholder="Search articles..."
                 defaultValue={searchQuery}
- className="w-full pl-4 pr-10 py-2 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-ieee-blue focus:outline-none focus:border-ieee-blue bg-slate-50/50"
+                className="w-full rounded-xl border border-stone-200 bg-stone-50/50 py-2 pl-4 pr-10 text-sm focus:border-ieee-blue focus:outline-none focus:ring-1 focus:ring-ieee-blue"
               />
- <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-ieee-blue">
- <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <button
+                type="submit"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-ieee-blue"
+                aria-label="Search"
+              >
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </button>
@@ -150,42 +153,43 @@ export default async function BlogPage({
 
           {/* Blogs Grid */}
           {blogPosts.length === 0 ? (
- <div className="text-center py-12 text-slate-400 bg-white border border-slate-100 rounded-2xl p-6 max-w-md mx-auto shadow-sm">
- <BookOpen className="h-8 w-8 mx-auto text-slate-300 mb-2" />
- <p className="text-xs">No publications matched your search criteria.</p>
+            <div className="mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-12 text-center text-secondary shadow-sm">
+              <BookOpen className="mx-auto mb-3 h-10 w-10 text-stone-300" />
+              <h3 className="font-display text-xl font-bold text-ieee-navy">No Articles Found</h3>
+              <p className="mt-1 text-sm text-secondary">No publications matched your search criteria.</p>
             </div>
           ) : (
- <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+            <div className="mb-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
               {blogPosts.map((post) => {
                 const author = authorMap[post.authorId];
                 return (
                   <div
                     key={post.id}
- className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col group h-full"
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md"
                   >
                     {/* Image */}
- <div className="h-48 bg-slate-100 overflow-hidden relative">
+                    <div className="relative h-52 overflow-hidden bg-stone-100">
                       {post.coverImage ? (
                         <img
                           src={post.coverImage}
                           alt={post.title}
- className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center bg-brand-50">
                           <BookOpen className="h-12 w-12 text-ieee-blue/40" />
                         </div>
                       )}
- <span className="absolute bottom-3 left-3 bg-white/95 backdrop-blur text-ieee-navy text-[9px] font-bold px-2 py-0.5 rounded shadow uppercase font-mono tracking-wider">
+                      <span className="absolute bottom-3 left-3 rounded-md bg-white/95 px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-ieee-navy shadow-sm backdrop-blur">
                         NCIT Branch
                       </span>
                     </div>
 
                     {/* Content */}
- <div className="p-6 flex-1 flex flex-col justify-between">
- <div className="space-y-3">
- <div className="flex items-center space-x-2 text-[10px] text-slate-400 font-mono font-medium">
- <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                    <div className="flex flex-1 flex-col justify-between p-6">
+                      <div className="space-y-3">
+                        <div className="flex items-center space-x-2 font-mono text-xs font-semibold text-secondary">
+                          <Calendar className="h-4 w-4 text-ieee-blue" />
                           <span>
                             {post.publishedAt
                               ? new Date(post.publishedAt).toLocaleDateString("en-US", {
@@ -199,29 +203,29 @@ export default async function BlogPage({
                           <span>By {author?.name.split(" ")[0] || "Author"}</span>
                         </div>
 
- <h3 className="font-display font-bold text-base text-slate-800 line-clamp-2 leading-snug group-hover:text-ieee-blue transition-colors">
+                        <h3 className="font-display text-xl font-bold leading-snug text-ieee-navy transition-colors group-hover:text-ieee-blue line-clamp-2">
                           <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                         </h3>
 
- <p className="text-xs text-slate-500 leading-relaxed line-clamp-3">
+                        <p className="pt-1 text-sm leading-relaxed text-secondary line-clamp-3">
                           {post.excerpt}
                         </p>
                       </div>
 
                       {/* Read More link */}
- <div className="border-t border-slate-50 pt-4 mt-5 flex items-center justify-between text-xs text-slate-400">
- <span className="font-medium text-slate-500 text-[10px] flex items-center space-x-1">
+                      <div className="mt-6 flex items-center justify-between border-t border-stone-100 pt-4 text-xs">
+                        <span className="flex items-center space-x-1.5 font-medium text-stone-600">
                           {author?.image && (
- <img src={author.image} alt="" className="h-4 w-4 rounded-full" />
+                            <img src={author.image} alt="" className="h-5 w-5 rounded-full object-cover" />
                           )}
                           <span>{author?.role || "Member"}</span>
                         </span>
                         <Link
                           href={`/blog/${post.slug}`}
- className="text-ieee-blue font-bold group-hover:underline flex items-center space-x-1"
+                          className="inline-flex items-center space-x-1 text-sm font-bold text-ieee-blue transition-colors hover:text-ieee-navy hover:underline"
                         >
-                          <span>Read Full Article</span>
- <ArrowRight className="h-3.5 w-3.5" />
+                          <span>Read Article</span>
+                          <ArrowRight className="h-4 w-4" />
                         </Link>
                       </div>
                     </div>
@@ -232,16 +236,16 @@ export default async function BlogPage({
           )}
 
           {/* NEWSLETTER SUBSCRIPTION CARD */}
-          <div className="relative mx-auto max-w-4xl overflow-hidden rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-10">
+          <div className="relative mx-auto max-w-4xl overflow-hidden rounded-2xl border border-stone-200 bg-white p-7 shadow-sm sm:p-10">
             <div className="relative z-10 grid items-center gap-8 md:grid-cols-12">
               <div className="space-y-3 md:col-span-7">
-                <span className="rounded bg-brand-50 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ieee-blue">
+                <span className="rounded bg-brand-50 px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue">
                   IEEE Newsletter System
                 </span>
-                <h3 className="font-display text-xl font-bold text-ieee-navy sm:text-2xl">
+                <h3 className="font-display text-2xl font-bold text-ieee-navy sm:text-3xl">
                   Subscribe for Technical Insights
                 </h3>
-                <p className="text-xs leading-relaxed text-stone-600">
+                <p className="text-sm leading-relaxed text-secondary sm:text-base">
                   Stay updated on upcoming branch activities, technical articles, recruitment notices, and guest lecture links delivered directly to your inbox.
                 </p>
               </div>
@@ -251,7 +255,6 @@ export default async function BlogPage({
               </div>
             </div>
           </div>
-
         </div>
       </section>
     </div>
