@@ -28,9 +28,9 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
   const branchTitle = `${clubConfig.parentOrg.name} ${clubConfig.college.fullName} Student Branch`;
 
   return (
-    <header className="fixed left-0 top-0 z-50 w-full bg-surface shadow-sm">
+    <header className="sticky top-0 z-50 w-full bg-surface shadow-sm">
       {/* IEEE network bar */}
-      <div className="hidden select-none border-b border-stone-200 bg-[#f0f5f9] py-1.5 text-[11px] font-semibold text-ieee-navy md:block">
+      <div className="hidden select-none border-b border-stone-200 bg-[#f0f5f9] py-1.5 text-xs font-medium text-ieee-navy md:block">
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
           <a href="https://www.ieee.org" className="hover:text-ieee-blue">
             IEEE.org
