@@ -25,6 +25,8 @@ export default function EventFormPage() {
 
   const [loading, setLoading] = useState(true);
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
+  const [galleryFiles, setGalleryFiles] = useState<FileList | null>(null);
+  const [galleryText, setGalleryText] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -83,7 +85,11 @@ export default function EventFormPage() {
               coverImage: data.coverImage || null,
               maxAttendees: data.maxAttendees || null,
               registrationOpen: data.registrationOpen,
+              gallery: Array.isArray(data.gallery) ? data.gallery : null,
             });
+            setGalleryText(
+              Array.isArray(data.gallery) ? (data.gallery as string[]).join("\n") : "",
+            );
           }
           setLoading(false);
         })
@@ -119,6 +125,10 @@ export default function EventFormPage() {
       formData.append("isOnline", String(data.isOnline));
       if (data.meetingLink) formData.append("meetingLink", data.meetingLink);
       if (coverImageFile) formData.append("coverImage", coverImageFile);
+      formData.append("gallery", galleryText);
+      if (galleryFiles) {
+        Array.from(galleryFiles).forEach((file) => formData.append("galleryFiles", file));
+      }
       if (data.maxAttendees !== null && data.maxAttendees !== undefined) {
         formData.append("maxAttendees", String(data.maxAttendees));
       }
@@ -284,6 +294,27 @@ export default function EventFormPage() {
                 type="file"
                 accept="image/*"
                 onChange={(e) => setCoverImageFile(e.target.files?.[0] || null)}
+                className={ui.fileControl}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className={fieldLabel}>Gallery images</label>
+              <p className={ui.fieldHint}>
+                Shown on the public event page and /gallery. Paste Media Library links (one per line) or upload more below.
+              </p>
+              <textarea
+                value={galleryText}
+                onChange={(e) => setGalleryText(e.target.value)}
+                rows={5}
+                placeholder={"https://…/photo-1.jpg\nhttps://…/photo-2.jpg"}
+                className={fieldControl}
+              />
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => setGalleryFiles(e.target.files)}
                 className={ui.fileControl}
               />
             </div>
