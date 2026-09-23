@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   Facebook,
   Instagram,
@@ -5,13 +6,19 @@ import {
   Share2,
   Twitter,
   Youtube,
+  Github,
+  Mail,
+  MapPin,
+  Phone,
+  ExternalLink,
 } from "lucide-react";
+import BranchLogo from "@/components/branding/BranchLogo";
+import { clubConfig } from "@/config/club.config";
 
 type FooterItem = { label: string; href: string };
 
 /**
- * IEEE corporate footer — colors/type matched to studentbranches.ieee.org
- * (`footer#colophon`: background #006699, white 12px copy).
+ * IEEE corporate footer links — matched to studentbranches.ieee.org
  */
 const IEEE_FOOTER_LINKS = [
   { label: "Home", href: "https://www.ieee.org/" },
@@ -44,87 +51,296 @@ const IEEE_SOCIAL = [
   { label: "Share", href: "https://www.addthis.com/bookmark.php", Icon: Share2 },
 ] as const;
 
-export function Footer(_props: {
+export function Footer(props: {
   quickLinks?: FooterItem[];
   resources?: FooterItem[];
 }) {
   const year = new Date().getFullYear();
 
+  const quickLinks: FooterItem[] =
+    props.quickLinks && props.quickLinks.length > 0
+      ? props.quickLinks
+      : [...clubConfig.navigation.footer.quickLinks];
+
+  const resources: FooterItem[] =
+    props.resources && props.resources.length > 0
+      ? props.resources
+      : [...clubConfig.navigation.footer.resources];
+
   return (
-    <footer
-      className="relative overflow-hidden"
-      style={{
-        backgroundColor: "#006699",
-        color: "#ffffff",
-        backgroundImage: "url(/images/ieee/footer-bkg.png)",
-        backgroundRepeat: "no-repeat",
-        backgroundPosition: "100% center",
-      }}
-    >
-      <div className="relative mx-auto max-w-7xl px-4 pb-5 pt-14 sm:px-6 lg:px-8">
-        <nav aria-label="IEEE site links">
-          <ul className="m-0 mb-11 flex list-none flex-wrap items-center p-0">
-            {IEEE_FOOTER_LINKS.map((link, i) => (
-              <li key={link.href} className="inline-block">
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block px-4 font-sans text-xs font-bold uppercase leading-tight tracking-wide text-white hover:text-white"
-                  style={{
-                    borderRight:
-                      i < IEEE_FOOTER_LINKS.length - 1 ? "1px solid #ffffff" : undefined,
-                    paddingLeft: i === 0 ? 0 : undefined,
-                    paddingRight: i === IEEE_FOOTER_LINKS.length - 1 ? 0 : undefined,
-                    color: "#ffffff",
-                  }}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+    <footer className="w-full">
+      {/* 1. IEEE NCIT Student Branch Primary Footer */}
+      <div className="border-t border-slate-800 bg-ieee-navy text-slate-300">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12">
+            {/* Branch Identity */}
+            <div className="space-y-5 lg:col-span-4">
+              <Link href="/" className="inline-flex items-center gap-3">
+                <BranchLogo className="h-12 w-12 shrink-0 rounded-full bg-white p-1" />
+                <div>
+                  <p className="font-display text-lg font-bold text-white">
+                    {clubConfig.name}
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    {clubConfig.college.fullName}
+                  </p>
+                </div>
+              </Link>
 
-        <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
-          <div
-            className="max-w-3xl font-sans text-xs leading-[22px]"
-            style={{ color: "#ffffff" }}
-          >
-            <p className="m-0">
-              © Copyright {year} IEEE – All rights reserved. Use of this website
-              signifies your agreement to the IEEE Terms and Conditions.
-              <br />
-              A public charity, IEEE is the world&apos;s largest technical
-              professional organization dedicated to advancing technology for
-              the benefit of humanity.
-            </p>
+              <p className="text-sm leading-relaxed text-slate-300">
+                Advancing technology for humanity through student-led engineering workshops,
+                hackathons, research publications, and global professional networking at NCIT.
+              </p>
+
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span className="rounded bg-brand-900/60 px-2.5 py-1 font-mono text-cyan-300 border border-cyan-800/40">
+                  Branch Code: {clubConfig.branch.code}
+                </span>
+                <span className="rounded bg-brand-900/60 px-2.5 py-1 text-slate-300 border border-slate-700">
+                  {clubConfig.branch.region}
+                </span>
+              </div>
+            </div>
+
+            {/* Quick Links */}
+            <div className="space-y-4 lg:col-span-2 lg:col-start-6">
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
+                Quick Links
+              </h3>
+              <ul className="space-y-2.5 text-sm">
+                {quickLinks.map((item) => (
+                  <li key={item.label}>
+                    {item.href.startsWith("http") ? (
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-slate-300 transition-colors hover:text-ieee-cyan"
+                      >
+                        <span>{item.label}</span>
+                        <ExternalLink className="h-3 w-3 opacity-70" />
+                      </a>
+                    ) : (
+                      <Link
+                        href={item.href}
+                        className="text-slate-300 transition-colors hover:text-ieee-cyan"
+                      >
+                        {item.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Resources */}
+            <div className="space-y-4 lg:col-span-3">
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
+                Resources
+              </h3>
+              <ul className="space-y-2.5 text-sm">
+                {resources.map((item) => (
+                  <li key={item.label}>
+                    {item.href.startsWith("http") ? (
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-slate-300 transition-colors hover:text-ieee-cyan"
+                      >
+                        <span>{item.label}</span>
+                        <ExternalLink className="h-3 w-3 opacity-70" />
+                      </a>
+                    ) : (
+                      <Link
+                        href={item.href}
+                        className="text-slate-300 transition-colors hover:text-ieee-cyan"
+                      >
+                        {item.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Campus Coordinates */}
+            <div className="space-y-4 lg:col-span-3">
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
+                Branch Office
+              </h3>
+              <div className="space-y-3 text-sm text-slate-300">
+                <p className="flex items-start gap-2.5">
+                  <MapPin className="h-4 w-4 shrink-0 text-ieee-cyan mt-1" />
+                  <span>
+                    {clubConfig.contact.address},<br />
+                    {clubConfig.college.fullName}
+                  </span>
+                </p>
+                <p className="flex items-center gap-2.5">
+                  <Mail className="h-4 w-4 shrink-0 text-ieee-cyan" />
+                  <a
+                    href={`mailto:${clubConfig.contact.email}`}
+                    className="hover:text-white hover:underline"
+                  >
+                    {clubConfig.contact.email}
+                  </a>
+                </p>
+                <p className="flex items-center gap-2.5">
+                  <Phone className="h-4 w-4 shrink-0 text-ieee-cyan" />
+                  <span>{clubConfig.contact.phone}</span>
+                </p>
+              </div>
+
+              {/* Social Channels */}
+              <div className="pt-2">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Connect With Us
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {clubConfig.social.facebook ? (
+                    <a
+                      href={clubConfig.social.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-ieee-blue hover:text-white"
+                      title="Facebook"
+                      aria-label="Facebook"
+                    >
+                      <Facebook className="h-4 w-4" />
+                    </a>
+                  ) : null}
+                  {clubConfig.social.instagram ? (
+                    <a
+                      href={clubConfig.social.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-ieee-blue hover:text-white"
+                      title="Instagram"
+                      aria-label="Instagram"
+                    >
+                      <Instagram className="h-4 w-4" />
+                    </a>
+                  ) : null}
+                  {clubConfig.social.linkedin ? (
+                    <a
+                      href={clubConfig.social.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-ieee-blue hover:text-white"
+                      title="LinkedIn"
+                      aria-label="LinkedIn"
+                    >
+                      <Linkedin className="h-4 w-4" />
+                    </a>
+                  ) : null}
+                  {clubConfig.social.twitter ? (
+                    <a
+                      href={clubConfig.social.twitter}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-ieee-blue hover:text-white"
+                      title="Twitter / X"
+                      aria-label="Twitter / X"
+                    >
+                      <Twitter className="h-4 w-4" />
+                    </a>
+                  ) : null}
+                  {clubConfig.social.github ? (
+                    <a
+                      href={clubConfig.social.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-ieee-blue hover:text-white"
+                      title="GitHub"
+                      aria-label="GitHub"
+                    >
+                      <Github className="h-4 w-4" />
+                    </a>
+                  ) : null}
+                </div>
+              </div>
+            </div>
           </div>
+        </div>
+      </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 sm:justify-end">
-            <a
-              href="https://ieee-collabratec.ieee.org/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="IEEE Collabratec"
-              className="font-sans text-xs font-bold uppercase tracking-wide text-white hover:text-white"
+      {/* 2. Official IEEE Corporate Footer Bar */}
+      <div
+        className="relative overflow-hidden"
+        style={{
+          backgroundColor: "#006699",
+          color: "#ffffff",
+          backgroundImage: "url(/images/ieee/footer-bkg.png)",
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "100% center",
+        }}
+      >
+        <div className="relative mx-auto max-w-7xl px-4 pb-5 pt-10 sm:px-6 lg:px-8">
+          <nav aria-label="IEEE site links">
+            <ul className="m-0 mb-8 flex list-none flex-wrap items-center p-0">
+              {IEEE_FOOTER_LINKS.map((link, i) => (
+                <li key={link.href} className="inline-block">
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block px-4 font-sans text-xs font-bold uppercase leading-tight tracking-wide text-white hover:underline"
+                    style={{
+                      borderRight:
+                        i < IEEE_FOOTER_LINKS.length - 1 ? "1px solid #ffffff" : undefined,
+                      paddingLeft: i === 0 ? 0 : undefined,
+                      paddingRight: i === IEEE_FOOTER_LINKS.length - 1 ? 0 : undefined,
+                      color: "#ffffff",
+                    }}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+            <div
+              className="max-w-3xl font-sans text-xs leading-[22px]"
               style={{ color: "#ffffff" }}
             >
-              Collabratec
-            </a>
-            {IEEE_SOCIAL.map(({ label, href, Icon }) => (
+              <p className="m-0">
+                © Copyright {year} IEEE – All rights reserved. Use of this website
+                signifies your agreement to the IEEE Terms and Conditions.
+                <br />
+                A public charity, IEEE is the world&apos;s largest technical
+                professional organization dedicated to advancing technology for
+                the benefit of humanity.
+              </p>
+            </div>
+
+            <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 sm:justify-end">
               <a
-                key={label}
-                href={href}
+                href="https://ieee-collabratec.ieee.org/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={label}
-                className="text-white hover:opacity-80"
+                aria-label="IEEE Collabratec"
+                className="font-sans text-xs font-bold uppercase tracking-wide text-white hover:underline"
                 style={{ color: "#ffffff" }}
               >
-                <Icon className="h-5 w-5" strokeWidth={1.75} />
+                Collabratec
               </a>
-            ))}
+              {IEEE_SOCIAL.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="text-white hover:opacity-80"
+                  style={{ color: "#ffffff" }}
+                >
+                  <Icon className="h-5 w-5" strokeWidth={1.75} />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>

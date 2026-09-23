@@ -35,6 +35,7 @@ export const clubConfig = {
   branch: {
     code: "STB98471",
     region: "Region 10",
+    section: "Nepal Section",
   },
 
   social: {
@@ -70,20 +71,30 @@ export const clubConfig = {
   navigation: {
     header: [
       { label: "Home", href: "/" },
+      { label: "About", href: "/about" },
       { label: "Events", href: "/events" },
-      { label: "Blog", href: "/blog" },
+      { label: "Membership", href: "/membership" },
       { label: "Team", href: "/team" },
+      { label: "Achievements", href: "/achievements" },
       { label: "Gallery", href: "/gallery" },
+      { label: "Blog", href: "/blog" },
       { label: "Contact", href: "/contact" },
     ],
     footer: {
       quickLinks: [
         { label: "About Us", href: "/about" },
-        { label: "Join IEEE", href: "https://ieee.org/join" },
+        { label: "Events & Workshops", href: "/events" },
+        { label: "Student Membership", href: "/membership" },
+        { label: "Executive Committee", href: "/team" },
+        { label: "Awards & Recognition", href: "/achievements" },
       ],
       resources: [
-        { label: "IEEE Xplore", href: "https://ieeexplore.ieee.org" },
+        { label: "Photo Gallery", href: "/gallery" },
+        { label: "Articles & Blog", href: "/blog" },
+        { label: "Contact Us", href: "/contact" },
+        { label: "IEEE Xplore Library", href: "https://ieeexplore.ieee.org" },
         { label: "IEEE Spectrum", href: "https://spectrum.ieee.org" },
+        { label: "IEEE Collabratec", href: "https://ieee-collabratec.ieee.org" },
       ],
     },
   },

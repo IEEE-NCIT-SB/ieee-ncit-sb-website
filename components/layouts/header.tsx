@@ -128,7 +128,7 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
 
       {/* Solid IEEE blue nav — full visual weight */}
       <nav className="hidden bg-ieee-blue lg:block">
-        <div className="mx-auto flex max-w-7xl items-stretch justify-around px-2 sm:px-4 lg:px-6">
+        <div className="mx-auto flex max-w-7xl items-stretch justify-between px-2 sm:px-4 lg:px-6">
           {items.map((item) => {
             const isActive =
               pathname === item.href ||
@@ -137,7 +137,7 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
               <Link
                 key={item.href + item.label}
                 href={item.href}
-                className={`relative flex-1 px-4 py-4 text-center text-base font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-white/10 ${
+                className={`relative flex flex-1 items-center justify-center whitespace-nowrap px-2 py-3.5 text-center text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-white/10 lg:text-[13px] xl:px-4 xl:py-4 xl:text-sm xl:tracking-[0.12em] ${
                   isActive ? "bg-white/10" : ""
                 }`}
               >
@@ -145,7 +145,7 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
                 {isActive && (
                   <span
                     aria-hidden
-                    className="absolute inset-x-6 bottom-0 h-0.5 bg-ieee-cyan"
+                    className="absolute inset-x-3 bottom-0 h-0.5 bg-ieee-cyan xl:inset-x-5"
                   />
                 )}
               </Link>
@@ -155,7 +155,7 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
       </nav>
 
       {isOpen && (
-        <div className="space-y-1 border-t border-slate-100 bg-white px-4 pb-4 pt-2 shadow-lg lg:hidden">
+        <div className="space-y-1 border-t border-slate-100 bg-white px-4 pb-5 pt-3 shadow-xl lg:hidden">
           {items.map((item) => {
             const isActive =
               pathname === item.href ||
@@ -165,10 +165,10 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
                 key={item.href + item.label}
                 href={item.href}
                 onClick={() => setIsOpen(false)}
-                className={`block w-full rounded-lg px-4 py-2.5 text-left text-sm font-semibold transition-colors ${
+                className={`block w-full rounded-md px-4 py-3 text-left text-base font-semibold transition-colors ${
                   isActive
-                    ? "border-l-4 border-ieee-blue bg-blue-50 font-bold text-ieee-blue"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-ieee-blue"
+                    ? "border-l-4 border-ieee-blue bg-brand-50/70 font-bold text-ieee-blue"
+                    : "text-slate-700 hover:bg-slate-50 hover:text-ieee-blue"
                 }`}
               >
                 {item.label}
