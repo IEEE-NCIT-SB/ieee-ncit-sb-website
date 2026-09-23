@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#001833" />
+      <stop offset="60%" stop-color="#002855" />
+      <stop offset="100%" stop-color="#004b75" />
+    </linearGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(255, 255, 255, 0.05)" stroke-width="1" />
+    </pattern>
+    <linearGradient id="accentGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFC72C" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#00629B" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="450" fill="url(#bgGrad)" />
+  <rect width="800" height="450" fill="url(#grid)" />
+
+  <!-- IEEE Watermark Diamond Kite -->
+  <g transform="translate(620, 220) scale(0.65)" opacity="0.12" stroke="#ffffff" stroke-width="4" fill="none">
+    <polygon points="100,0 200,100 100,200 0,100" />
+    <path d="M100,25 L100,175 M25,100 L175,100" />
+    <circle cx="100" cy="100" r="45" />
+  </g>
+
+  <!-- Top Brand Tag -->
+  <g transform="translate(60, 50)">
+    <text font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#00B5E2" letter-spacing="2">IEEE NCIT STUDENT BRANCH • STB98471</text>
+    <rect y="16" width="40" height="3" fill="#FFC72C" rx="1.5" />
+  </g>
+
+  <!-- Central Themed Icon -->
+  <g transform="translate(0, 10)">
+    <g stroke="#FFC72C" stroke-width="3" fill="none" stroke-linecap="round">
+      <circle cx="400" cy="180" r="32" />
+      <path d="M400 212v45M380 235h40" />
+      <path d="M350 250c0-20 25-30 50-30s50 10 50 30" />
+    </g>
+  </g>
+
+  <!-- Content Overlay -->
+  <g transform="translate(60, 310)">
+    <!-- Badge -->
+    <rect width="213" height="24" rx="4" fill="rgba(0, 181, 226, 0.15)" stroke="#FFC72C" stroke-opacity="0.4" />
+    <text x="12" y="16" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#FFC72C" letter-spacing="1.5">COMMUNITY PERSPECTIVE</text>
+
+    <!-- Main Title -->
+    <text y="54" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Montserrat, sans-serif" font-size="28" font-weight="800" fill="#FFFFFF" letter-spacing="-0.5">WOMEN IN STEM</text>
+
+    <!-- Subtitle -->
+    <text y="82" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="400" fill="#E2E8F0">Equal Engineering Horizons at NCIT</text>
+  </g>
+</svg>
