@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { canAccessDashboard, canManageRoles, hasRole, isAdmin } from "@/lib/rbac";
 import { sanitizeHtml } from "@/lib/sanitize";
+import { contentToSafeHtml, looksLikeHtml } from "@/lib/content";
 import { rateLimit } from "@/lib/rate-limit";
 import { slugify } from "@/lib/utils";
 
@@ -11,7 +12,11 @@ describe("rbac", () => {
     expect(hasRole("admin", "officer")).toBe(true);
     expect(canAccessDashboard("member")).toBe(false);
     expect(canAccessDashboard("officer")).toBe(true);
+    expect(canAccessDashboard("admin")).toBe(true);
+    expect(canManageRoles("member")).toBe(false);
     expect(canManageRoles("officer")).toBe(false);
+    expect(canManageRoles("admin")).toBe(true);
+    expect(isAdmin("officer")).toBe(false);
     expect(isAdmin("admin")).toBe(true);
   });
 });
@@ -23,6 +28,23 @@ describe("sanitizeHtml", () => {
     expect(clean).toContain("<p>Hello</p>");
     expect(clean).toContain("IEEE");
     expect(clean).not.toContain("script");
+  });
+});
+
+describe("contentToSafeHtml", () => {
+  it("renders markdown headings and emphasis", () => {
+    const html = contentToSafeHtml("## Hello\n\nThis is **bold**.");
+    expect(html).toContain("<h2");
+    expect(html).toContain("<strong>bold</strong>");
+    expect(html).not.toContain("script");
+  });
+
+  it("keeps existing HTML and strips scripts", () => {
+    const html = contentToSafeHtml('<p>Hi</p><script>alert(1)</script>');
+    expect(html).toContain("<p>Hi</p>");
+    expect(html).not.toContain("script");
+    expect(looksLikeHtml("<p>Hi</p>")).toBe(true);
+    expect(looksLikeHtml("## Hello")).toBe(false);
   });
 });
 

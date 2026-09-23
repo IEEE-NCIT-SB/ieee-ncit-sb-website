@@ -28,6 +28,7 @@ When IEEE Brand Experience and this repo disagree on **brand identity**, prefer 
 - Astryx bridge: `styles/ieee-theme.css`. Admin chrome only: `styles/dashboard.css`.
 - Admin UI system: `design-system/ieee-ncit-admin/MASTER.md` + `components/dashboard/*`.
 - Buttons: `components/ui/button.tsx` (IEEE blue Tailwind variants — avoid broken StyleX paints on CTAs).
+- **CMS body content:** TipTap HTML **or** Markdown (GFM). Editor has Rich text / Markdown toggle. Always render with `contentToSafeHtml` / `<SafeContent />` — never raw `dangerouslySetInnerHTML` without sanitize.
 
 ## Density & type (Comfortable / Large — site-wide)
 

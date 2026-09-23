@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { pages } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { sanitizeHtml } from "@/lib/sanitize";
+import { SafeContent } from "@/components/content/safe-content";
 
 export const dynamic = "force-dynamic";
 
@@ -35,10 +35,7 @@ export default async function CmsPage({ params }: Props) {
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <h1 className="font-display text-4xl font-bold text-ieee-navy">{page.title}</h1>
       {page.excerpt && <p className="mt-3 text-lg text-slate-600">{page.excerpt}</p>}
-      <div
-        className="prose-ieee prose prose-slate mt-10 max-w-none"
-        dangerouslySetInnerHTML={{ __html: sanitizeHtml(page.content) }}
-      />
+      <SafeContent content={page.content} className="mt-10" />
     </article>
   );
 }
