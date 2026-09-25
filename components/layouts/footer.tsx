@@ -3,9 +3,7 @@ import {
   Facebook,
   Instagram,
   Linkedin,
-  Share2,
   Twitter,
-  Youtube,
   Github,
   Mail,
   MapPin,
@@ -16,40 +14,6 @@ import BranchLogo from "@/components/branding/BranchLogo";
 import { clubConfig } from "@/config/club.config";
 
 type FooterItem = { label: string; href: string };
-
-/**
- * IEEE corporate footer links — matched to studentbranches.ieee.org
- */
-const IEEE_FOOTER_LINKS = [
-  { label: "Home", href: "https://www.ieee.org/" },
-  { label: "Sitemap", href: "https://www.ieee.org/sitemap.html" },
-  { label: "Accessibility", href: "https://www.ieee.org/accessibility-statement.html" },
-  {
-    label: "Nondiscrimination Policy",
-    href: "https://www.ieee.org/about/corporate/governance/p9-26.html",
-  },
-  {
-    label: "IEEE Ethics Reporting",
-    href: "https://secure.ethicspoint.com/domain/media/en/gui/20410/index.html",
-  },
-  {
-    label: "IEEE Privacy Policy",
-    href: "https://www.ieee.org/security-privacy.html",
-  },
-  {
-    label: "Terms",
-    href: "https://www.ieee.org/about/help/site-terms-conditions.html",
-  },
-] as const;
-
-const IEEE_SOCIAL = [
-  { label: "Twitter", href: "https://twitter.com/IEEEorg", Icon: Twitter },
-  { label: "Facebook", href: "https://www.facebook.com/IEEE.org/", Icon: Facebook },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/ieee", Icon: Linkedin },
-  { label: "YouTube", href: "https://www.youtube.com/user/IEEEorg", Icon: Youtube },
-  { label: "Instagram", href: "https://www.instagram.com/ieeeorg/", Icon: Instagram },
-  { label: "Share", href: "https://www.addthis.com/bookmark.php", Icon: Share2 },
-] as const;
 
 export function Footer(props: {
   quickLinks?: FooterItem[];
@@ -169,27 +133,36 @@ export function Footer(props: {
               <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
                 Branch Office
               </h3>
-              <div className="space-y-3 text-sm text-slate-200">
-                <p className="flex items-start gap-2.5">
+              <div className="space-y-3.5 text-sm">
+                <div className="flex items-start gap-2.5">
                   <MapPin className="h-4 w-4 shrink-0 text-cyan-400 mt-1" />
-                  <span>
-                    {clubConfig.contact.address},<br />
-                    {clubConfig.college.fullName}
-                  </span>
-                </p>
-                <p className="flex items-center gap-2.5">
+                  <div className="leading-snug">
+                    <p className="font-semibold text-white">
+                      {clubConfig.contact.address}
+                    </p>
+                    <p className="mt-0.5 text-xs font-normal text-slate-300">
+                      {clubConfig.college.fullName}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5">
                   <Mail className="h-4 w-4 shrink-0 text-cyan-400" />
                   <a
                     href={`mailto:${clubConfig.contact.email}`}
-                    className="hover:text-white hover:underline"
+                    className="font-medium text-white transition-colors hover:text-cyan-300 hover:underline"
                   >
                     {clubConfig.contact.email}
                   </a>
-                </p>
-                <p className="flex items-center gap-2.5">
+                </div>
+                <div className="flex items-center gap-2.5">
                   <Phone className="h-4 w-4 shrink-0 text-cyan-400" />
-                  <span>{clubConfig.contact.phone}</span>
-                </p>
+                  <a
+                    href={`tel:${clubConfig.contact.phone}`}
+                    className="font-medium text-white transition-colors hover:text-cyan-300 hover:underline"
+                  >
+                    {clubConfig.contact.phone}
+                  </a>
+                </div>
               </div>
 
               {/* Social Channels */}
@@ -262,85 +235,15 @@ export function Footer(props: {
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* 2. Official IEEE Corporate Footer Bar */}
-      <div
-        className="relative overflow-hidden"
-        style={{
-          backgroundColor: "#006699",
-          color: "#ffffff",
-          backgroundImage: "url(/images/ieee/footer-bkg.png)",
-          backgroundRepeat: "no-repeat",
-          backgroundPosition: "100% center",
-        }}
-      >
-        <div className="relative mx-auto max-w-7xl px-4 pb-5 pt-10 sm:px-6 lg:px-8">
-          <nav aria-label="IEEE site links">
-            <ul className="m-0 mb-8 flex list-none flex-wrap items-center p-0">
-              {IEEE_FOOTER_LINKS.map((link, i) => (
-                <li key={link.href} className="inline-block">
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block px-4 font-sans text-xs font-bold uppercase leading-tight tracking-wide text-white hover:underline"
-                    style={{
-                      borderRight:
-                        i < IEEE_FOOTER_LINKS.length - 1 ? "1px solid #ffffff" : undefined,
-                      paddingLeft: i === 0 ? 0 : undefined,
-                      paddingRight: i === IEEE_FOOTER_LINKS.length - 1 ? 0 : undefined,
-                      color: "#ffffff",
-                    }}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-            <div
-              className="max-w-3xl font-sans text-xs leading-[22px]"
-              style={{ color: "#ffffff" }}
-            >
-              <p className="m-0">
-                © Copyright {year} IEEE – All rights reserved. Use of this website
-                signifies your agreement to the IEEE Terms and Conditions.
-                <br />
-                A public charity, IEEE is the world&apos;s largest technical
-                professional organization dedicated to advancing technology for
-                the benefit of humanity.
-              </p>
-            </div>
-
-            <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 sm:justify-end">
-              <a
-                href="https://ieee-collabratec.ieee.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="IEEE Collabratec"
-                className="font-sans text-xs font-bold uppercase tracking-wide text-white hover:underline"
-                style={{ color: "#ffffff" }}
-              >
-                Collabratec
-              </a>
-              {IEEE_SOCIAL.map(({ label, href, Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="text-white hover:opacity-80"
-                  style={{ color: "#ffffff" }}
-                >
-                  <Icon className="h-5 w-5" strokeWidth={1.75} />
-                </a>
-              ))}
-            </div>
+          {/* Bottom Bar: Copyright & Attribution */}
+          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-700/60 pt-8 text-xs text-slate-300 sm:flex-row">
+            <p className="font-medium text-slate-200">
+              © {year} IEEE NCIT Student Branch. All rights reserved.
+            </p>
+            <p className="text-slate-400">
+              Affiliated with {clubConfig.parentOrg.name} · {clubConfig.branch.region}
+            </p>
           </div>
         </div>
       </div>
