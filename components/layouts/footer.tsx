@@ -169,27 +169,36 @@ export function Footer(props: {
               <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
                 Branch Office
               </h3>
-              <div className="space-y-3 text-sm text-slate-200">
-                <p className="flex items-start gap-2.5">
-                  <MapPin className="h-4 w-4 shrink-0 text-cyan-400 mt-1" />
-                  <span>
-                    {clubConfig.contact.address},<br />
-                    {clubConfig.college.fullName}
-                  </span>
-                </p>
-                <p className="flex items-center gap-2.5">
+              <div className="space-y-3.5 text-sm">
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="mt-1 h-4 w-4 shrink-0 text-cyan-400" />
+                  <div className="leading-snug">
+                    <p className="font-semibold text-white">
+                      {clubConfig.contact.address}
+                    </p>
+                    <p className="mt-0.5 text-xs font-normal text-slate-300">
+                      {clubConfig.college.fullName}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5">
                   <Mail className="h-4 w-4 shrink-0 text-cyan-400" />
                   <a
                     href={`mailto:${clubConfig.contact.email}`}
-                    className="hover:text-white hover:underline"
+                    className="font-medium text-white transition-colors hover:text-cyan-300 hover:underline"
                   >
                     {clubConfig.contact.email}
                   </a>
-                </p>
-                <p className="flex items-center gap-2.5">
+                </div>
+                <div className="flex items-center gap-2.5">
                   <Phone className="h-4 w-4 shrink-0 text-cyan-400" />
-                  <span>{clubConfig.contact.phone}</span>
-                </p>
+                  <a
+                    href={`tel:${clubConfig.contact.phone}`}
+                    className="font-medium text-white transition-colors hover:text-cyan-300 hover:underline"
+                  >
+                    {clubConfig.contact.phone}
+                  </a>
+                </div>
               </div>
 
               {/* Social Channels */}
