@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader, Panel, EmptyState } from "@/components/dashboard";
 import { cn } from "@/lib/utils";
+import { formatDateTime } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -59,7 +60,7 @@ export default async function MessagesPage() {
                       {msg.email}
                     </a>
                     {" · "}
-                    {msg.createdAt.toLocaleString()}
+                    {formatDateTime(msg.createdAt)}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">

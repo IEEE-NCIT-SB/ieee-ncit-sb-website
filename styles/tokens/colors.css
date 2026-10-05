@@ -29,6 +29,10 @@
   --dash-muted: #eef2f6;
   --dash-border: var(--color-border-ui);
   --dash-text: var(--color-text);
-  --dash-text-muted: var(--color-text-muted);
+  /* Deliberately darker than --color-text-muted (#64748b): admin muted text also
+     sits on --dash-muted table headers, where #64748b only reaches 4.23:1 and
+     fails WCAG AA. #5b6a83 clears AA on every admin surface (4.87 thead /
+     5.48 white / 5.06 canvas). */
+  --dash-text-muted: #5b6a83;
   --dash-rail: var(--rail-width);
 }

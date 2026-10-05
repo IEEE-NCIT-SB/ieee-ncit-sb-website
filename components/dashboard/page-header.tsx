@@ -24,7 +24,7 @@ export function PageHeader({
           {title}
         </h1>
         {description ? (
-          <div className="max-w-2xl text-base leading-relaxed text-slate-500">
+          <div className="max-w-2xl text-base leading-relaxed text-slate-600">
             {description}
           </div>
         ) : null}

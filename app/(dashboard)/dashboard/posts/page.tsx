@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
 import { deletePost } from "@/lib/actions/posts";
+import { formatDate } from "@/lib/format";
 
 export default async function PostsPage() {
   const session = await auth();
@@ -64,12 +65,13 @@ export default async function PostsPage() {
                         post.status === "published" ? "success" :
                         post.status === "draft" ? "warning" : "error"
                       }
+                      className="capitalize"
                     >
                       {post.status}
                     </Badge>
                   </td>
                   <td>{post.author?.name}</td>
-                  <td>{post.createdAt.toLocaleDateString()}</td>
+                  <td className="whitespace-nowrap">{formatDate(post.createdAt)}</td>
                   <td className="text-right">
                     <div className="flex items-center justify-end gap-2">
                       <Button href={`/dashboard/posts/${post.id}`} variant="outline" size="sm">

@@ -21,6 +21,8 @@ import {
   EmptyState,
   QuickAction,
 } from "@/components/dashboard";
+import { ui } from "@/lib/design";
+import { formatDate } from "@/lib/format";
 
 async function getStats() {
   const [eventCount] = await db.select({ count: count() }).from(events);
@@ -72,7 +74,7 @@ export default async function DashboardPage() {
             <span className="min-w-0 truncate font-medium text-ieee-navy">
               {displayName}
             </span>
-            <span className="shrink-0 text-slate-500">
+            <span className="shrink-0">
               · Branch site activity at a glance.
             </span>
           </span>
@@ -88,7 +90,7 @@ export default async function DashboardPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel padding="none">
           <div className="flex items-center justify-between border-b border-[var(--dash-border,#d8dee6)] px-4 py-3 sm:px-5">
-            <h2 className="font-display text-sm font-semibold text-ieee-navy">
+            <h2 className={ui.sectionTitle}>
               Recent Events
             </h2>
             <Link
@@ -125,7 +127,7 @@ export default async function DashboardPage() {
                         {event.title}
                       </p>
                       <p className="text-xs text-slate-500">
-                        {event.startDate.toLocaleDateString()}
+                        {formatDate(event.startDate)}
                         {event.creator?.name ? (
                           <> &middot; {event.creator.name}</>
                         ) : null}
@@ -139,6 +141,7 @@ export default async function DashboardPage() {
                             ? "warning"
                             : "default"
                       }
+                      className="capitalize"
                     >
                       {event.status}
                     </Badge>
@@ -151,7 +154,7 @@ export default async function DashboardPage() {
 
         <Panel padding="none">
           <div className="flex items-center justify-between border-b border-[var(--dash-border,#d8dee6)] px-4 py-3 sm:px-5">
-            <h2 className="font-display text-sm font-semibold text-ieee-navy">
+            <h2 className={ui.sectionTitle}>
               Recent Messages
             </h2>
             <Link
@@ -206,8 +209,8 @@ export default async function DashboardPage() {
       </div>
 
       <div className="space-y-3">
-        <h2 className="font-display text-sm font-semibold text-ieee-navy">
-          Quick actions
+        <h2 className={ui.sectionTitle}>
+          Quick Actions
         </h2>
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           <QuickAction

@@ -105,8 +105,8 @@ export default async function TeamRolesPage({
               <tr>
                 <th>Order</th>
                 <th>Title</th>
-                <th>Role Type</th>
-                <th>Assigned Members</th>
+                <th className="whitespace-nowrap">Role Type</th>
+                <th className="whitespace-nowrap">Assigned Members</th>
                 <th className="text-right">Actions</th>
               </tr>
             </thead>

@@ -49,7 +49,7 @@ export default async function MenusPage() {
                     >
                       <div className="min-w-0">
                         <span className="font-medium text-ieee-navy">{item.label}</span>
-                        <span className="ml-2 font-mono text-xs text-slate-400">{item.href}</span>
+                        <span className="ml-2 font-mono text-xs text-slate-500">{item.href}</span>
                       </div>
                       <form
                         action={async () => {

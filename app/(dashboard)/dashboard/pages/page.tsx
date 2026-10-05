@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
 import { deletePage } from "@/lib/actions/pages";
+import { formatDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -56,11 +57,12 @@ export default async function DashboardPagesPage() {
                         page.status === "published" ? "success" :
                         page.status === "draft" ? "warning" : "default"
                       }
+                      className="capitalize"
                     >
                       {page.status}
                     </Badge>
                   </td>
-                  <td>{page.updatedAt.toLocaleDateString()}</td>
+                  <td className="whitespace-nowrap">{formatDate(page.updatedAt)}</td>
                   <td className="text-right">
                     <div className="flex items-center justify-end gap-2">
                       <Button href={`/dashboard/pages/${page.id}`} variant="outline" size="sm">

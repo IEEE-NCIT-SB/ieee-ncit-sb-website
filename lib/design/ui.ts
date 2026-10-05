@@ -22,7 +22,7 @@ export const ui = {
 
   /** Text / textarea / date inputs */
   fieldControl:
-    "block w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-[var(--control-pad-x)] py-[var(--control-pad-y)] text-base shadow-sm transition-colors placeholder:text-slate-400 focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan",
+    "block w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-[var(--control-pad-x)] py-[var(--control-pad-y)] text-base shadow-sm transition-colors placeholder:text-slate-500 focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan",
 
   /** Select elements */
   selectControl:

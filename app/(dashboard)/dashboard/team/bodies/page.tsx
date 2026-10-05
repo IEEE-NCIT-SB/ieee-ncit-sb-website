@@ -106,7 +106,7 @@ export default async function TeamBodiesPage({
           <DataTable>
             <thead>
               <tr>
-                <th>Academic Year</th>
+                <th className="whitespace-nowrap">Academic Year</th>
                 <th>Order</th>
                 <th>Status</th>
                 <th>Members</th>

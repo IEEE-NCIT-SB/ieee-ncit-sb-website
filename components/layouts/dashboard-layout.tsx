@@ -160,7 +160,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <nav className="flex flex-col gap-6 p-4" aria-label="Dashboard">
             {overview.length > 0 && (
               <div className="space-y-1">
-                <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">
+                <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
                   Overview
                 </p>
                 {overview.map((link) => (
@@ -176,7 +176,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             )}
             {content.length > 0 && (
               <div className="space-y-1">
-                <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">
+                <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
                   Content
                 </p>
                 {content.map((link) => (
@@ -192,7 +192,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             )}
             {manage.length > 0 && (
               <div className="space-y-1">
-                <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">
+                <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
                   Manage
                 </p>
                 {manage.map((link) => (

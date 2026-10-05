@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
 import { deleteEvent } from "@/lib/actions/events";
+import { formatDate } from "@/lib/format";
 
 export default async function EventsPage() {
   const session = await auth();
@@ -45,7 +46,7 @@ export default async function EventsPage() {
                 <th>Status</th>
                 <th>Date</th>
                 <th>Gallery</th>
-                <th>Created By</th>
+                <th className="whitespace-nowrap">Created By</th>
                 <th className="text-right">Actions</th>
               </tr>
             </thead>
@@ -69,15 +70,16 @@ export default async function EventsPage() {
                         event.status === "published" ? "success" :
                         event.status === "draft" ? "warning" : "error"
                       }
+                      className="capitalize"
                     >
                       {event.status}
                     </Badge>
                   </td>
-                  <td>{event.startDate.toLocaleDateString()}</td>
+                  <td className="whitespace-nowrap">{formatDate(event.startDate)}</td>
                   <td className="text-slate-600">
                     {galleryCount > 0 ? `${galleryCount} photo${galleryCount === 1 ? "" : "s"}` : "—"}
                   </td>
-                  <td>{event.creator?.name}</td>
+                  <td className="whitespace-nowrap">{event.creator?.name}</td>
                   <td className="text-right">
                     <div className="flex items-center justify-end gap-2">
                       <Button href={`/dashboard/events/${event.id}`} variant="outline" size="sm">

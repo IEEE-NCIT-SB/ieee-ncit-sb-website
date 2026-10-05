@@ -51,7 +51,7 @@ export default async function MembersPage({
               name="q"
               defaultValue={q || ""}
               placeholder="Search members..."
-              className="block w-56 cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2 text-sm text-ieee-navy shadow-sm transition-colors placeholder:text-slate-400 focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan sm:w-64"
+              className="block w-56 cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2 text-sm text-ieee-navy shadow-sm transition-colors placeholder:text-slate-500 focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan sm:w-64"
             />
             <Button type="submit" size="sm">Search</Button>
             {q ? (

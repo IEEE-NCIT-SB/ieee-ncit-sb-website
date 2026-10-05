@@ -240,7 +240,7 @@ export function RichTextEditor({ content, onChange, placeholder }: RichTextEdito
             onChange(next);
           }}
           placeholder={placeholder || "Write Markdown…"}
-          className="min-h-[240px] w-full resize-y bg-white px-3 py-2 font-mono text-sm leading-relaxed text-ieee-navy outline-none placeholder:text-slate-400 focus:ring-0"
+          className="min-h-[240px] w-full resize-y bg-white px-3 py-2 font-mono text-sm leading-relaxed text-ieee-navy outline-none placeholder:text-slate-500 focus:ring-0"
           spellCheck
         />
       )}
