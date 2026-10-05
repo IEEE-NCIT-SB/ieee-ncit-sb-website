@@ -65,15 +65,15 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
       <section className="py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto mb-12 max-w-3xl text-center">
-            <h1 className="font-display text-4xl font-bold text-ieee-navy">Photo Gallery</h1>
-            <div className="mx-auto my-4 h-1 w-16 rounded bg-ieee-blue" />
-            <p className="text-sm text-secondary">
+            <h1 className="font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl lg:text-6xl">Photo Gallery</h1>
+            <div className="mx-auto my-6 h-1 w-20 rounded bg-ieee-blue" />
+            <p className="text-base text-slate-600 sm:text-lg">
               Snapshots of workshops, hackathons, and collaborative projects at NCIT.
             </p>
           </div>
 
           <div className="mb-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm sm:flex-row">
-            <div className="flex items-center space-x-2 font-mono text-xs font-semibold uppercase tracking-wider text-secondary">
+            <div className="flex items-center space-x-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-600">
               <ImageIcon className="h-4 w-4 text-ieee-blue" />
               <span>Captured Snaps ({filteredGallery.length})</span>
             </div>
@@ -97,7 +97,7 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
                       </option>
                     ))}
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-secondary">
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-600">
                   <Filter className="h-3 w-3" />
                 </div>
               </div>
@@ -117,7 +117,7 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
                       </option>
                     ))}
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-secondary">
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-600">
                   <Filter className="h-3 w-3" />
                 </div>
               </div>
@@ -127,7 +127,7 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
           {filteredGallery.length === 0 ? (
             <div className="mx-auto max-w-md rounded-2xl border border-stone-200 bg-surface p-12 text-center shadow-sm">
               <ImageIcon className="mx-auto mb-2 h-8 w-8 text-stone-300" />
-              <p className="text-xs text-secondary">No media matching this filter.</p>
+              <p className="text-xs text-slate-600">No media matching this filter.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
@@ -211,7 +211,7 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
                   {filteredGallery[lightboxIndex].eventName}
                 </span>
                 <p className="text-base font-semibold text-stone-900">Event Photo Documentation</p>
-                <div className="flex items-center justify-center space-x-1.5 font-mono text-xs text-secondary">
+                <div className="flex items-center justify-center space-x-1.5 font-mono text-xs text-slate-600">
                   <Calendar className="h-4 w-4" />
                   <span>Captured in: {filteredGallery[lightboxIndex].year}</span>
                 </div>

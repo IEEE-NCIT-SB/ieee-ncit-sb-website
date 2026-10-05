@@ -278,7 +278,7 @@ export function Footer(props: {
       <div
         className="relative overflow-hidden"
         style={{
-          backgroundColor: "#006699",
+          backgroundColor: "var(--ieee-blue)",
           color: "#ffffff",
           backgroundImage: "url(/images/ieee/footer-bkg.png)",
           backgroundRepeat: "no-repeat",
@@ -297,10 +297,9 @@ export function Footer(props: {
                     className="inline-block px-4 font-sans text-xs font-bold uppercase leading-tight tracking-wide text-white hover:underline"
                     style={{
                       borderRight:
-                        i < IEEE_FOOTER_LINKS.length - 1 ? "1px solid #ffffff" : undefined,
+                        i < IEEE_FOOTER_LINKS.length - 1 ? "1px solid currentColor" : undefined,
                       paddingLeft: i === 0 ? 0 : undefined,
                       paddingRight: i === IEEE_FOOTER_LINKS.length - 1 ? 0 : undefined,
-                      color: "#ffffff",
                     }}
                   >
                     {link.label}
@@ -311,11 +310,12 @@ export function Footer(props: {
           </nav>
 
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-            <div
-              className="max-w-3xl font-sans text-xs leading-[22px]"
-              style={{ color: "#ffffff" }}
-            >
-              <p className="m-0">
+            <div className="max-w-3xl font-sans text-xs leading-[22px] text-white">
+              {/* text-white is required on the <p> itself — the Astryx reset sets
+                  :where(p) { color: var(--color-text-primary) }, which would
+                  otherwise override the inherited white and drop this line to
+                  2.34:1 on the IEEE Blue bar. */}
+              <p className="m-0 text-white">
                 © Copyright {year} IEEE – All rights reserved. Use of this website
                 signifies your agreement to the IEEE Terms and Conditions.
                 <br />
@@ -332,7 +332,6 @@ export function Footer(props: {
                 rel="noopener noreferrer"
                 aria-label="IEEE Collabratec"
                 className="font-sans text-xs font-bold uppercase tracking-wide text-white hover:underline"
-                style={{ color: "#ffffff" }}
               >
                 Collabratec
               </a>
@@ -344,7 +343,6 @@ export function Footer(props: {
                   rel="noopener noreferrer"
                   aria-label={label}
                   className="text-white hover:opacity-80"
-                  style={{ color: "#ffffff" }}
                 >
                   <Icon className="h-5 w-5" strokeWidth={1.75} />
                 </a>

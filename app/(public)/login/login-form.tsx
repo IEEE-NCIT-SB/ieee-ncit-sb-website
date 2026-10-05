@@ -66,10 +66,10 @@ export function LoginForm() {
           </div>
         </div>
         <div className="space-y-1">
-          <h2 className="font-display text-xl font-bold text-ieee-navy sm:text-2xl">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-ieee-navy sm:text-3xl">
             IEEE NCIT portal sign-in
-          </h2>
-          <p className="text-base text-secondary">Sign in with your email and password</p>
+          </h1>
+          <p className="text-base text-slate-600">Sign in with your email and password</p>
         </div>
       </div>
 

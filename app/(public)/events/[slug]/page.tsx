@@ -154,15 +154,15 @@ export default async function EventDetailPage({ params }: Props) {
       {/* Sub-header Breadcrumb Bar */}
       <div className="border-b border-stone-200/80 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <nav className="flex items-center space-x-2 text-xs font-semibold text-secondary sm:text-sm">
+          <nav className="flex items-center space-x-2 text-xs font-semibold text-slate-600 sm:text-sm">
             <Link href="/" className="hover:text-ieee-blue transition-colors">
               Home
             </Link>
-            <span className="text-stone-300">/</span>
+            <span className="text-stone-400">/</span>
             <Link href="/events" className="hover:text-ieee-blue transition-colors">
               Events
             </Link>
-            <span className="text-stone-300">/</span>
+            <span className="text-stone-400">/</span>
             <span className="max-w-[200px] truncate text-ieee-navy font-bold sm:max-w-md">
               {event.title}
             </span>
@@ -195,13 +195,13 @@ export default async function EventDetailPage({ params }: Props) {
                   Registration Open
                 </span>
               ) : (
-                <span className="rounded-md bg-sky-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-sky-700 border border-sky-200">
+                <span className="rounded-md bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-700 border border-brand-200">
                   Upcoming Event
                 </span>
               )}
 
               {event.isOnline ? (
-                <span className="inline-flex items-center gap-1 rounded-md bg-purple-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-purple-700 border border-purple-200">
+                <span className="inline-flex items-center gap-1 rounded-md bg-cyan-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-cyan-800 border border-cyan-200">
                   <Video className="h-3 w-3" />
                   Virtual Session
                 </span>
@@ -220,13 +220,13 @@ export default async function EventDetailPage({ params }: Props) {
 
             {/* Subtitle / Excerpt */}
             {event.shortDescription && (
-              <p className="text-base text-secondary sm:text-lg leading-relaxed">
+              <p className="text-base text-slate-600 sm:text-lg leading-relaxed">
                 {event.shortDescription}
               </p>
             )}
 
             {/* Quick Metadata Pill Strip */}
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-sm text-secondary sm:gap-6">
+            <div className="flex flex-wrap items-center gap-4 pt-2 text-sm text-slate-600 sm:gap-6">
               <div className="flex items-center space-x-2">
                 <Calendar className="h-4 w-4 text-ieee-blue shrink-0" />
                 <span className="font-medium text-stone-800">{formattedDate}</span>
@@ -296,16 +296,16 @@ export default async function EventDetailPage({ params }: Props) {
 
                 {/* Online Meeting Join Notice if applicable */}
                 {event.isOnline && event.meetingLink && (
-                  <div className="mt-8 rounded-xl border border-purple-200 bg-purple-50/50 p-6">
+                  <div className="mt-8 rounded-xl border border-brand-200 bg-brand-50/60 p-6">
                     <div className="flex items-start space-x-4">
-                      <div className="rounded-lg bg-purple-100 p-2 text-purple-700">
+                      <div className="rounded-lg bg-brand-100 p-2 text-brand-700">
                         <Video className="h-6 w-6" />
                       </div>
-                      <div className="space-y-1 flex-1">
-                        <h4 className="font-display text-base font-bold text-purple-950">
+                      <div className="flex-1 space-y-1">
+                        <h3 className="font-display text-base font-bold text-ieee-navy">
                           Virtual Session Access Link
-                        </h4>
-                        <p className="text-sm text-purple-800">
+                        </h3>
+                        <p className="text-sm text-slate-600">
                           This session is hosted online. Registered participants can join via the link below on the event date.
                         </p>
                         <div className="pt-3">
@@ -313,7 +313,7 @@ export default async function EventDetailPage({ params }: Props) {
                             href={event.meetingLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center space-x-1.5 rounded-lg bg-purple-700 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-purple-800 transition-colors"
+                            className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent bg-ieee-blue px-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ieee-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-2"
                           >
                             <span>Join Online Meeting</span>
                             <ExternalLink className="h-4 w-4" />
@@ -333,7 +333,7 @@ export default async function EventDetailPage({ params }: Props) {
                       <h2 className="font-display text-2xl font-bold text-ieee-navy">
                         Event Photo Gallery
                       </h2>
-                      <p className="mt-1 text-sm text-secondary">
+                      <p className="mt-1 text-sm text-slate-600">
                         Moments captured during this student branch activity
                       </p>
                     </div>
@@ -432,7 +432,7 @@ export default async function EventDetailPage({ params }: Props) {
                       <Calendar className="h-4 w-4 text-ieee-blue mt-0.5 shrink-0" />
                       <div>
                         <div className="font-semibold text-stone-900">{formattedDate}</div>
-                        <div className="text-xs text-secondary">
+                        <div className="text-xs text-slate-600">
                           {formattedStartTime}
                           {formattedEndTime ? ` to ${formattedEndTime}` : ""} (NPT)
                         </div>
@@ -445,7 +445,7 @@ export default async function EventDetailPage({ params }: Props) {
                         <div className="font-semibold text-stone-900">
                           {event.venue || (event.isOnline ? "Virtual Platform" : "NCIT Campus")}
                         </div>
-                        <div className="text-xs text-secondary">
+                        <div className="text-xs text-slate-600">
                           Balkumari, Lalitpur, Nepal
                         </div>
                       </div>
@@ -466,7 +466,7 @@ export default async function EventDetailPage({ params }: Props) {
                   </div>
 
                   {/* Branch Unit Info */}
-                  <div className="space-y-2 pt-3 border-t border-stone-100 text-xs text-secondary">
+                  <div className="space-y-2 pt-3 border-t border-stone-100 text-xs text-slate-600">
                     <div className="font-semibold text-stone-800">
                       Organized by IEEE NCIT Student Branch
                     </div>
@@ -534,7 +534,7 @@ export default async function EventDetailPage({ params }: Props) {
 
                   <div className="flex flex-1 flex-col justify-between p-5">
                     <div className="space-y-2">
-                      <div className="flex items-center space-x-2 text-xs text-secondary">
+                      <div className="flex items-center space-x-2 text-xs text-slate-600">
                         <Calendar className="h-3.5 w-3.5 text-ieee-blue" />
                         <span>
                           {new Date(otherEvent.startDate).toLocaleDateString("en-US", {
@@ -547,7 +547,7 @@ export default async function EventDetailPage({ params }: Props) {
                       <h3 className="font-display text-lg font-bold text-ieee-navy transition-colors group-hover:text-ieee-blue line-clamp-2">
                         <Link href={`/events/${otherEvent.slug}`}>{otherEvent.title}</Link>
                       </h3>
-                      <p className="text-xs text-secondary line-clamp-2">
+                      <p className="text-xs text-slate-600 line-clamp-2">
                         {otherEvent.shortDescription || otherEvent.description}
                       </p>
                     </div>

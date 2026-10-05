@@ -91,11 +91,11 @@ export default async function BlogPage({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Header Block */}
           <div className="mx-auto mb-12 max-w-3xl text-center">
-            <h1 className="font-display text-4xl font-bold text-ieee-navy sm:text-5xl">
+            <h1 className="font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl lg:text-6xl">
               Technical Blogs & Newsletters
             </h1>
-            <div className="mx-auto my-4 h-1 w-16 rounded bg-ieee-blue" />
-            <p className="text-base text-secondary sm:text-lg">
+            <div className="mx-auto my-6 h-1 w-20 rounded bg-ieee-blue" />
+            <p className="text-base text-slate-600 sm:text-lg">
               Discover student-authored technical deep dives, official campus announcements, and event reviews from our branch officers.
             </p>
           </div>
@@ -153,10 +153,10 @@ export default async function BlogPage({
 
           {/* Blogs Grid */}
           {blogPosts.length === 0 ? (
-            <div className="mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-12 text-center text-secondary shadow-sm">
+            <div className="mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-12 text-center text-slate-600 shadow-sm">
               <BookOpen className="mx-auto mb-3 h-10 w-10 text-stone-300" />
               <h3 className="font-display text-xl font-bold text-ieee-navy">No Articles Found</h3>
-              <p className="mt-1 text-sm text-secondary">No publications matched your search criteria.</p>
+              <p className="mt-1 text-sm text-slate-600">No publications matched your search criteria.</p>
             </div>
           ) : (
             <div className="mb-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
@@ -188,7 +188,7 @@ export default async function BlogPage({
                     {/* Content */}
                     <div className="flex flex-1 flex-col justify-between p-6">
                       <div className="space-y-3">
-                        <div className="flex items-center space-x-2 font-mono text-xs font-semibold text-secondary">
+                        <div className="flex items-center space-x-2 font-mono text-xs font-semibold text-slate-600">
                           <Calendar className="h-4 w-4 text-ieee-blue" />
                           <span>
                             {post.publishedAt
@@ -207,7 +207,7 @@ export default async function BlogPage({
                           <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                         </h3>
 
-                        <p className="pt-1 text-sm leading-relaxed text-secondary line-clamp-3">
+                        <p className="pt-1 text-sm leading-relaxed text-slate-600 line-clamp-3">
                           {post.excerpt}
                         </p>
                       </div>
@@ -245,7 +245,7 @@ export default async function BlogPage({
                 <h3 className="font-display text-2xl font-bold text-ieee-navy sm:text-3xl">
                   Subscribe for Technical Insights
                 </h3>
-                <p className="text-sm leading-relaxed text-secondary sm:text-base">
+                <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
                   Stay updated on upcoming branch activities, technical articles, recruitment notices, and guest lecture links delivered directly to your inbox.
                 </p>
               </div>

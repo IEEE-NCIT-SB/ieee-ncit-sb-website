@@ -132,7 +132,7 @@ export default function MembershipPage() {
               Become an IEEE Student Member
             </h1>
             <div className="mx-auto my-6 h-1 w-20 rounded bg-ieee-blue" />
-            <p className="text-base leading-relaxed text-secondary sm:text-lg">
+            <p className="text-base leading-relaxed text-slate-600 sm:text-lg">
               Unlock global research libraries, leadership opportunities, international scholarships, and a lifetime professional network starting right here at {clubConfig.college.name}.
             </p>
           </div>
@@ -149,7 +149,7 @@ export default function MembershipPage() {
             <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
               Why Join IEEE?
             </h2>
-            <p className="mt-3 text-base text-secondary sm:text-lg">
+            <p className="mt-3 text-base text-slate-600 sm:text-lg">
               IEEE membership is an investment in your career that distinguishes you from your peers throughout university and beyond.
             </p>
           </div>
@@ -168,7 +168,7 @@ export default function MembershipPage() {
                   <h3 className="mt-5 font-display text-xl font-bold text-ieee-navy">
                     {b.title}
                   </h3>
-                  <p className="mt-3 text-base leading-relaxed text-secondary">
+                  <p className="mt-3 text-base leading-relaxed text-slate-600">
                     {b.description}
                   </p>
                 </div>
@@ -191,7 +191,7 @@ export default function MembershipPage() {
                 <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
                   How to Register
                 </h2>
-                <p className="mt-3 text-base text-secondary sm:text-lg">
+                <p className="mt-3 text-base text-slate-600 sm:text-lg">
                   Follow these four simple steps to become an officially recognized IEEE member affiliated with our branch.
                 </p>
               </div>
@@ -202,13 +202,13 @@ export default function MembershipPage() {
                     key={s.num}
                     className="relative rounded-2xl border border-stone-200 bg-white p-6 shadow-sm transition-all hover:border-ieee-blue/30"
                   >
-                    <span className="absolute top-4 right-5 font-display text-3xl font-black text-stone-200">
+                    <span className="absolute top-4 right-5 font-display text-3xl font-black text-ieee-blue">
                       {s.num}
                     </span>
                     <h3 className="relative z-10 font-display text-lg font-bold text-ieee-navy">
                       {s.title}
                     </h3>
-                    <p className="relative z-10 mt-2 text-sm leading-relaxed text-secondary">
+                    <p className="relative z-10 mt-2 text-sm leading-relaxed text-slate-600">
                       {s.desc}
                     </p>
                   </div>
@@ -216,7 +216,7 @@ export default function MembershipPage() {
               </div>
 
               {/* Payment Assistance Notice */}
-              <div className="mt-6 flex items-start space-x-3.5 rounded-2xl border border-brand-200 bg-brand-50/50 p-5 text-secondary">
+              <div className="mt-6 flex items-start space-x-3.5 rounded-2xl border border-brand-200 bg-brand-50/50 p-5 text-slate-600">
                 <CreditCard className="mt-0.5 h-6 w-6 shrink-0 text-ieee-blue" />
                 <div className="text-sm leading-relaxed">
                   <p className="font-bold text-ieee-navy">Need help with international payment?</p>
@@ -236,18 +236,18 @@ export default function MembershipPage() {
                 <h3 className="mt-2 font-display text-2xl font-bold text-ieee-navy">
                   IEEE Student Dues
                 </h3>
-                <p className="mt-1 text-sm text-secondary">
+                <p className="mt-1 text-sm text-slate-600">
                   Special developing region subsidized fee schedule for Nepal.
                 </p>
 
                 <div className="my-6 rounded-xl border border-stone-200 bg-stone-50 p-5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-medium uppercase tracking-wider text-secondary">
+                      <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
                         Undergraduate Student Rate
                       </p>
                       <p className="mt-1 font-display text-3xl font-black text-ieee-navy">
-                        $27.00 <span className="text-base font-normal text-secondary">USD / yr</span>
+                        $27.00 <span className="text-base font-normal text-slate-600">USD / yr</span>
                       </p>
                     </div>
                     <div className="rounded-xl bg-brand-50 p-3">
@@ -256,7 +256,7 @@ export default function MembershipPage() {
                   </div>
                 </div>
 
-                <div className="space-y-3 border-b border-stone-100 pb-6 text-sm text-secondary">
+                <div className="space-y-3 border-b border-stone-100 pb-6 text-sm text-slate-600">
                   <div className="flex items-center justify-between">
                     <span>Undergraduate Student Grade</span>
                     <strong className="text-stone-900">$27.00 USD</strong>
@@ -310,7 +310,7 @@ export default function MembershipPage() {
             <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
               Frequently Asked Questions
             </h2>
-            <p className="mt-3 text-base text-secondary sm:text-lg">
+            <p className="mt-3 text-base text-slate-600 sm:text-lg">
               Everything you need to know about joining and making the most of your IEEE membership.
             </p>
           </div>
@@ -339,7 +339,7 @@ export default function MembershipPage() {
                   </button>
 
                   {isOpen && (
-                    <div className="border-t border-stone-100 bg-stone-50/40 p-6 pt-4 text-base leading-relaxed text-secondary">
+                    <div className="border-t border-stone-100 bg-stone-50/40 p-6 pt-4 text-base leading-relaxed text-slate-600">
                       {faq.a}
                     </div>
                   )}

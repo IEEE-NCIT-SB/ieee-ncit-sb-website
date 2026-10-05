@@ -46,6 +46,12 @@
   --text-3xl--line-height: var(--leading-tight);
   --text-4xl: var(--type-4xl);
   --text-4xl--line-height: var(--leading-tight);
+  --text-5xl: var(--type-5xl);
+  --text-5xl--line-height: var(--leading-tight);
+  --text-6xl: var(--type-6xl);
+  --text-6xl--line-height: var(--leading-tight);
+  --text-7xl: var(--type-7xl);
+  --text-7xl--line-height: var(--leading-tight);
 
   /* IEEE brand scale — keep names that existing pages use */
   --color-ieee-blue: #00629B;

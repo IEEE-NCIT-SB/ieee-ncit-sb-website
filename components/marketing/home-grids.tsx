@@ -66,7 +66,7 @@ export function HomeEventsSection({
               <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl">
                 {title}
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-secondary sm:text-lg">
+              <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
                 Workshops, talks, and competitions from the student branch.
               </p>
             </div>
@@ -76,7 +76,7 @@ export function HomeEventsSection({
           </div>
 
           {events.length === 0 ? (
-            <p className="border-t border-stone-200 py-12 text-base text-secondary">
+            <p className="border-t border-stone-200 py-12 text-base text-slate-600">
               No upcoming events yet. Check back soon or{" "}
               <Link href="/contact" className="font-semibold text-ieee-blue hover:underline">
                 contact the branch
@@ -118,7 +118,7 @@ export function HomeEventsSection({
                       {featured.title}
                     </Link>
                   </h3>
-                  <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-base text-secondary">
+                  <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-base text-slate-600">
                     <span className="inline-flex items-center gap-2.5">
                       <Calendar className="h-5 w-5 shrink-0 text-ieee-blue" />
                       {formatEventDate(featured.startDate)}
@@ -163,7 +163,7 @@ export function HomeEventsSection({
                             <p className="truncate font-display text-lg font-semibold text-ieee-navy group-hover:text-ieee-blue sm:text-xl">
                               {event.title}
                             </p>
-                            <p className="mt-1 truncate text-sm text-secondary sm:text-base">
+                            <p className="mt-1 truncate text-sm text-slate-600 sm:text-base">
                               {event.category}
                               {" · "}
                               {event.venue || (event.isOnline ? "Online" : "Venue TBA")}
@@ -197,7 +197,7 @@ export function HomePostsSection({ posts, title }: { posts: PostItem[]; title: s
               <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl">
                 {title}
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-secondary sm:text-lg">
+              <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
                 Notes and stories from members of the branch.
               </p>
             </div>
@@ -207,7 +207,7 @@ export function HomePostsSection({ posts, title }: { posts: PostItem[]; title: s
           </div>
 
           {posts.length === 0 ? (
-            <p className="border-t border-stone-200 py-12 text-base text-secondary">
+            <p className="border-t border-stone-200 py-12 text-base text-slate-600">
               No published posts yet.
             </p>
           ) : (
@@ -223,7 +223,7 @@ export function HomePostsSection({ posts, title }: { posts: PostItem[]; title: s
                         {post.title}
                       </h3>
                       {post.excerpt && (
-                        <p className="mt-3 max-w-2xl text-base leading-relaxed text-secondary line-clamp-2">
+                        <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600 line-clamp-2">
                           {post.excerpt}
                         </p>
                       )}
@@ -260,7 +260,7 @@ export function HomeProofStrip({
           <dl className="grid grid-cols-2 gap-8 md:grid-cols-4">
             {items.map((item) => (
               <div key={item.label}>
-                <dt className="text-sm font-medium uppercase tracking-wider text-secondary">
+                <dt className="text-sm font-medium uppercase tracking-wider text-slate-600">
                   {item.label}
                 </dt>
                 <dd className="mt-2 font-display text-4xl font-bold text-ieee-navy">{item.value}</dd>
@@ -294,7 +294,7 @@ export function HomeJoinSection({
           <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl">
             {headline}
           </h2>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-secondary sm:text-lg">{body}</p>
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">{body}</p>
           <div className="mt-10 flex justify-center">
             <Button href={cta.href} size="lg" variant="primary">
               {cta.label}
@@ -321,10 +321,10 @@ export function HomeAnnouncementsStrip({
             <Bell className="h-3.5 w-3.5" />
             <span>Notices</span>
           </div>
-          <div className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-2 text-sm text-secondary">
+          <div className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-600">
             {items.map((item, idx) => (
               <div key={idx} className="inline-flex items-center gap-2">
-                {idx > 0 && <span className="hidden text-stone-300 sm:inline" aria-hidden>•</span>}
+                {idx > 0 && <span className="hidden text-stone-400 sm:inline" aria-hidden>•</span>}
                 {item.link ? (
                   <Link
                     href={item.link}

@@ -64,7 +64,7 @@ function getRoleTier(role: string): { label: string; badgeClass: string } {
   if (r.includes("coordinator")) {
     return {
       label: "Coordinator",
-      badgeClass: "bg-sky-50 text-sky-700 border-sky-200",
+      badgeClass: "bg-brand-50 text-brand-700 border-brand-200",
     };
   }
   if (r.includes("tech") || r.includes("research")) {
@@ -119,7 +119,7 @@ function OfficerCard({ member }: { member: MemberCard }) {
         </div>
 
         <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5">
-          <span className="font-mono text-xs text-slate-400">STB-NCIT-{member.id}</span>
+          <span className="font-mono text-xs text-slate-500">STB-NCIT-{member.id}</span>
           <div className="flex items-center space-x-1.5">
             {member.email ? (
               <a
@@ -238,8 +238,8 @@ export default async function TeamPage() {
           <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl lg:text-6xl">
             Executive Committee &amp; Leadership
           </h1>
-          <div className="mx-auto my-5 h-1.5 w-16 rounded-full bg-ieee-blue" />
-          <p className="mx-auto max-w-3xl text-base leading-relaxed text-secondary sm:text-lg">
+          <div className="mx-auto my-6 h-1 w-20 rounded bg-ieee-blue" />
+          <p className="mx-auto max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
             {currentBody
               ? `Student officers and academic mentors steering the IEEE NCIT Student Branch term ${currentBody.label} at ${clubConfig.college.fullName}.`
               : `Meet the student leadership team of the IEEE NCIT Student Branch at ${clubConfig.college.fullName}.`}
@@ -247,7 +247,7 @@ export default async function TeamPage() {
 
           {/* Quick Jump Links */}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">
               Jump to:
             </span>
             {facultyAdvisor ? (
@@ -391,7 +391,7 @@ export default async function TeamPage() {
             <div id="coordinators" className="mb-20 scroll-mt-24 space-y-6">
               <div className="border-b border-slate-100 pb-4">
                 <div className="flex items-center space-x-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-ieee-blue">
                     <Briefcase className="h-4 w-4" />
                   </div>
                   <h2 className="font-display text-2xl font-bold text-ieee-navy">

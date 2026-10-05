@@ -31,7 +31,7 @@ export default async function EventRegisterPage({ params }: Props) {
             <Calendar className="h-6 w-6" />
           </div>
           <h1 className="font-display text-2xl font-bold text-ieee-navy">Registration Closed</h1>
-          <p className="mt-2 text-sm text-secondary leading-relaxed">
+          <p className="mt-2 text-sm text-slate-600 leading-relaxed">
             Registration is currently not open or has concluded for <span className="font-semibold text-stone-800">{event.title}</span>.
           </p>
           <div className="mt-6">
@@ -68,7 +68,7 @@ export default async function EventRegisterPage({ params }: Props) {
               {event.title}
             </h1>
 
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-secondary">
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-600">
               <span className="flex items-center space-x-1.5 font-medium text-stone-700">
                 <Calendar className="h-3.5 w-3.5 text-ieee-blue" />
                 <span>{new Date(event.startDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>

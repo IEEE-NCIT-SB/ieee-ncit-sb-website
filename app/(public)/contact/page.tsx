@@ -43,7 +43,7 @@ export default function ContactPage() {
       icon: Twitter,
       link: clubConfig.social.twitter,
       label: "Twitter / X",
-      color: "hover:text-sky-600 hover:bg-sky-50 border-stone-200",
+      color: "hover:text-ieee-blue hover:bg-brand-50 border-stone-200",
     },
     {
       icon: Github,
@@ -74,7 +74,7 @@ export default function ContactPage() {
               Contact the Branch
             </h1>
             <div className="mx-auto my-6 h-1 w-20 rounded bg-ieee-blue" />
-            <p className="text-base leading-relaxed text-secondary sm:text-lg">
+            <p className="text-base leading-relaxed text-slate-600 sm:text-lg">
               Have questions regarding student membership, technical workshops, event sponsorships, or collaborative initiatives? Reach out to our executive committee.
             </p>
           </div>
@@ -99,13 +99,13 @@ export default function ContactPage() {
                       <MapPin className="h-6 w-6" />
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-secondary">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
                         Campus Office
                       </h3>
                       <p className="mt-1 text-base font-medium text-stone-900 leading-snug">
                         {clubConfig.contact.address}
                       </p>
-                      <p className="text-sm text-secondary">
+                      <p className="text-sm text-slate-600">
                         {clubConfig.college.fullName}, Balkumari, Lalitpur, Nepal
                       </p>
                     </div>
@@ -117,7 +117,7 @@ export default function ContactPage() {
                       <Mail className="h-6 w-6" />
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-secondary">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
                         Official Correspondence
                       </h3>
                       <a
@@ -126,7 +126,7 @@ export default function ContactPage() {
                       >
                         {clubConfig.contact.email}
                       </a>
-                      <p className="text-xs text-secondary mt-0.5">Response within 24 working hours</p>
+                      <p className="text-xs text-slate-600 mt-0.5">Response within 24 working hours</p>
                     </div>
                   </div>
 
@@ -136,20 +136,20 @@ export default function ContactPage() {
                       <Clock className="h-6 w-6" />
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-secondary">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
                         Office Hours & Helpdesk
                       </h3>
                       <p className="mt-1 text-base font-medium text-stone-900">
                         {clubConfig.contact.phone || "+977 (01) 5186046"}
                       </p>
-                      <p className="text-sm text-secondary">Sunday – Friday: 10:00 AM – 4:00 PM NPT</p>
+                      <p className="text-sm text-slate-600">Sunday – Friday: 10:00 AM – 4:00 PM NPT</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Social channels */}
                 <div className="mt-8 border-t border-stone-100 pt-6">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-secondary mb-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">
                     Connect on Social Media
                   </h3>
                   <div className="flex items-center gap-3">
@@ -162,7 +162,7 @@ export default function ContactPage() {
                           href={soc.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`flex h-11 w-11 items-center justify-center rounded-xl border bg-white text-secondary shadow-sm transition-all duration-200 hover:scale-105 ${soc.color}`}
+                          className={`flex h-11 w-11 items-center justify-center rounded-xl border bg-white text-slate-600 shadow-sm transition-all duration-200 hover:scale-105 ${soc.color}`}
                           title={soc.label}
                           aria-label={soc.label}
                         >
@@ -214,7 +214,7 @@ export default function ContactPage() {
                   <h2 className="mt-1 font-display text-2xl font-bold text-ieee-navy sm:text-3xl">
                     Send Us a Message
                   </h2>
-                  <p className="mt-2 text-base text-secondary">
+                  <p className="mt-2 text-base text-slate-600">
                     Fill out the form below and our team will direct your inquiry to the appropriate branch officer or committee lead.
                   </p>
                 </div>

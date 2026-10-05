@@ -13,7 +13,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
       {/* Force light — stone surfaces stay warm/light; IEEE accents via ieee-theme.css */}
       <Theme theme={stoneTheme} mode="light">
         <LinkProvider component={Link}>
-          <AnalyticsProvider>{children}</AnalyticsProvider>
+          {/* Re-asserts IEEE surface tokens over Astryx's wrapper — see styles/ieee-theme.css */}
+          <div className="ieee-theme-scope">
+            <AnalyticsProvider>{children}</AnalyticsProvider>
+          </div>
         </LinkProvider>
       </Theme>
     </SessionProvider>

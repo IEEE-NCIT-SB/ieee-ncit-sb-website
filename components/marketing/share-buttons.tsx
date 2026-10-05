@@ -75,11 +75,11 @@ export function ShareButtons({ title, url, className = "" }: ShareButtonsProps) 
           href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex cursor-pointer items-center space-x-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-ieee-navy shadow-sm transition-colors hover:border-sky-700 hover:bg-sky-50 hover:text-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan"
+          className="inline-flex cursor-pointer items-center space-x-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-ieee-navy shadow-sm transition-colors hover:border-brand-700 hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan"
           title="Share on LinkedIn"
           aria-label="Share on LinkedIn"
         >
-          <Linkedin className="h-3.5 w-3.5 text-sky-700" />
+          <Linkedin className="h-3.5 w-3.5 text-brand-700" />
           <span>LinkedIn</span>
         </a>
 

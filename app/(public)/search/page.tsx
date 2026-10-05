@@ -133,11 +133,11 @@ function SearchContent() {
           <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-ieee-blue sm:text-sm">
             DISCOVERY &amp; ARCHIVES
           </p>
-          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl">
+          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl lg:text-6xl">
             Search IEEE NCIT
           </h1>
-          <div className="mx-auto my-4 h-1.5 w-16 rounded-full bg-ieee-blue" />
-          <p className="mx-auto max-w-2xl text-base leading-relaxed text-secondary sm:text-lg">
+          <div className="mx-auto my-6 h-1 w-20 rounded bg-ieee-blue" />
+          <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
             Search our branch catalog for upcoming technical workshops, hackathons, research articles, and student leadership profiles.
           </p>
 
@@ -152,7 +152,7 @@ function SearchContent() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search events, articles, officers..."
-                className="w-full rounded-2xl border-2 border-stone-300 bg-white py-3.5 pl-12 pr-28 text-base text-ieee-navy placeholder:text-slate-400 shadow-sm transition-all focus:border-ieee-blue focus:outline-none focus:ring-4 focus:ring-ieee-cyan/20"
+                className="w-full rounded-2xl border-2 border-stone-300 bg-white py-3.5 pl-12 pr-28 text-base text-ieee-navy placeholder:text-slate-500 shadow-sm transition-all focus:border-ieee-blue focus:outline-none focus:ring-4 focus:ring-ieee-cyan/20"
                 autoFocus
               />
               <div className="absolute inset-y-0 right-2 flex items-center gap-1.5">
@@ -160,7 +160,7 @@ function SearchContent() {
                   <button
                     type="button"
                     onClick={handleClear}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+                    className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-600 transition-colors"
                     aria-label="Clear search input"
                   >
                     <X className="h-4 w-4" />
@@ -181,7 +181,7 @@ function SearchContent() {
 
           {/* Quick Suggestions */}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">
               Suggestions:
             </span>
             {QUICK_SEARCH_SUGGESTIONS.map((tag) => (
@@ -302,7 +302,7 @@ function SearchContent() {
             </div>
 
             <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs hover:border-ieee-blue/40 transition-colors">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-ieee-blue">
                 <BookOpen className="h-6 w-6" />
               </div>
               <h3 className="mt-4 font-display text-lg font-bold text-ieee-navy">
@@ -321,7 +321,7 @@ function SearchContent() {
             </div>
 
             <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs hover:border-ieee-blue/40 transition-colors">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-ieee-blue">
                 <User className="h-6 w-6" />
               </div>
               <h3 className="mt-4 font-display text-lg font-bold text-ieee-navy">
@@ -365,7 +365,7 @@ function SearchContent() {
                         <Calendar className="h-8 w-8" />
                       </div>
                     ) : item.type === "post" ? (
-                      <div className="flex h-full w-full items-center justify-center bg-sky-50 text-sky-600">
+                      <div className="flex h-full w-full items-center justify-center bg-brand-50 text-ieee-blue">
                         <BookOpen className="h-8 w-8" />
                       </div>
                     ) : (
@@ -381,16 +381,16 @@ function SearchContent() {
                       <span
                         className={`rounded-md px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${
                           item.type === "event"
-                            ? "bg-brand-50 text-ieee-blue"
+                            ? "bg-brand-50 text-brand-700"
                             : item.type === "post"
-                            ? "bg-sky-50 text-sky-700"
-                            : "bg-purple-50 text-purple-700"
+                            ? "bg-cyan-50 text-cyan-800"
+                            : "bg-stone-100 text-stone-700"
                         }`}
                       >
                         {item.badge || item.type}
                       </span>
                       {item.date ? (
-                        <span className="font-mono text-xs text-slate-400">
+                        <span className="font-mono text-xs text-slate-500">
                           {new Date(item.date).toLocaleDateString("en-US", {
                             month: "short",
                             day: "numeric",

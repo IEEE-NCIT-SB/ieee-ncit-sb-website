@@ -20,6 +20,9 @@
   --type-2xl: 1.5625rem; /* 25px */
   --type-3xl: 1.875rem; /* 30px — page titles (sm) */
   --type-4xl: 2.25rem; /* 36px — page titles (lg) */
+  --type-5xl: 3rem; /* 48px — hero / large display */
+  --type-6xl: 3.75rem; /* 60px — page titles (lg breakpoint) */
+  --type-7xl: 3.25rem; /* 52px — homepage hero display */
 
   --leading-tight: 1.35;
   --leading-body: 1.55;

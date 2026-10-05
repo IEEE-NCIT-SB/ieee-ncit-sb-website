@@ -30,25 +30,25 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
   return (
     <header className="sticky top-0 z-50 w-full bg-surface shadow-sm">
       {/* IEEE network bar */}
-      <div className="hidden select-none border-b border-stone-200 bg-[#f0f5f9] py-1.5 text-xs font-medium text-ieee-navy md:block">
+      <div className="hidden select-none border-b border-stone-200 bg-brand-50 py-1.5 text-xs font-medium text-ieee-navy md:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">
             <a href="https://www.ieee.org" className="hover:text-ieee-blue">
               IEEE.org
             </a>
-            <span className="text-stone-300">|</span>
+            <span className="text-brand-400">|</span>
             <a href="https://ieeexplore.ieee.org" className="hover:text-ieee-blue">
               IEEE Xplore Digital Library
             </a>
-            <span className="text-stone-300">|</span>
+            <span className="text-brand-400">|</span>
             <a href="https://standards.ieee.org" className="hover:text-ieee-blue">
               IEEE Standards
             </a>
-            <span className="text-stone-300">|</span>
+            <span className="text-brand-400">|</span>
             <a href="https://spectrum.ieee.org" className="hover:text-ieee-blue">
               IEEE Spectrum
             </a>
-            <span className="text-stone-300">|</span>
+            <span className="text-brand-400">|</span>
             <a href="https://www.ieee.org/sitemap.html" className="hover:text-ieee-blue">
               More Sites
             </a>
@@ -126,7 +126,7 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
           <div className="flex shrink-0 items-center gap-2 lg:hidden">
             <Link
               href="/search"
-              className="rounded-lg p-2 text-secondary hover:bg-brand-50 hover:text-ieee-blue"
+              className="rounded-lg p-2 text-slate-600 hover:bg-brand-50 hover:text-ieee-blue"
               aria-label="Search"
             >
               <Search className="h-5 w-5" />
@@ -134,14 +134,14 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
             {session && canAccessDashboard && (
               <Link
                 href="/dashboard"
-                className="rounded-lg bg-muted p-1.5 text-secondary hover:bg-brand-50 hover:text-ieee-blue"
+                className="rounded-lg bg-muted p-1.5 text-slate-600 hover:bg-brand-50 hover:text-ieee-blue"
               >
                 <LayoutDashboard className="h-4 w-4" />
               </Link>
             )}
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="inline-flex items-center justify-center rounded-lg p-1.5 text-secondary hover:bg-muted hover:text-ieee-blue"
+              className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-600 hover:bg-muted hover:text-ieee-blue"
               aria-label="Toggle menu"
             >
               {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}

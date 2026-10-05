@@ -26,4 +26,35 @@
     /* Focus / links */
     --color-focus-ring: var(--ieee-cyan);
   }
+
+  /**
+   * The Astryx <Theme> wrapper re-declares the surface tokens on its own
+   * element (StyleX class, specificity 0-1-0). That declaration wins over the
+   * :root bridge above for every descendant, so `bg-body` / `bg-surface` /
+   * `bg-muted` silently fell back to Astryx stone (#f3f3f5) instead of our
+   * warm IEEE surfaces. Re-assert the same mapping on a scope we control
+   * directly inside <Theme> (see components/providers.tsx).
+   *
+   * display: contents keeps this out of the box tree — the element exists only
+   * to carry custom-property inheritance to its children.
+   */
+  .ieee-theme-scope {
+    display: contents;
+
+    --color-accent: var(--ieee-blue);
+    --color-accent-muted: color-mix(in srgb, var(--ieee-blue) 8%, transparent);
+    --color-on-accent: #ffffff;
+    --color-text-accent: var(--ieee-blue);
+
+    --color-background-body: var(--color-bg-body);
+    --color-background-surface: var(--color-bg-surface);
+    --color-background-card: var(--color-bg-surface);
+    --color-background-muted: var(--color-bg-muted);
+
+    /* Astryx renders its own hints/separators with --color-text-secondary
+       (stone #83838a = 3.76:1). Point it at our muted token (4.76:1). */
+    --color-text-secondary: var(--color-text-muted);
+
+    --color-focus-ring: var(--ieee-cyan);
+  }
 }

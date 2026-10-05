@@ -86,7 +86,7 @@ export default function AboutPage() {
               Advancing Technology for Humanity
             </h1>
             <div className="mx-auto my-6 h-1 w-20 rounded bg-ieee-blue" />
-            <p className="text-base leading-relaxed text-secondary sm:text-lg">
+            <p className="text-base leading-relaxed text-slate-600 sm:text-lg">
               Empowering engineers, innovators, and leaders at {clubConfig.college.fullName} through the world&apos;s largest technical professional community.
             </p>
           </div>
@@ -104,7 +104,7 @@ export default function AboutPage() {
                 <p className="mt-2 font-display text-xl font-bold text-ieee-navy sm:text-2xl">
                   {spec.value}
                 </p>
-                <p className="mt-1 text-xs text-secondary">{spec.sub}</p>
+                <p className="mt-1 text-xs text-slate-600">{spec.sub}</p>
               </div>
             ))}
           </div>
@@ -124,7 +124,7 @@ export default function AboutPage() {
                 <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
                   What is IEEE?
                 </h2>
-                <div className="mt-5 space-y-4 text-base leading-relaxed text-secondary sm:text-lg">
+                <div className="mt-5 space-y-4 text-base leading-relaxed text-slate-600 sm:text-lg">
                   <p>
                     The Institute of Electrical and Electronics Engineers (IEEE) is the world&apos;s largest technical professional organization dedicated to advancing technology for the benefit of humanity. With over 460,000 members in more than 160 countries, IEEE is the trusted voice across computing, telecommunications, artificial intelligence, robotics, electrical engineering, and biomedical innovations.
                   </p>
@@ -152,7 +152,7 @@ export default function AboutPage() {
                 <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
                   The NCIT Student Branch
                 </h2>
-                <div className="mt-5 space-y-4 text-base leading-relaxed text-secondary sm:text-lg">
+                <div className="mt-5 space-y-4 text-base leading-relaxed text-slate-600 sm:text-lg">
                   <p>
                     Established under the IEEE Nepal Section (Region 10), the IEEE Student Branch at Nepal College of Information Technology (NCIT) serves as an active catalyst for student-driven technology culture in Lalitpur, Nepal.
                   </p>
@@ -173,7 +173,7 @@ export default function AboutPage() {
                   </div>
                   <h3 className="font-display text-2xl font-bold text-ieee-navy">Our Vision</h3>
                 </div>
-                <p className="mt-4 text-base leading-relaxed text-secondary">
+                <p className="mt-4 text-base leading-relaxed text-slate-600">
                   To be Nepal&apos;s leading university tech community that empowers student engineers to create impactful, world-class technological solutions for sustainable societal development.
                 </p>
               </div>
@@ -186,7 +186,7 @@ export default function AboutPage() {
                   </div>
                   <h3 className="font-display text-2xl font-bold text-ieee-navy">Our Mission</h3>
                 </div>
-                <p className="mt-4 text-base leading-relaxed text-secondary">
+                <p className="mt-4 text-base leading-relaxed text-slate-600">
                   To foster technical education, research mindset, and ethical engineering practices through experiential workshops, peer mentorship, industry partnerships, and active participation in IEEE global initiatives.
                 </p>
               </div>
@@ -201,7 +201,7 @@ export default function AboutPage() {
                 </div>
                 <ul className="mt-5 space-y-3.5">
                   {objectives.map((obj, i) => (
-                    <li key={i} className="flex items-start space-x-3 text-base text-secondary">
+                    <li key={i} className="flex items-start space-x-3 text-base text-slate-600">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 font-mono text-xs font-bold text-ieee-blue">
                         {i + 1}
                       </span>
@@ -225,7 +225,7 @@ export default function AboutPage() {
             <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
               How We Create Impact
             </h2>
-            <p className="mt-3 text-base text-secondary sm:text-lg">
+            <p className="mt-3 text-base text-slate-600 sm:text-lg">
               Structured initiatives designed to cultivate well-rounded engineering graduates ready for the global workforce.
             </p>
           </div>
@@ -244,7 +244,7 @@ export default function AboutPage() {
                   <h3 className="mt-5 font-display text-xl font-bold text-ieee-navy">
                     {pillar.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-secondary">
+                  <p className="mt-3 text-sm leading-relaxed text-slate-600">
                     {pillar.description}
                   </p>
                 </div>
@@ -263,7 +263,7 @@ export default function AboutPage() {
           <h2 className="mt-3 font-display text-4xl font-bold text-ieee-navy sm:text-5xl">
             Start Your IEEE Journey Today
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-secondary sm:text-lg">
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
             Join a vibrant network of fellow students, researchers, and mentors. Discover membership perks, upcoming workshops, and executive committee elections.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">

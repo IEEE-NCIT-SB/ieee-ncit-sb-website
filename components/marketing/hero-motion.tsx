@@ -50,11 +50,11 @@ export function HeroMotion({ headline, subheadline, primaryCta, secondaryCta }: 
             </div>
           </div>
 
-          <h1 className="max-w-2xl font-display text-[2.35rem] font-bold leading-[1.12] tracking-tight text-ieee-navy sm:text-5xl lg:text-[3.25rem]">
+          <h1 className="max-w-2xl font-display text-4xl font-bold leading-[1.12] tracking-tight text-ieee-navy sm:text-5xl lg:text-7xl">
             {headline}
           </h1>
 
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-secondary sm:text-lg">
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
             {subheadline}
           </p>
 
@@ -69,7 +69,7 @@ export function HeroMotion({ headline, subheadline, primaryCta, secondaryCta }: 
             )}
           </div>
 
-          <p className="mt-8 text-xs text-secondary">
+          <p className="mt-8 text-xs text-slate-600">
             Part of{" "}
             <Link href={clubConfig.college.url} className="font-semibold text-ieee-blue hover:underline">
               {clubConfig.college.fullName}

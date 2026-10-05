@@ -59,11 +59,11 @@ export default async function EventsPage({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Header Block */}
           <div className="mx-auto mb-12 max-w-3xl text-center">
-            <h1 className="font-display text-4xl font-bold text-ieee-navy sm:text-5xl">
+            <h1 className="font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl lg:text-6xl">
               Events & Activities Archive
             </h1>
-            <div className="mx-auto my-4 h-1 w-16 rounded bg-ieee-blue" />
-            <p className="text-base text-secondary sm:text-lg">
+            <div className="mx-auto my-6 h-1 w-20 rounded bg-ieee-blue" />
+            <p className="text-base text-slate-600 sm:text-lg">
               Stay up to date with workshops, hackathons, and guest lectures. Register online or view historical event reports.
             </p>
           </div>
@@ -132,10 +132,10 @@ export default async function EventsPage({
 
           {/* Events Grid */}
           {allEvents.length === 0 ? (
-            <div className="mx-auto max-w-lg rounded-2xl border border-stone-200 bg-white p-12 text-center text-secondary shadow-sm">
+            <div className="mx-auto max-w-lg rounded-2xl border border-stone-200 bg-white p-12 text-center text-slate-600 shadow-sm">
               <Calendar className="mx-auto mb-4 h-12 w-12 text-stone-300" />
               <h3 className="font-display text-xl font-bold text-ieee-navy mb-2">No Events Found</h3>
-              <p className="text-base text-secondary">We couldn&apos;t find any activities matching your active filters.</p>
+              <p className="text-base text-slate-600">We couldn&apos;t find any activities matching your active filters.</p>
             </div>
           ) : (
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
@@ -188,7 +188,7 @@ export default async function EventsPage({
                           <Link href={`/events/${event.slug}`}>{event.title}</Link>
                         </h3>
 
-                        <div className="flex flex-col space-y-1.5 pt-1 text-sm text-secondary">
+                        <div className="flex flex-col space-y-1.5 pt-1 text-sm text-slate-600">
                           <span className="flex items-center space-x-2">
                             <Calendar className="h-4 w-4 shrink-0 text-ieee-blue" />
                             <span className="font-medium text-stone-700">
@@ -206,7 +206,7 @@ export default async function EventsPage({
                           </span>
                         </div>
 
-                        <p className="pt-2 text-sm leading-relaxed text-secondary line-clamp-3">
+                        <p className="pt-2 text-sm leading-relaxed text-slate-600 line-clamp-3">
                           {event.shortDescription || event.description}
                         </p>
                       </div>
@@ -215,7 +215,7 @@ export default async function EventsPage({
                       <div className="mt-6 flex items-center justify-between border-t border-stone-100 pt-4">
                         <Link
                           href={`/events/${event.slug}`}
-                          className="inline-flex cursor-pointer items-center space-x-1.5 text-sm font-bold text-secondary transition-colors hover:text-ieee-blue"
+                          className="inline-flex cursor-pointer items-center space-x-1.5 text-sm font-bold text-slate-600 transition-colors hover:text-ieee-blue"
                         >
                           <Info className="h-4 w-4" />
                           <span>Details</span>

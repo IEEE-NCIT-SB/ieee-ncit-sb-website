@@ -118,7 +118,7 @@ export default function AchievementsPage() {
               Awards & Achievements
             </h1>
             <div className="mx-auto my-6 h-1 w-20 rounded bg-ieee-blue" />
-            <p className="text-base leading-relaxed text-secondary sm:text-lg">
+            <p className="text-base leading-relaxed text-slate-600 sm:text-lg">
               Celebrating our student branch&apos;s dedication to academic success, global hackathons, research publications, and community engineering service.
             </p>
           </div>
@@ -130,7 +130,7 @@ export default function AchievementsPage() {
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           {/* Filter Toolbar */}
           <div className="mb-12 flex flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-secondary">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-600">
               Showing {sortedAchievements.length} of {initialAchievements.length} honors
             </span>
 
@@ -177,10 +177,10 @@ export default function AchievementsPage() {
 
           {/* Timeline Layout */}
           {sortedAchievements.length === 0 ? (
-            <div className="mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-12 text-center text-secondary shadow-sm">
+            <div className="mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-12 text-center text-slate-600 shadow-sm">
               <Trophy className="mx-auto mb-3 h-12 w-12 text-stone-300" />
               <h3 className="font-display text-xl font-bold text-ieee-navy">No Records Found</h3>
-              <p className="mt-2 text-sm text-secondary">
+              <p className="mt-2 text-sm text-slate-600">
                 No achievements match your currently selected filters.
               </p>
             </div>
@@ -203,7 +203,7 @@ export default function AchievementsPage() {
                             <span>{ach.category}</span>
                           </span>
 
-                          <span className="flex items-center space-x-1.5 font-mono text-xs font-semibold text-secondary">
+                          <span className="flex items-center space-x-1.5 font-mono text-xs font-semibold text-slate-600">
                             <Calendar className="h-3.5 w-3.5 text-stone-400" />
                             <span>
                               {new Date(ach.date).toLocaleDateString("en-US", {
@@ -219,16 +219,16 @@ export default function AchievementsPage() {
                         </h3>
                       </div>
 
-                      <span className="font-mono text-lg font-black text-stone-300 sm:text-right">
+                      <span className="font-mono text-lg font-black text-ieee-blue sm:text-right">
                         #{idx + 1}
                       </span>
                     </div>
 
-                    <p className="mt-4 text-base leading-relaxed text-secondary">
+                    <p className="mt-4 text-base leading-relaxed text-slate-600">
                       {ach.description}
                     </p>
 
-                    <div className="mt-6 flex items-center justify-between border-t border-stone-100 pt-4 font-mono text-xs font-semibold text-secondary">
+                    <div className="mt-6 flex items-center justify-between border-t border-stone-100 pt-4 font-mono text-xs font-semibold text-slate-600">
                       <span>{clubConfig.shortName} • STB98471</span>
                       <span className="flex items-center space-x-1.5 text-emerald-700 font-bold uppercase tracking-wider">
                         <ShieldCheck className="h-4 w-4" />

@@ -33,7 +33,7 @@ export default async function CmsPage({ params }: Props) {
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-4xl font-bold text-ieee-navy">{page.title}</h1>
+      <h1 className="font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl">{page.title}</h1>
       {page.excerpt && <p className="mt-3 text-lg text-slate-600">{page.excerpt}</p>}
       <SafeContent content={page.content} className="mt-10" />
     </article>
