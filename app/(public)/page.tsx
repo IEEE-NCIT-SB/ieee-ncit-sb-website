@@ -1,14 +1,14 @@
 import { db } from "@/lib/db";
-import { events, posts, homepageSections, siteSettings } from "@/lib/db/schema";
+import { events, posts, homepageSections } from "@/lib/db/schema";
 import { clubConfig } from "@/config/club.config";
-import { eq, desc, gte, and, asc } from "drizzle-orm";
-import { HeroMotion } from "@/components/marketing/hero-motion";
+import { eq, desc, gte, and, asc, ne } from "drizzle-orm";
+import { HomeHero } from "@/components/marketing/home-hero";
 import {
   HomeCampaignBanner,
   HomeAnnouncementsStrip,
   HomeEventsSection,
   HomePostsSection,
-  HomeProofStrip,
+  HomeWaysToTakePart,
   HomeJoinSection,
 } from "@/components/marketing/home-grids";
 
@@ -97,16 +97,14 @@ export default async function HomePage() {
   const now = new Date();
 
   let sections: Section[] = [];
-  let settings: (typeof siteSettings.$inferSelect)[] = [];
   try {
-    sections = await db.select().from(homepageSections).orderBy(asc(homepageSections.displayOrder));
+    sections = await db
+      .select()
+      .from(homepageSections)
+      .where(ne(homepageSections.type, "stats"))
+      .orderBy(asc(homepageSections.displayOrder));
   } catch {
     sections = [];
-  }
-  try {
-    settings = await db.select().from(siteSettings);
-  } catch {
-    settings = [];
   }
 
   const [upcomingEvents, recentPosts] = await Promise.all([
@@ -126,9 +124,7 @@ export default async function HomePage() {
       : Promise.resolve([]),
   ]);
 
-  const settingsMap = Object.fromEntries(settings.map((s) => [s.key, s.value]));
   const hero = getSection(sections, "hero");
-  const stats = getSection(sections, "stats");
   const announcements = getSection(sections, "announcements");
   const eventsSection = getSection(sections, "events_preview");
   const postsSection = getSection(sections, "posts_preview");
@@ -150,15 +146,6 @@ export default async function HomePage() {
     .filter((item) => item.kind === "notice")
     .map(({ text, link }) => ({ text, link }));
 
-  const statsItems =
-    ((stats?.content as { items?: { label: string; value: string }[] })?.items) ||
-    [
-      { label: "Active Members", value: settingsMap.stat_members || "140+" },
-      { label: "Events Organized", value: settingsMap.stat_events || "48+" },
-      { label: "Awards & Honors", value: settingsMap.stat_awards || "10+" },
-      { label: "Years Active", value: settingsMap.stat_years || "5+" },
-    ];
-
   const ctaContent = (cta?.content ?? {}) as {
     headline?: string;
     body?: string;
@@ -168,13 +155,13 @@ export default async function HomePage() {
   return (
     <div className="w-full">
       {/* 1. Brand-led hero — one composition */}
-      {(!hero || hero.enabled) ? <HeroMotion
-        headline={heroContent.headline || "Build skills. Lead projects. Join IEEE."}
+      {(!hero || hero.enabled) ? <HomeHero
+        headline={heroContent.headline || "Learn and build with IEEE NCIT"}
         subheadline={
           heroContent.subheadline ||
-          `The official IEEE Student Branch at ${clubConfig.college.fullName} — workshops, hackathons, and a path into the global IEEE network.`
+          `Workshops, student projects, and IEEE activities at ${clubConfig.college.fullName}.`
         }
-        primaryCta={heroContent.primaryCta || { label: "Join the branch", href: "/membership" }}
+        primaryCta={heroContent.primaryCta || { label: "Membership guide", href: "/membership" }}
         secondaryCta={heroContent.secondaryCta || { label: "See events", href: "/events" }}
       /> : null}
 
@@ -225,15 +212,15 @@ export default async function HomePage() {
         />
       )}
 
-      {/* 5. Quiet proof — after the story, not in the hero */}
-      {(!stats || stats.enabled) && <HomeProofStrip items={statsItems} />}
+      {/* 5. Useful next steps instead of unsupported branch statistics */}
+      <HomeWaysToTakePart />
 
       {/* 6. Membership */}
       {(!cta || cta.enabled) ? <HomeJoinSection
         headline={ctaContent.headline || `Ready to join ${clubConfig.shortName}?`}
         body={
           ctaContent.body ||
-          "Membership opens workshops, mentorship, competitions, and IEEE’s global community."
+          "Explore membership options and find out how to take part in IEEE NCIT activities."
         }
         cta={ctaContent.cta || { label: "Membership guide", href: "/membership" }}
       /> : null}

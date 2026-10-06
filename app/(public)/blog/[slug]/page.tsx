@@ -17,7 +17,6 @@ import {
   ArrowRight,
   User as UserIcon,
   Bookmark,
-  Sparkles,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -45,15 +44,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .where(eq(posts.slug, slug))
     .then((r) => r[0] ?? null);
 
-  if (!post) return { title: "Article Not Found | IEEE NCIT" };
+  if (!post) return { title: "Article not found" };
+
+  const description = (post.excerpt || post.content)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
 
   return {
-    title: `${post.title} | IEEE NCIT Technical Blog`,
-    description: post.excerpt || post.content.slice(0, 160),
+    title: post.title,
+    description,
     openGraph: post.coverImage
       ? {
           title: post.title,
-          description: post.excerpt || undefined,
+          description,
           images: [{ url: post.coverImage }],
         }
       : undefined,
@@ -137,17 +142,17 @@ export default async function BlogDetailPage({ params }: Props) {
   return (
     <div className="w-full bg-body min-h-screen">
       {/* Sub-header Breadcrumb Bar */}
-      <div className="border-b border-stone-200/80 bg-white">
+      <div className="border-b border-site-line/80 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <nav className="flex items-center space-x-2 text-xs font-semibold text-slate-600 sm:text-sm">
+          <nav className="flex items-center space-x-2 text-xs font-semibold text-site-muted sm:text-sm">
             <Link href="/" className="hover:text-ieee-blue transition-colors">
               Home
             </Link>
-            <span className="text-stone-400">/</span>
+            <span className="text-site-muted/70">/</span>
             <Link href="/blog" className="hover:text-ieee-blue transition-colors">
               Blog & Publications
             </Link>
-            <span className="text-stone-400">/</span>
+            <span className="text-site-muted/70">/</span>
             <span className="max-w-[200px] truncate text-ieee-navy font-bold sm:max-w-md">
               {post.title}
             </span>
@@ -161,7 +166,7 @@ export default async function BlogDetailPage({ params }: Props) {
       </div>
 
       {/* Article Header Hero Block */}
-      <header className="border-b border-stone-200/80 bg-white py-12 sm:py-16">
+      <header className="border-b border-site-line/80 bg-white py-12 sm:py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="space-y-6">
             {/* Tag Pills */}
@@ -186,19 +191,19 @@ export default async function BlogDetailPage({ params }: Props) {
 
             {/* Subtitle / Excerpt */}
             {post.excerpt && (
-              <p className="text-lg sm:text-xl text-slate-600 leading-relaxed font-sans">
+              <p className="text-lg sm:text-xl text-site-muted leading-relaxed font-sans">
                 {post.excerpt}
               </p>
             )}
 
             {/* Author Byline & Reading Metadata Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-site-line pt-6">
               <div className="flex items-center space-x-3">
                 {author?.image ? (
                   <img
                     src={author.image}
                     alt={author.name}
-                    className="h-11 w-11 rounded-full object-cover border border-stone-200"
+                    className="h-11 w-11 rounded-full object-cover border border-site-line"
                   />
                 ) : (
                   <div className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-ieee-blue font-bold text-sm border border-ieee-blue/20">
@@ -209,13 +214,13 @@ export default async function BlogDetailPage({ params }: Props) {
                   <div className="font-bold text-sm sm:text-base text-ieee-navy">
                     {author?.name || "IEEE NCIT Contributor"}
                   </div>
-                  <div className="text-xs text-slate-600">
+                  <div className="text-xs text-site-muted">
                     {author?.role || "Student Branch Member"} · IEEE NCIT
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center space-x-4 text-xs sm:text-sm text-slate-600">
+              <div className="flex items-center space-x-4 text-xs sm:text-sm text-site-muted">
                 {formattedDate && (
                   <div className="flex items-center space-x-1.5">
                     <Calendar className="h-4 w-4 text-ieee-blue" />
@@ -237,31 +242,31 @@ export default async function BlogDetailPage({ params }: Props) {
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-10">
           {/* Featured Cover Banner */}
           {post.coverImage && (
-            <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-2xl border border-site-line bg-white shadow-sm">
               <img
                 src={post.coverImage}
                 alt={post.title}
                 className="h-72 w-full object-cover sm:h-96"
               />
-              <div className="flex items-center justify-between bg-stone-50 px-4 py-2.5 text-xs text-slate-600 border-t border-stone-100">
-                <span className="font-mono text-xs uppercase tracking-wider text-slate-500">
+              <div className="flex items-center justify-between bg-site-canvas px-4 py-2.5 text-xs text-site-muted border-t border-site-line">
+                <span className="font-mono text-xs uppercase tracking-wider text-site-muted">
                   IEEE NCIT Publications · Research & Technical Series
                 </span>
-                <span className="font-medium text-slate-600">STB98471</span>
+                <span className="font-medium text-site-muted">STB98471</span>
               </div>
             </div>
           )}
 
           {/* Article Prose Content */}
-          <div className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-10 shadow-sm">
+          <div className="rounded-2xl border border-site-line bg-white p-6 sm:p-10 shadow-sm">
             <SafeContent
               content={post.content}
-              className="prose-ieee max-w-none text-slate-800 leading-relaxed text-base sm:text-lg"
+              className="prose-ieee max-w-none text-site-ink leading-relaxed text-base sm:text-lg"
             />
           </div>
 
           {/* Share & Quick Actions Strip */}
-          <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="rounded-2xl border border-site-line bg-white p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <ShareButtons title={`${post.title} - IEEE NCIT Technical Blog`} />
 
             <Button href="/blog" variant="outline" size="sm">
@@ -272,7 +277,7 @@ export default async function BlogDetailPage({ params }: Props) {
 
           {/* Author Profile Bio Box */}
           {author && (
-            <div className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8 shadow-sm">
+            <div className="rounded-2xl border border-site-line bg-white p-6 sm:p-8 shadow-sm">
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
                 {author.image ? (
                   <img
@@ -294,7 +299,7 @@ export default async function BlogDetailPage({ params }: Props) {
                       Author & Contributor
                     </span>
                   </div>
-                  <p className="text-sm text-slate-600 leading-relaxed">
+                  <p className="text-sm text-site-muted leading-relaxed">
                     {author.bio ||
                       "Branch member contributing to technical publications, workshops, and research initiatives at IEEE NCIT Student Branch (STB98471)."}
                   </p>
@@ -307,7 +312,7 @@ export default async function BlogDetailPage({ params }: Props) {
 
       {/* Related Articles Section */}
       {relatedPosts.length > 0 && (
-        <section className="border-t border-stone-200/80 bg-white py-16 sm:py-20">
+        <section className="border-t border-site-line/80 bg-white py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-8 flex items-end justify-between">
               <div>
@@ -328,9 +333,9 @@ export default async function BlogDetailPage({ params }: Props) {
               {relatedPosts.map((rp) => (
                 <div
                   key={rp.id}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-site-line bg-white shadow-sm transition-all duration-300 hover:shadow-md"
                 >
-                  <div className="relative h-44 overflow-hidden bg-stone-100">
+                  <div className="relative h-44 overflow-hidden bg-site-tint">
                     {rp.coverImage ? (
                       <img
                         src={rp.coverImage}
@@ -349,7 +354,7 @@ export default async function BlogDetailPage({ params }: Props) {
 
                   <div className="flex flex-1 flex-col justify-between p-5">
                     <div className="space-y-2">
-                      <div className="flex items-center space-x-2 text-xs text-slate-600">
+                      <div className="flex items-center space-x-2 text-xs text-site-muted">
                         <Calendar className="h-3.5 w-3.5 text-ieee-blue" />
                         <span>
                           {rp.publishedAt
@@ -364,12 +369,12 @@ export default async function BlogDetailPage({ params }: Props) {
                       <h3 className="font-display text-lg font-bold text-ieee-navy transition-colors group-hover:text-ieee-blue line-clamp-2">
                         <Link href={`/blog/${rp.slug}`}>{rp.title}</Link>
                       </h3>
-                      <p className="text-xs text-slate-600 line-clamp-2">
+                      <p className="text-xs text-site-muted line-clamp-2">
                         {rp.excerpt || rp.content}
                       </p>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-stone-100">
+                    <div className="mt-4 pt-3 border-t border-site-line">
                       <Link
                         href={`/blog/${rp.slug}`}
                         className="inline-flex items-center space-x-1 text-xs font-bold text-ieee-blue hover:text-ieee-navy hover:underline"

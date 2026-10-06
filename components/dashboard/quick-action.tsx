@@ -19,7 +19,7 @@ export function QuickAction({
     <Link
       href={href}
       className={cn(
-        "group flex cursor-pointer items-start gap-3.5 rounded-xl border border-[var(--dash-border,#d8dee6)] bg-white p-4 transition-colors duration-150 hover:border-ieee-blue/40 hover:bg-brand-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-1",
+        "group flex cursor-pointer items-start gap-3.5 rounded-xl border border-dash-border bg-white p-4 transition-colors duration-150 hover:border-ieee-blue/40 hover:bg-brand-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-1",
         className,
       )}
     >
@@ -29,7 +29,7 @@ export function QuickAction({
       <span className="min-w-0 pt-0.5">
         <span className="block text-base font-semibold text-ieee-navy">{label}</span>
         {description ? (
-          <span className="mt-1 block text-sm leading-snug text-slate-500">
+          <span className="mt-1 block text-sm leading-snug text-site-muted">
             {description}
           </span>
         ) : null}

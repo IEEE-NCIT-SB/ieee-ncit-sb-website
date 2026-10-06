@@ -83,7 +83,7 @@ export default async function TeamBodiesPage({
                 value="true"
                 id="new-current"
                 defaultChecked={bodies.length === 0}
-                className="h-4 w-4 cursor-pointer rounded border-[var(--dash-border)] text-ieee-blue focus:ring-ieee-cyan"
+                className="h-4 w-4 cursor-pointer rounded border-dash-border text-ieee-blue focus:ring-ieee-cyan"
               />
               <label htmlFor="new-current" className="cursor-pointer text-sm font-medium text-ieee-navy">
                 Mark as current executive committee
@@ -145,7 +145,7 @@ export default async function TeamBodiesPage({
                                   name="isCurrent"
                                   value="true"
                                   defaultChecked={body.isCurrent}
-                                  className="h-4 w-4 cursor-pointer rounded border-[var(--dash-border)] text-ieee-blue focus:ring-ieee-cyan"
+                                  className="h-4 w-4 cursor-pointer rounded border-dash-border text-ieee-blue focus:ring-ieee-cyan"
                                 />
                                 Current Committee
                               </label>
@@ -180,7 +180,7 @@ export default async function TeamBodiesPage({
                         ) : null}
                       </div>
                     </td>
-                    <td className="font-mono text-sm text-slate-600">
+                    <td className="font-mono text-sm text-site-muted">
                       #{body.displayOrder}
                     </td>
                     <td>
@@ -189,7 +189,7 @@ export default async function TeamBodiesPage({
                       </Badge>
                     </td>
                     <td>
-                      <span className="text-sm font-medium text-slate-700">
+                      <span className="text-sm font-medium text-site-ink">
                         {count} {count === 1 ? "member" : "members"}
                       </span>
                     </td>

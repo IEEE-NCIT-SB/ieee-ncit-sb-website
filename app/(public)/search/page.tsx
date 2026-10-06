@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, type FormEvent, Suspense } from "react";
+import React, { useState, useEffect, useRef, type FormEvent, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -10,12 +10,10 @@ import {
   User,
   X,
   ArrowRight,
-  Sparkles,
-  MapPin,
-  Clock,
-  ExternalLink,
+  GraduationCap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageIntro } from "@/components/marketing/page-intro";
 import type { SearchResult } from "@/lib/search";
 
 const QUICK_SEARCH_SUGGESTIONS = [
@@ -28,76 +26,108 @@ const QUICK_SEARCH_SUGGESTIONS = [
   "Membership",
   "Coordinator",
 ];
+const PAGE_SIZE = 10;
+
+function readSearchType(value: string | null): "all" | "events" | "posts" | "members" {
+  return value === "events" || value === "posts" || value === "members" ? value : "all";
+}
 
 function SearchContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
   const initialQuery = searchParams.get("q") ?? "";
-  const initialType = (searchParams.get("type") as "all" | "events" | "posts" | "members") || "all";
+  const initialType = readSearchType(searchParams.get("type"));
 
   const [query, setQuery] = useState(initialQuery);
   const [activeType, setActiveType] = useState<"all" | "events" | "posts" | "members">(initialType);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [searchError, setSearchError] = useState(false);
+  const [total, setTotal] = useState(0);
+  const [offset, setOffset] = useState(0);
+  const requestId = useRef(0);
 
   // Sync state when URL params change
   useEffect(() => {
     const q = searchParams.get("q") ?? "";
-    const t = (searchParams.get("type") as "all" | "events" | "posts" | "members") || "all";
+    const t = readSearchType(searchParams.get("type"));
+    const requestedOffset = Number(searchParams.get("offset") ?? "0");
+    const nextOffset = Number.isInteger(requestedOffset) && requestedOffset >= 0 && requestedOffset <= 5000
+      ? requestedOffset
+      : 0;
     setQuery(q);
     setActiveType(t);
+    setOffset(nextOffset);
     if (q.trim()) {
-      executeSearch(q.trim(), t);
+      executeSearch(q.trim(), t, nextOffset);
     } else {
+      requestId.current += 1;
       setResults([]);
+      setTotal(0);
+      setSearchError(false);
       setSearched(false);
     }
   }, [searchParams]);
 
-  async function executeSearch(q: string, type: string) {
+  async function executeSearch(q: string, type: string, nextOffset = 0) {
     if (!q.trim()) return;
+    const request = ++requestId.current;
     setLoading(true);
+    setSearchError(false);
     setSearched(true);
 
     try {
-      const typeParam = type !== "all" ? `&type=${encodeURIComponent(type)}` : "";
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}${typeParam}`);
-      if (!res.ok) throw new Error("Search request failed");
+      const params = new URLSearchParams({ q, limit: String(PAGE_SIZE), offset: String(nextOffset) });
+      if (type !== "all") params.set("type", type);
+      const res = await fetch(`/api/search?${params.toString()}`);
       const data = await res.json();
-      setResults(data.results ?? []);
+      if (!res.ok || data.error) throw new Error("Search request failed");
+      if (request !== requestId.current) return;
+      setResults(Array.isArray(data.results) ? data.results : []);
+      setTotal(Number.isFinite(data.total) ? data.total : 0);
     } catch {
+      if (request !== requestId.current) return;
       setResults([]);
+      setTotal(0);
+      setSearchError(true);
     } finally {
-      setLoading(false);
+      if (request === requestId.current) setLoading(false);
     }
   }
 
   function handleFormSubmit(e: FormEvent) {
     e.preventDefault();
     if (!query.trim()) return;
-    const typeParam = activeType !== "all" ? `&type=${activeType}` : "";
-    router.replace(`/search?q=${encodeURIComponent(query.trim())}${typeParam}`);
+    const params = new URLSearchParams({ q: query.trim() });
+    if (activeType !== "all") params.set("type", activeType);
+    router.replace(`/search?${params.toString()}`);
   }
 
   function handleQuickSearch(tag: string) {
     setQuery(tag);
-    const typeParam = activeType !== "all" ? `&type=${activeType}` : "";
-    router.replace(`/search?q=${encodeURIComponent(tag)}${typeParam}`);
+    const params = new URLSearchParams({ q: tag });
+    if (activeType !== "all") params.set("type", activeType);
+    router.replace(`/search?${params.toString()}`);
   }
 
   function handleTypeFilter(t: "all" | "events" | "posts" | "members") {
     setActiveType(t);
     if (query.trim()) {
-      const typeParam = t !== "all" ? `&type=${t}` : "";
-      router.replace(`/search?q=${encodeURIComponent(query.trim())}${typeParam}`);
+      const params = new URLSearchParams({ q: query.trim() });
+      if (t !== "all") params.set("type", t);
+      router.replace(`/search?${params.toString()}`);
     }
   }
 
   function handleClear() {
+    requestId.current += 1;
     setQuery("");
     setResults([]);
+    setTotal(0);
+    setSearchError(false);
+    setOffset(0);
     setSearched(false);
     router.replace("/search");
   }
@@ -113,162 +143,157 @@ function SearchContent() {
           return true;
         });
 
-  const eventCount = results.filter((r) => r.type === "event").length;
-  const postCount = results.filter((r) => r.type === "post").length;
-  const memberCount = results.filter((r) => r.type === "member").length;
+  function changePage(nextOffset: number) {
+    const params = new URLSearchParams({ q: query.trim() });
+    if (activeType !== "all") params.set("type", activeType);
+    if (nextOffset > 0) params.set("offset", String(nextOffset));
+    router.replace(`/search?${params.toString()}`);
+  }
 
   return (
     <div className="min-h-screen w-full bg-body">
-      {/* Header section with brand backdrop */}
-      <section className="relative overflow-hidden border-b border-stone-200 bg-surface py-16 sm:py-20">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 90% 30%, rgba(0,98,155,0.7) 0%, transparent 45%), linear-gradient(135deg, transparent 60%, rgba(0,181,226,0.3) 100%)",
-          }}
-        />
-        <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-ieee-blue sm:text-sm">
-            DISCOVERY &amp; ARCHIVES
-          </p>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl lg:text-6xl">
-            Search IEEE NCIT
-          </h1>
-          <div className="mx-auto my-6 h-1 w-20 rounded bg-ieee-blue" />
-          <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-            Search our branch catalog for upcoming technical workshops, hackathons, research articles, and student leadership profiles.
-          </p>
-
-          {/* Search Bar Input Form */}
-          <form onSubmit={handleFormSubmit} className="mt-8 flex items-center justify-center">
-            <div className="relative w-full max-w-2xl">
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
-                <Search className="h-5 w-5" />
-              </div>
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search events, articles, officers..."
-                className="w-full rounded-2xl border-2 border-stone-300 bg-white py-3.5 pl-12 pr-28 text-base text-ieee-navy placeholder:text-slate-500 shadow-sm transition-all focus:border-ieee-blue focus:outline-none focus:ring-4 focus:ring-ieee-cyan/20"
-                autoFocus
-              />
-              <div className="absolute inset-y-0 right-2 flex items-center gap-1.5">
-                {query ? (
-                  <button
-                    type="button"
-                    onClick={handleClear}
-                    className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-600 transition-colors"
-                    aria-label="Clear search input"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                ) : null}
-                <Button
-                  type="submit"
-                  size="sm"
-                  variant="primary"
-                  loading={loading}
-                  className="rounded-xl px-4 py-2"
-                >
-                  Search
-                </Button>
-              </div>
-            </div>
-          </form>
-
-          {/* Quick Suggestions */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Suggestions:
-            </span>
-            {QUICK_SEARCH_SUGGESTIONS.map((tag) => (
+      <PageIntro
+        eyebrow="Search the branch site"
+        title="Search IEEE NCIT"
+        description="Find events, articles, and branch team profiles."
+      >
+        <form onSubmit={handleFormSubmit} className="flex max-w-2xl flex-col gap-2 sm:flex-row">
+          <div className="relative min-w-0 flex-1">
+            <label htmlFor="site-search" className="sr-only">
+              Search events, articles, and officers
+            </label>
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-site-muted" />
+            <input
+              id="site-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              maxLength={100}
+              placeholder="Events, articles, officers..."
+              className="h-12 w-full rounded-md border border-site-line bg-site-canvas pl-11 pr-10 text-base text-site-ink placeholder:text-site-muted focus:border-site-brand focus:outline-none focus:ring-2 focus:ring-site-accent/30"
+            />
+            {query ? (
               <button
-                key={tag}
                 type="button"
-                onClick={() => handleQuickSearch(tag)}
-                className="rounded-full border border-stone-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-xs transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue"
+                onClick={handleClear}
+                className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-site-muted hover:bg-site-tint hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent"
+                aria-label="Clear search"
               >
-                {tag}
+                <X className="h-4 w-4" />
               </button>
-            ))}
+            ) : null}
           </div>
+          <Button type="submit" size="lg" variant="primary" loading={loading} className="shrink-0">
+            Search
+          </Button>
+        </form>
+
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="text-sm font-semibold text-site-muted">Popular searches</span>
+          {QUICK_SEARCH_SUGGESTIONS.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              onClick={() => handleQuickSearch(tag)}
+              className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-site-brand underline decoration-site-line underline-offset-4 hover:decoration-site-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent"
+            >
+              {tag}
+            </button>
+          ))}
         </div>
-      </section>
+      </PageIntro>
 
       {/* Main Results Container */}
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
         {/* Filter Pills if searched or having query */}
         {searched && (
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-site-line pb-4">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => handleTypeFilter("all")}
-                className={`rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
+                aria-pressed={activeType === "all"}
+                className={`min-h-11 cursor-pointer border-b-2 px-2 pb-2 text-sm font-semibold transition-colors ${
                   activeType === "all"
-                    ? "bg-ieee-blue text-white shadow-xs"
-                    : "border border-stone-200 bg-white text-slate-600 hover:border-ieee-blue hover:text-ieee-navy"
+                    ? "border-site-brand text-site-ink"
+                    : "border-transparent text-site-muted hover:text-site-ink"
                 }`}
               >
-                All ({results.length})
+                All
               </button>
               <button
                 type="button"
                 onClick={() => handleTypeFilter("events")}
-                className={`rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
+                aria-pressed={activeType === "events"}
+                className={`min-h-11 cursor-pointer border-b-2 px-2 pb-2 text-sm font-semibold transition-colors ${
                   activeType === "events"
-                    ? "bg-ieee-blue text-white shadow-xs"
-                    : "border border-stone-200 bg-white text-slate-600 hover:border-ieee-blue hover:text-ieee-navy"
+                    ? "border-site-brand text-site-ink"
+                    : "border-transparent text-site-muted hover:text-site-ink"
                 }`}
               >
-                Events ({eventCount})
+                Events
               </button>
               <button
                 type="button"
                 onClick={() => handleTypeFilter("posts")}
-                className={`rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
+                aria-pressed={activeType === "posts"}
+                className={`min-h-11 cursor-pointer border-b-2 px-2 pb-2 text-sm font-semibold transition-colors ${
                   activeType === "posts"
-                    ? "bg-ieee-blue text-white shadow-xs"
-                    : "border border-stone-200 bg-white text-slate-600 hover:border-ieee-blue hover:text-ieee-navy"
+                    ? "border-site-brand text-site-ink"
+                    : "border-transparent text-site-muted hover:text-site-ink"
                 }`}
               >
-                Articles ({postCount})
+                Articles
               </button>
               <button
                 type="button"
                 onClick={() => handleTypeFilter("members")}
-                className={`rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
+                aria-pressed={activeType === "members"}
+                className={`min-h-11 cursor-pointer border-b-2 px-2 pb-2 text-sm font-semibold transition-colors ${
                   activeType === "members"
-                    ? "bg-ieee-blue text-white shadow-xs"
-                    : "border border-stone-200 bg-white text-slate-600 hover:border-ieee-blue hover:text-ieee-navy"
+                    ? "border-site-brand text-site-ink"
+                    : "border-transparent text-site-muted hover:text-site-ink"
                 }`}
               >
-                Team ({memberCount})
+                Team
               </button>
             </div>
 
-            <p className="font-mono text-xs font-semibold text-slate-500">
-              Showing {displayedResults.length} matching result{displayedResults.length !== 1 ? "s" : ""}
+            <p className="text-sm text-site-muted" aria-live="polite">
+              {total === 0
+                ? "No matching results"
+                : `Showing ${offset + 1}–${offset + displayedResults.length} of ${total} results`}
             </p>
           </div>
         )}
 
         {/* Empty State when searched with no results */}
-        {searched && !loading && displayedResults.length === 0 && (
-          <div className="mx-auto max-w-lg rounded-2xl border border-stone-200 bg-white p-10 text-center shadow-xs">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
-              <Search className="h-7 w-7" />
-            </div>
-            <h2 className="mt-4 font-display text-xl font-bold text-ieee-navy">
+        {searched && searchError && !loading && (
+          <div role="alert" className="border-y border-status-danger-line py-10">
+            <h2 className="font-display text-xl font-bold text-site-ink">Search is temporarily unavailable</h2>
+            <p className="mt-2 max-w-2xl text-base text-site-muted">
+              Your search was not completed. Try again in a moment.
+            </p>
+            <Button
+              variant="outline"
+              className="mt-5"
+              onClick={() => executeSearch(query.trim(), activeType, offset)}
+            >
+              Try search again
+            </Button>
+          </div>
+        )}
+
+        {searched && !searchError && !loading && displayedResults.length === 0 && (
+          <div className="border-y border-site-line py-10">
+            <Search aria-hidden="true" className="mb-3 h-7 w-7 text-site-brand" />
+            <h2 className="font-display text-xl font-bold text-site-ink">
               No results found
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 max-w-2xl text-base text-site-muted">
               We couldn&apos;t find anything matching &ldquo;<span className="font-semibold text-ieee-navy">{query}</span>&rdquo;. Check your spelling or try broader keywords.
             </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <div className="mt-5 flex flex-wrap gap-3">
               <Button variant="outline" size="sm" onClick={handleClear}>
                 Reset Search
               </Button>
@@ -281,117 +306,95 @@ function SearchContent() {
 
         {/* Pre-Search State */}
         {!searched && (
-          <div className="grid gap-6 sm:grid-cols-3">
-            <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs hover:border-ieee-blue/40 transition-colors">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-ieee-blue">
-                <Calendar className="h-6 w-6" />
+          <div className="grid divide-y divide-site-line border-y border-site-line sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+            <article className="py-5 sm:px-5 sm:first:pl-0">
+              <div className="flex items-center gap-2.5 text-site-brand">
+                <Calendar aria-hidden="true" className="h-5 w-5" />
+                <h2 className="font-display text-lg font-bold text-site-ink">Events and workshops</h2>
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-ieee-navy">
-                Events &amp; Hackathons
-              </h3>
-              <p className="mt-1 text-sm text-slate-600">
-                Explore IEEEXtreme marathons, AI workshops, and university bootcamps.
-              </p>
-              <Link
-                href="/events"
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-ieee-blue hover:text-ieee-navy"
-              >
-                <span>View calendar</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+              <p className="mt-2 text-base text-site-muted">Browse upcoming events and past branch activities.</p>
+              <Link href="/events" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-site-brand hover:underline">
+                Browse events <ArrowRight className="h-4 w-4" />
               </Link>
-            </div>
+            </article>
 
-            <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs hover:border-ieee-blue/40 transition-colors">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-ieee-blue">
-                <BookOpen className="h-6 w-6" />
+            <article className="py-5 sm:px-5">
+              <div className="flex items-center gap-2.5 text-site-brand">
+                <BookOpen aria-hidden="true" className="h-5 w-5" />
+                <h2 className="font-display text-lg font-bold text-site-ink">Articles</h2>
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-ieee-navy">
-                Technical Articles
-              </h3>
-              <p className="mt-1 text-sm text-slate-600">
-                Read peer insights on quantum algorithms, robotics, and cloud engineering.
-              </p>
-              <Link
-                href="/blog"
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-ieee-blue hover:text-ieee-navy"
-              >
-                <span>Browse articles</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+              <p className="mt-2 text-base text-site-muted">Read articles and project reports published by the branch.</p>
+              <Link href="/blog" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-site-brand hover:underline">
+                Browse articles <ArrowRight className="h-4 w-4" />
               </Link>
-            </div>
+            </article>
 
-            <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs hover:border-ieee-blue/40 transition-colors">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-ieee-blue">
-                <User className="h-6 w-6" />
+            <article className="py-5 sm:px-5 sm:last:pr-0">
+              <div className="flex items-center gap-2.5 text-site-brand">
+                <User aria-hidden="true" className="h-5 w-5" />
+                <h2 className="font-display text-lg font-bold text-site-ink">Branch team</h2>
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-ieee-navy">
-                Branch Leadership
-              </h3>
-              <p className="mt-1 text-sm text-slate-600">
-                Meet student chairs, advisors, and executive committee coordinators.
-              </p>
-              <Link
-                href="/team"
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-ieee-blue hover:text-ieee-navy"
-              >
-                <span>Meet the team</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+              <p className="mt-2 text-base text-site-muted">Find current officers and branch coordinators.</p>
+              <Link href="/team" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-site-brand hover:underline">
+                Meet the team <ArrowRight className="h-4 w-4" />
               </Link>
-            </div>
+            </article>
+
+            <article className="py-5 sm:px-5 lg:pr-0">
+              <div className="flex items-center gap-2.5 text-site-brand">
+                <GraduationCap aria-hidden="true" className="h-5 w-5" />
+                <h2 className="font-display text-lg font-bold text-site-ink">IEEE membership</h2>
+              </div>
+              <p className="mt-2 text-base text-site-muted">Check student membership steps, eligibility, and current dues.</p>
+              <Link href="/membership" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-site-brand hover:underline">
+                Membership guide <ArrowRight className="h-4 w-4" />
+              </Link>
+            </article>
           </div>
         )}
 
         {/* Results List */}
         {displayedResults.length > 0 && (
-          <div className="space-y-4">
+          <div className="divide-y divide-site-line border-y border-site-line">
             {displayedResults.map((item) => (
               <Link
                 key={`${item.type}-${item.id}`}
                 href={item.url}
-                className="group block rounded-2xl border border-stone-200 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-ieee-blue/50 hover:shadow-md"
+                className="group block py-5 transition-colors hover:bg-site-tint/40 sm:py-6"
               >
                 <div className="flex items-start gap-4 sm:gap-5">
                   {/* Thumbnail / Avatar */}
-                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-stone-100 bg-slate-100 sm:h-24 sm:w-24">
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md bg-site-tint sm:h-20 sm:w-20">
                     {item.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={item.image}
                         alt={item.title}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="h-full w-full object-cover"
                       />
                     ) : item.type === "event" ? (
-                      <div className="flex h-full w-full items-center justify-center bg-brand-50 text-ieee-blue">
+                      <div className="flex h-full w-full items-center justify-center text-site-brand">
                         <Calendar className="h-8 w-8" />
                       </div>
-                    ) : item.type === "post" ? (
-                      <div className="flex h-full w-full items-center justify-center bg-brand-50 text-ieee-blue">
+                    ) : item.type === "post" || item.type === "page" ? (
+                      <div className="flex h-full w-full items-center justify-center text-site-brand">
                         <BookOpen className="h-8 w-8" />
                       </div>
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-50 to-brand-100 font-display text-2xl font-bold text-ieee-blue">
-                        {item.title.charAt(0)}
+                      <div className="flex h-full w-full items-center justify-center text-site-muted">
+                        <User className="h-7 w-7" />
                       </div>
                     )}
                   </div>
 
                   {/* Body Content */}
                   <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`rounded-md px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${
-                          item.type === "event"
-                            ? "bg-brand-50 text-brand-700"
-                            : item.type === "post"
-                            ? "bg-cyan-50 text-cyan-800"
-                            : "bg-stone-100 text-stone-700"
-                        }`}
-                      >
-                        {item.badge || item.type}
-                      </span>
+                    <div className="flex flex-wrap items-center gap-x-2 text-sm font-semibold text-site-brand">
+                      <span>{item.badge || item.type}</span>
                       {item.date ? (
-                        <span className="font-mono text-xs text-slate-500">
+                        <span className="text-sm font-normal text-site-muted">
                           {new Date(item.date).toLocaleDateString("en-US", {
+                            timeZone: "Asia/Kathmandu",
                             month: "short",
                             day: "numeric",
                             year: "numeric",
@@ -400,16 +403,24 @@ function SearchContent() {
                       ) : null}
                     </div>
 
-                    <h2 className="font-display text-lg font-bold text-ieee-navy transition-colors group-hover:text-ieee-blue sm:text-xl">
+                    <h2 className="font-display text-lg font-bold text-site-ink transition-colors group-hover:text-site-brand sm:text-xl">
                       {item.title}
                     </h2>
 
-                    <p className="line-clamp-2 text-sm leading-relaxed text-slate-600">
+                    <p className="line-clamp-2 text-base leading-relaxed text-site-muted">
                       {item.description}
                     </p>
 
-                    <div className="pt-1 flex items-center gap-1.5 text-xs font-bold text-ieee-blue group-hover:underline">
-                      <span>View {item.type === "event" ? "event details" : item.type === "post" ? "full article" : "profile"}</span>
+                    <div className="pt-1 flex items-center gap-1.5 text-sm font-semibold text-site-brand group-hover:underline">
+                      <span>
+                        {item.type === "event"
+                          ? "View event details"
+                          : item.type === "post"
+                            ? "Read article"
+                            : item.type === "page"
+                              ? "Open guide"
+                              : "View team section"}
+                      </span>
                       <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                     </div>
                   </div>
@@ -418,6 +429,28 @@ function SearchContent() {
             ))}
           </div>
         )}
+
+        {displayedResults.length > 0 && total > PAGE_SIZE ? (
+          <nav aria-label="Search result pages" className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-site-line pt-4">
+            <Button
+              variant="outline"
+              disabled={offset === 0 || loading}
+              onClick={() => changePage(Math.max(offset - PAGE_SIZE, 0))}
+            >
+              Previous results
+            </Button>
+            <span className="text-sm text-site-muted">
+              Page {Math.floor(offset / PAGE_SIZE) + 1} of {Math.ceil(total / PAGE_SIZE)}
+            </span>
+            <Button
+              variant="outline"
+              disabled={offset + displayedResults.length >= total || loading}
+              onClick={() => changePage(offset + PAGE_SIZE)}
+            >
+              Next results
+            </Button>
+          </nav>
+        ) : null}
       </div>
     </div>
   );

@@ -172,7 +172,7 @@ export default async function EditTeamMemberPage({ params, searchParams }: Props
                 value="true"
                 defaultChecked={member?.isActive ?? true}
                 id="isActive"
-                className="cursor-pointer rounded border-[var(--dash-border)] text-ieee-blue focus:ring-ieee-cyan"
+                className="cursor-pointer rounded border-dash-border text-ieee-blue focus:ring-ieee-cyan"
               />
               <label htmlFor="isActive" className="cursor-pointer text-sm text-ieee-navy">
                 Active on public site
@@ -211,7 +211,7 @@ export default async function EditTeamMemberPage({ params, searchParams }: Props
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className={sectionTitle}>Danger zone</h2>
-              <p className="mt-1 text-sm text-slate-500">Permanently remove this team member.</p>
+              <p className="mt-1 text-sm text-site-muted">Permanently remove this team member.</p>
             </div>
             <DashboardActionButton
               action={deleteTeamMember.bind(null, member!.id)}

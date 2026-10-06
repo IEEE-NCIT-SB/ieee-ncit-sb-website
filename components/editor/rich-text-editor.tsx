@@ -117,7 +117,7 @@ export function RichTextEditor({ content, onChange, placeholder }: RichTextEdito
         "h-8 w-8 p-0",
         active
           ? "bg-ieee-blue text-white shadow-xs"
-          : "text-slate-600 hover:bg-white hover:text-ieee-navy",
+          : "text-site-muted hover:bg-white hover:text-ieee-navy",
       )}
     >
       {children}
@@ -125,9 +125,9 @@ export function RichTextEditor({ content, onChange, placeholder }: RichTextEdito
   );
 
   return (
-    <div className="rounded-lg border border-[var(--dash-border,#d8dee6)] bg-white">
-      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--dash-border,#d8dee6)] bg-[var(--dash-muted,#eef2f6)] px-2 py-1.5">
-        <div className="flex rounded-lg border border-[var(--dash-border,#d8dee6)] bg-white p-0.5">
+    <div className="rounded-lg border border-dash-border bg-white">
+      <div className="flex flex-wrap items-center gap-2 border-b border-dash-border bg-dash-muted px-2 py-1.5">
+        <div className="flex rounded-lg border border-dash-border bg-white p-0.5">
           <button
             type="button"
             onClick={() => switchMode("rich")}
@@ -135,7 +135,7 @@ export function RichTextEditor({ content, onChange, placeholder }: RichTextEdito
               "cursor-pointer rounded-md px-2.5 py-1 text-sm font-semibold transition-colors",
               mode === "rich"
                 ? "bg-ieee-blue text-white"
-                : "text-slate-600 hover:bg-brand-50 hover:text-ieee-navy",
+                : "text-site-muted hover:bg-brand-50 hover:text-ieee-navy",
             )}
           >
             Rich text
@@ -147,7 +147,7 @@ export function RichTextEditor({ content, onChange, placeholder }: RichTextEdito
               "cursor-pointer rounded-md px-2.5 py-1 text-sm font-semibold transition-colors",
               mode === "markdown"
                 ? "bg-ieee-blue text-white"
-                : "text-slate-600 hover:bg-brand-50 hover:text-ieee-navy",
+                : "text-site-muted hover:bg-brand-50 hover:text-ieee-navy",
             )}
           >
             Markdown
@@ -177,7 +177,7 @@ export function RichTextEditor({ content, onChange, placeholder }: RichTextEdito
             >
               <UnderlineIcon className="h-4 w-4" />
             </ToolbarButton>
-            <div className="mx-1 h-4 w-[1px] bg-slate-300" />
+            <div className="mx-1 h-4 w-[1px] bg-site-line" />
             <ToolbarButton
               onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
               active={editor.isActive("heading", { level: 2 })}
@@ -192,7 +192,7 @@ export function RichTextEditor({ content, onChange, placeholder }: RichTextEdito
             >
               <Heading3 className="h-4 w-4" />
             </ToolbarButton>
-            <div className="mx-1 h-4 w-[1px] bg-slate-300" />
+            <div className="mx-1 h-4 w-[1px] bg-site-line" />
             <ToolbarButton
               onClick={() => editor.chain().focus().toggleBulletList().run()}
               active={editor.isActive("bulletList")}
@@ -223,7 +223,7 @@ export function RichTextEditor({ content, onChange, placeholder }: RichTextEdito
             </ToolbarButton>
           </div>
         ) : (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-site-muted">
             GFM Markdown — headings, lists, links, code fences
           </p>
         )}
@@ -240,7 +240,7 @@ export function RichTextEditor({ content, onChange, placeholder }: RichTextEdito
             onChange(next);
           }}
           placeholder={placeholder || "Write Markdown…"}
-          className="min-h-[240px] w-full resize-y bg-white px-3 py-2 font-mono text-sm leading-relaxed text-ieee-navy outline-none placeholder:text-slate-500 focus:ring-0"
+          className="min-h-[240px] w-full resize-y bg-white px-3 py-2 font-mono text-sm leading-relaxed text-ieee-navy outline-none placeholder:text-site-muted focus:ring-0"
           spellCheck
         />
       )}

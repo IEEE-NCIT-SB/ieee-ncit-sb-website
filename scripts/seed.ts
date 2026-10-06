@@ -206,7 +206,8 @@ async function seed() {
   const sevenMonthsAgo = new Date();
   sevenMonthsAgo.setMonth(sevenMonthsAgo.getMonth() - 7);
 
-  // Reset & reseed events dataset with photo galleries and cover images
+  // Seed examples stay in drafts until an officer verifies dates, details, and images.
+  // Reset & reseed event examples with cover images
   await db.delete(schema.eventAttendees);
   await db.delete(schema.events);
   await db
@@ -216,11 +217,11 @@ async function seed() {
         title: "NCIT Tech Summit & Speaker Series 2026",
         slug: "ncit-tech-summit-2026",
         description:
-          "<p>Join us for an inspiring session featuring keynote speakers on Artificial Intelligence, Quantum Computing, and global IEEE engineering standards. Network with industry leaders, faculty researchers, and student innovators across Nepal.</p>",
+          "<p>Talks and demonstrations on computing and engineering, hosted by the IEEE NCIT Student Branch.</p>",
         shortDescription:
-          "Annual flagship summit featuring international keynote speakers, student research symposium, and technological demonstrations.",
+          "Talks and demonstrations on computing and engineering.",
         category: "seminar",
-        status: "published",
+        status: "draft",
         startDate: inOneMonth,
         venue: "NCIT Main Auditorium, Balkumari",
         isOnline: false,
@@ -229,14 +230,14 @@ async function seed() {
         createdBy: authorId,
       },
       {
-        title: "IEEEXtreme 20.0 24-Hour Competitive Programming Bootcamp",
+        title: "IEEE Xtreme Preparation Session",
         slug: "ieeextreme-20-bootcamp",
         description:
-          "<p>Prepare for the world-renowned IEEEXtreme virtual programming marathon! Our branch is conducting an intensive preparatory bootcamp covering dynamic programming, graph algorithms, time complexity optimization, and team strategies.</p>",
+          "<p>Practice algorithms and team problem-solving ahead of the IEEE Xtreme programming competition.</p>",
         shortDescription:
-          "24-hour intensive coding bootcamp designed to prepare student squads for the annual global IEEEXtreme competition.",
+          "A practice session for students preparing for IEEE Xtreme.",
         category: "competition",
-        status: "published",
+        status: "draft",
         startDate: inTwoWeeks,
         venue: "NCIT Computer Lab 4 & Virtual Hybrid",
         isOnline: false,
@@ -248,11 +249,11 @@ async function seed() {
         title: "IEEE Women in Engineering: Tech Leadership Symposium",
         slug: "wie-leadership-symposium-2026",
         description:
-          "<p>Organized by the IEEE NCIT WIE Affinity Group, this symposium brings together prominent women leaders, software engineers, and researchers to share insights on overcoming career barriers and driving technological breakthroughs.</p>",
+          "<p>A student event about technical careers and leadership, organized by the IEEE NCIT Women in Engineering group.</p>",
         shortDescription:
-          "A day of empowerment, tech talks, panel discussions, and career mentorship led by inspiring women in STEM.",
+          "Talks and discussion about engineering careers and leadership.",
         category: "workshop",
-        status: "published",
+        status: "draft",
         startDate: inThreeWeeks,
         venue: "Seminar Hall 2, NCIT Campus",
         isOnline: false,
@@ -261,14 +262,14 @@ async function seed() {
         createdBy: authorId,
       },
       {
-        title: "Hands-on IoT & Embedded Systems Workshop with ESP32",
+        title: "Build an IoT Sensor with ESP32",
         slug: "iot-embedded-systems-workshop",
         description:
-          "<p>Participants designed, built, and programmed wireless sensor nodes using ESP32 microcontrollers, MQTT telemetry, and cloud dashboards. Over 45 students successfully built IoT environmental monitors.</p>",
+          "<p>An introductory workshop on microcontrollers, sensors, and sending data from an ESP32 board.</p>",
         shortDescription:
-          "Practical three-day hardware bootcamp building connected sensor devices with telemetry streaming.",
+          "An introduction to ESP32, sensors, and connected devices.",
         category: "workshop",
-        status: "published",
+        status: "draft",
         startDate: threeMonthsAgo,
         venue: "NCIT Electronics & Hardware Lab",
         isOnline: false,
@@ -286,11 +287,11 @@ async function seed() {
         title: "Regional Autonomous Robotics Challenge 2025",
         slug: "robotics-challenge-2025",
         description:
-          "<p>An exhilarating inter-college robotics tournament testing line-following precision, obstacle navigation, and autonomous path planning. NCIT teams competed against peers from across Region 10.</p>",
+          "<p>Student teams worked on robotics challenges involving line following, obstacle navigation, and path planning.</p>",
         shortDescription:
-          "Inter-college robotics tournament featuring high-speed autonomous line-follower and maze solver rovers.",
+          "Robotics challenges in navigation and path planning.",
         category: "competition",
-        status: "published",
+        status: "draft",
         startDate: fiveMonthsAgo,
         venue: "NCIT Central Arena & Basketball Court",
         isOnline: false,
@@ -305,14 +306,14 @@ async function seed() {
         createdBy: authorId,
       },
       {
-        title: "Introduction to Open Source, Git & IEEE Standards",
+        title: "Getting Started with Git and Open Source",
         slug: "git-open-source-ieee-standards",
         description:
-          "<p>A foundational technical session breaking down IEEE 802 network architectures, Git version control best practices, and effective contributions to global open-source software repositories.</p>",
+          "<p>A practical introduction to version control, Git workflows, and contributing to open-source projects.</p>",
         shortDescription:
-          "Hands-on workshop introducing GitHub collaboration, reproducible development workflows, and standard protocols.",
+          "Learn basic Git workflows and how to contribute to open source.",
         category: "workshop",
-        status: "published",
+        status: "draft",
         startDate: sevenMonthsAgo,
         venue: "NCIT Computer Center",
         isOnline: false,
@@ -328,7 +329,7 @@ async function seed() {
       },
     ])
     .onConflictDoNothing();
-  console.log("Seeded 6 comprehensive events (3 upcoming, 3 completed with photo galleries)");
+  console.log("Seeded six event examples as drafts for officer review.");
 
   // Reset & reseed technical posts
   await db.delete(schema.postTags);
@@ -337,109 +338,99 @@ async function seed() {
     .insert(schema.posts)
     .values([
       {
-        title: "Navigating the Quantum Computing Frontier: A Student Perspective",
+        title: "Getting Started with Quantum Computing",
         slug: "quantum-computing-frontier",
         coverImage: "/images/blog/quantum-computing-frontier.svg",
         content: `
-<h2>The Shift from Theoretical Physics to Real Qubits</h2>
-<p>Quantum computing has officially transitioned from theoretical laboratory experiments into accessible developer environments. With tools like IBM Qiskit and Google Cirq, undergraduate students can now write and simulate quantum circuits directly from Python notebooks.</p>
+<h2>What makes quantum computing different?</h2>
+<p>Quantum computers use quantum states to process information. Current systems are specialized and limited; they are not a faster replacement for everyday computers.</p>
 
-<h3>Understanding Superposition & Entanglement</h3>
-<p>Unlike classical bits that are constrained to deterministic states of 0 or 1, quantum bits (qubits) exploit quantum superposition. When combined with quantum entanglement, quantum algorithms can evaluate complex solution spaces exponentially faster for specific problems like integer factorization and molecular simulations.</p>
+<h3>How to start learning</h3>
+<p>Students can begin with basic linear algebra and quantum concepts, then use educational simulators to build and test simple circuits.</p>
 
-<blockquote>"Quantum computing will not replace classical computers—it will augment them for computational spaces where classical architectures face physical thermodynamic ceilings."</blockquote>
-
-<h3>Getting Started with Open Tools</h3>
 <ul>
-  <li>Install Python and initialize Qiskit: <code>pip install qiskit</code></li>
-  <li>Experiment with the Bell state circuit to observe entanglement principles.</li>
-  <li>Read peer-reviewed quantum articles on the IEEE Xplore Digital Library.</li>
+  <li>Learn how qubits, gates, and measurement work.</li>
+  <li>Run a small circuit in a simulator.</li>
+  <li>Compare the result with a classical approach.</li>
 </ul>
         `,
         excerpt:
-          "A student perspective on the practical reality of quantum computing, cloud simulators, and how undergraduates can start coding quantum circuits today.",
-        status: "published",
+          "A short introduction to quantum circuits, simulators, and what students can learn first.",
+        status: "draft",
         publishedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
         authorId,
       },
       {
-        title: "How We Prepared for IEEEXtreme 19.0 and Placed in Regional Top 3",
+        title: "Preparing for IEEE Xtreme as a Team",
         slug: "ieeextreme-19-top-placement-journey",
         coverImage: "/images/blog/ieeextreme-podium-journey.svg",
         content: `
-<h2>24 Hours of Continuous Code, Caffeine, and Algorithmic Grit</h2>
-<p>IEEEXtreme is one of the most grueling competitive programming contests on earth. For 24 unbroken hours, student proctoring teams around the globe tackle mathematical, graph-theoretical, and dynamic programming challenges under intense time constraints.</p>
+<h2>Practice before competition day</h2>
+<p>IEEE Xtreme is a timed programming competition for student teams. Reviewing algorithms and practicing with a time limit can help a team work more confidently.</p>
 
-<h3>Team Strategy & Division of Work</h3>
-<p>Our squad, NCITCoders, adopted a disciplined rotation protocol:</p>
+<h3>Plan how to work together</h3>
+<p>Before competing, agree on how to read problems, divide work, test solutions, and ask a teammate to review an approach.</p>
 <ol>
-  <li><strong>First 6 Hours:</strong> Rapid triage of low-hanging problems to secure early milestone leaderboard points.</li>
-  <li><strong>Middle 12 Hours:</strong> Deep mathematical modeling on medium and hard graph problems, rotating 45-minute rest breaks.</li>
-  <li><strong>Final 6 Hours:</strong> Edge case testing, optimizing big-O asymptotic complexity, and submitting non-trivial solutions.</li>
+  <li>Review core data structures and algorithms.</li>
+  <li>Practice with past problems and a timer.</li>
+  <li>Discuss trade-offs and edge cases as a team.</li>
 </ol>
-
-<h3>Key Takeaways for Future Competitors</h3>
-<p>Clean code and modular testing setups in C++ and Python are essential. Most importantly, trust your teammates and avoid getting stuck on a single challenge for more than 40 minutes without switching perspective.</p>
         `,
         excerpt:
-          "Behind the scenes of our 24-hour virtual programming marathon: the training routine, rotation tactics, and algorithmic breakthroughs that led NCIT to the regional podium.",
-        status: "published",
+          "Practical ways to prepare, divide work, and review solutions before a team programming contest.",
+        status: "draft",
         publishedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
         authorId,
       },
       {
-        title: "Building Resilient IoT Sensor Mesh Networks for Kathmandu Schools",
+        title: "Getting Started with an IoT Sensor Project",
         slug: "iot-sensor-mesh-kathmandu-schools",
         coverImage: "/images/blog/iot-air-quality-mesh.svg",
         content: `
-<h2>Humanitarian Engineering in Practice</h2>
-<p>Funded by an IEEE SIGHT project grant, our student engineering team designed and deployed low-cost air quality telemetry nodes across secondary school classrooms in Lalitpur and Kathmandu.</p>
+<h2>Start with one sensor</h2>
+<p>An IoT project can combine a sensor, a microcontroller, and a way to read or display measurements. A small prototype is a useful place to learn how these parts work together.</p>
 
-<h3>Hardware Architecture</h3>
-<p>Each node utilizes an ESP32 microcontroller interfaced with optical particulate sensors (PM2.5 / PM10), temperature/humidity probes, and an OLED telemetry screen. By employing ESP-NOW mesh routing, sensor readings hop reliably between classrooms even during local Wi-Fi router dropouts.</p>
+<h3>Build in steps</h3>
+<p>Begin with a sensor reading, check that the values are sensible, then decide how to store or display them. Add network communication after the basic circuit works.</p>
 
-<h3>Data for Public Health Awareness</h3>
-<p>The collected metrics stream to an open-source dashboard, empowering teachers and students to monitor classroom ventilation in real time. This exemplifies the IEEE motto: <em>Advancing Technology for Humanity</em>.</p>
+<p>Document the wiring, code, and limitations so another student can repeat the experiment.</p>
         `,
         excerpt:
-          "How IEEE NCIT student volunteers engineered a decentralized mesh network of environmental sensors to monitor air quality in local classrooms.",
-        status: "published",
+          "A simple way to approach a sensor, microcontroller, and data display project.",
+        status: "draft",
         publishedAt: new Date(Date.now() - 22 * 24 * 60 * 60 * 1000),
         authorId,
       },
       {
-        title: "Women in STEM: Fostering Equal Engineering Horizons at NCIT",
+        title: "Women in Engineering at NCIT",
         slug: "women-in-stem-ncit-horizons",
         coverImage: "/images/blog/wie-stem-horizons.svg",
         content: `
-<h2>Building Bridges for Women Technologists</h2>
-<p>The IEEE Women in Engineering (WIE) Affinity Group at NCIT is dedicated to encouraging female students in software engineering, electrical engineering, and computing technologies.</p>
+<h2>Connect through Women in Engineering</h2>
+<p>The IEEE Women in Engineering affinity group connects students interested in engineering and technology.</p>
 
-<h3>Mentorship & Career Bootcamps</h3>
-<p>From resume review clinics to code-pairing workshops, WIE NCIT creates safe, supportive spaces where junior female students can build confidence, tackle challenging technical topics, and connect with successful female industry mentors.</p>
-
-<p>Every woman who steps into an engineering classroom belongs there. Our mission is to make sure she has the community and resources to lead.</p>
+<p>Activities can include technical discussions, peer connections, and conversations about engineering careers. Check the branch events page for current activities.</p>
         `,
         excerpt:
-          "Reflections on the initiatives, mentorship pods, and networking sessions driven by the IEEE NCIT Women in Engineering Affinity Group.",
-        status: "published",
+          "Learn about the IEEE Women in Engineering group and find current branch activities.",
+        status: "draft",
         publishedAt: new Date(Date.now() - 35 * 24 * 60 * 60 * 1000),
         authorId,
       },
       {
-        title: "Demystifying IEEE Standards: Why 802.11 and 802.3 Matter in Modern Networks",
+        title: "How IEEE Standards Support Networks",
         slug: "demystifying-ieee-standards-networking",
         coverImage: "/images/blog/ieee-standards-networking.svg",
         content: `
-<h2>The Invisible Protocols Powering the Modern Internet</h2>
-<p>Every time you connect your phone to campus Wi-Fi or plug an Ethernet cable into an engineering workstation, you are relying on IEEE 802 standards crafted by thousands of engineers over decades.</p>
+<h2>Shared rules help devices communicate</h2>
+<p>IEEE 802 standards describe parts of wired and wireless networking. Shared specifications help equipment from different vendors communicate reliably.</p>
 
-<h3>From IEEE 802.3 Ethernet to 802.11be Wi-Fi 7</h3>
-<p>Without interoperable IEEE standards, hardware from different vendors could never communicate reliably. Understanding how standard bodies establish framing, collision avoidance, channel bonding, and frequency spectrum allocation is foundational for every networking and telecommunications engineer.</p>
+<h3>Where to learn more</h3>
+<p>Students can use IEEE Xplore and IEEE standards resources to read about network protocols and how they are developed.</p>
         `,
         excerpt:
-          "An engineering exploration into how IEEE 802 working groups standardize communication protocols from copper cables to gigabit wireless mesh.",
-        status: "published",
+          "A concise look at how shared IEEE specifications support wired and wireless networks.",
+        status: "draft",
         publishedAt: new Date(Date.now() - 50 * 24 * 60 * 60 * 1000),
         authorId,
       },
@@ -447,7 +438,7 @@ async function seed() {
     .onConflictDoNothing()
     .returning();
 
-  console.log("Seeded 5 comprehensive technical articles");
+  console.log("Seeded five article examples as drafts for officer review.");
 
   // Tags
   const tagRows = [
@@ -537,10 +528,16 @@ async function seed() {
   if (footerMenu) {
     await db.insert(schema.menuItems).values([
       { menuId: footerMenu.id, label: "About Us", href: "/about", displayOrder: 0 },
-      { menuId: footerMenu.id, label: "Membership", href: "/membership", displayOrder: 1 },
-      { menuId: footerMenu.id, label: "Executive Team", href: "/team", displayOrder: 2 },
-      { menuId: footerMenu.id, label: "Events & Workshops", href: "/events", displayOrder: 3 },
-      { menuId: footerMenu.id, label: "Awards & Honors", href: "/achievements", displayOrder: 4 },
+      { menuId: footerMenu.id, label: "Events & Workshops", href: "/events", displayOrder: 1 },
+      { menuId: footerMenu.id, label: "Student Membership", href: "/membership", displayOrder: 2 },
+      { menuId: footerMenu.id, label: "Executive Committee", href: "/team", displayOrder: 3 },
+      { menuId: footerMenu.id, label: "Awards & Recognition", href: "/achievements", displayOrder: 4 },
+      { menuId: footerMenu.id, label: "Photo Gallery", href: "/gallery", displayOrder: 5 },
+      { menuId: footerMenu.id, label: "Articles & Blog", href: "/blog", displayOrder: 6 },
+      { menuId: footerMenu.id, label: "Contact Us", href: "/contact", displayOrder: 7 },
+      { menuId: footerMenu.id, label: "IEEE Xplore Library", href: "https://ieeexplore.ieee.org", displayOrder: 8, isExternal: true },
+      { menuId: footerMenu.id, label: "IEEE Spectrum", href: "https://spectrum.ieee.org", displayOrder: 9, isExternal: true },
+      { menuId: footerMenu.id, label: "IEEE Collabratec", href: "https://ieee-collabratec.ieee.org", displayOrder: 10, isExternal: true },
     ]);
   }
 
@@ -552,25 +549,11 @@ async function seed() {
       enabled: true,
       displayOrder: 0,
       content: {
-        headline: "Fostering Technical Innovation & Leadership",
+        headline: "Learn and build with IEEE NCIT",
         subheadline:
-          "Welcome to the official IEEE Student Branch at Nepal College of Information Technology (STB98471, Region 10).",
-        primaryCta: { label: "Join Student Branch", href: "/membership" },
-        secondaryCta: { label: "Explore Events", href: "/events" },
-      },
-    },
-    {
-      type: "stats",
-      title: "Stats",
-      enabled: true,
-      displayOrder: 1,
-      content: {
-        items: [
-          { label: "Active Members", value: "140+" },
-          { label: "Events Organized", value: "48+" },
-          { label: "Awards & Honors", value: "10+" },
-          { label: "Years Active", value: "5+" },
-        ],
+          "Workshops, student projects, and IEEE activities at Nepal College of Information Technology.",
+        primaryCta: { label: "Membership guide", href: "/membership" },
+        secondaryCta: { label: "See events", href: "/events" },
       },
     },
     {
@@ -580,9 +563,8 @@ async function seed() {
       displayOrder: 2,
       content: {
         items: [
-          { text: "Membership Drive 2026 is live — register with STB98471!", link: "/membership" },
-          { text: "Registration open for NCIT Tech Summit & Speaker Series 2026", link: "/events/ncit-tech-summit-2026" },
-          { text: "NCITCoders rank in Regional Top 3 at IEEEXtreme 19.0", link: "/achievements" },
+          { text: "Interested in IEEE student membership? See the steps and current dues.", link: "/membership" },
+          { text: "See upcoming talks, workshops, and student activities.", link: "/events" },
         ],
       },
     },
@@ -595,8 +577,8 @@ async function seed() {
       displayOrder: 5,
       content: {
         headline: "Ready to join IEEE NCIT?",
-        body: "Unlock access to IEEE Xplore, global hackathons, research grants, and a worldwide professional alumni network.",
-        cta: { label: "Membership Guide", href: "/membership" },
+        body: "Explore membership options and find out how to take part in IEEE NCIT activities.",
+        cta: { label: "View membership guide", href: "/membership" },
       },
     },
   ]);
@@ -604,15 +586,11 @@ async function seed() {
   await db
     .insert(schema.siteSettings)
     .values([
-      { key: "stat_members", value: "140+" },
-      { key: "stat_events", value: "48+" },
-      { key: "stat_awards", value: "10+" },
-      { key: "stat_years", value: "5+" },
       { key: "contact_email", value: "ieee@ncit.edu.np" },
     ])
     .onConflictDoNothing();
 
-  console.log("Database seeded successfully with all rich mock data!");
+  console.log("Database seeded. Example events and articles remain drafts until an officer verifies them.");
   await queryClient.end();
 }
 

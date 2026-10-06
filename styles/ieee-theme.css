@@ -14,8 +14,10 @@
     /* Interactive / brand — pull from central tokens */
     --color-accent: var(--ieee-blue);
     --color-accent-muted: color-mix(in srgb, var(--ieee-blue) 8%, transparent);
-    --color-on-accent: #ffffff;
+    --color-on-accent: var(--site-canvas);
     --color-text-accent: var(--ieee-blue);
+    --color-text-primary: var(--color-text);
+    --color-text-secondary: var(--color-text-muted);
 
     /* Surfaces */
     --color-background-body: var(--color-bg-body);
@@ -43,8 +45,9 @@
 
     --color-accent: var(--ieee-blue);
     --color-accent-muted: color-mix(in srgb, var(--ieee-blue) 8%, transparent);
-    --color-on-accent: #ffffff;
+    --color-on-accent: var(--site-canvas);
     --color-text-accent: var(--ieee-blue);
+    --color-text-primary: var(--color-text);
 
     --color-background-body: var(--color-bg-body);
     --color-background-surface: var(--color-bg-surface);

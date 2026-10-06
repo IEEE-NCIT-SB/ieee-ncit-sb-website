@@ -2,22 +2,20 @@
 
 import React, { useState } from "react";
 import {
-  Sparkles,
   BookOpen,
   Globe,
   Award,
-  HelpCircle,
   ChevronDown,
   ChevronUp,
-  Check,
   ExternalLink,
   CreditCard,
-  Mail,
-  ShieldCheck,
   GraduationCap,
+  Trophy,
+  UserRound,
 } from "lucide-react";
 import { clubConfig } from "@/config/club.config";
 import { Button } from "@/components/ui/button";
+import { PageIntro } from "@/components/marketing/page-intro";
 
 export default function MembershipPage() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -27,83 +25,83 @@ export default function MembershipPage() {
       icon: BookOpen,
       title: "IEEE Xplore Digital Library",
       description:
-        "Access millions of peer-reviewed papers, transaction journals, and standards at deep student discounts or free institutional access.",
+        "Find journals, conference papers, and standards through IEEE Xplore. Access depends on your membership and institution.",
     },
     {
       icon: Globe,
-      title: "Global Professional Network",
+      title: "IEEE community",
       description:
-        "Connect with 460,000+ engineers, researchers, and tech pioneers across 160 countries through IEEE Collabratec and local events.",
+        "Meet engineers, researchers, and students through local activities and IEEE communities.",
     },
     {
-      icon: Mail,
-      title: "IEEE Google Workspace & Alias",
+      icon: UserRound,
+      title: "IEEE account",
       description:
-        "Gain a prestigious personal @ieee.org email alias powered by Google Workspace with enhanced cloud storage and productivity apps.",
+        "Use your IEEE account to manage your membership and access available IEEE services.",
     },
     {
       icon: Award,
-      title: "Prestigious Scholarships & Grants",
+      title: "Scholarships and grants",
       description:
-        "Qualify for exclusive awards including the Richard E. Merwin Student Scholarship ($1,000), travel grants, and IEEE SIGHT project funding.",
+        "Some IEEE societies and programs offer scholarships, travel support, or project funding. Check each program for current calls and eligibility.",
     },
     {
       icon: GraduationCap,
-      title: "Technical Society Chapters",
+      title: "Technical societies",
       description:
-        "Join specialized societies like IEEE Computer Society, Signal Processing, Robotics & Automation, and Power & Energy Society for focused growth.",
+        "Explore IEEE societies in areas such as computing, signal processing, robotics, and power and energy.",
     },
     {
-      icon: Sparkles,
-      title: "Exclusive Competition Entry",
+      icon: Trophy,
+      title: "Competitions and events",
       description:
-        "Compete in premier international challenges such as IEEEXtreme (24-hour virtual competitive programming) and Regional Hackathons.",
+        "Find student activities such as IEEEXtreme and local branch events. Eligibility and registration rules vary.",
     },
   ];
 
   const steps = [
     {
       num: "01",
-      title: "Visit IEEE Global Portal",
-      desc: "Go to ieee.org/membership and click 'Join as a Student'. Enter your basic profile details and academic email address.",
+      title: "Start online",
+      desc: "Open the IEEE membership portal and choose the student membership option.",
     },
     {
       num: "02",
-      title: "Select Student Grade",
-      desc: "Choose Undergraduate or Graduate Student. Designate Nepal College of Information Technology (NCIT) as your university.",
+      title: "Choose your student grade",
+      desc: "Select the grade that matches your studies and enter NCIT as your institution.",
     },
     {
       num: "03",
-      title: "Enter Branch Code STB98471",
-      desc: "Specify Student Branch Code STB98471 so you are automatically linked to our campus unit and local activities.",
+      title: "Link to the NCIT branch",
+      desc: "Use branch code STB98471 when prompted so IEEE can associate your membership with our student branch.",
     },
     {
       num: "04",
-      title: "Complete Dues Payment",
-      desc: "Pay annual dues ($27 USD for students) via international card, or reach out to the NCIT Branch Treasurer for membership drive assistance.",
+      title: "Review dues and pay",
+      desc: "Check the current dues and payment options shown by IEEE before completing your application.",
     },
   ];
 
   const faqs = [
     {
       q: "How much does IEEE Student Membership cost in Nepal?",
-      a: "The standard global rate for annual IEEE Student Membership in developing regions (including Nepal) is approximately $27.00 USD per year. During official membership drives and IEEE Day promotions, special promotional codes often provide up to 50% discounts. Society chapter add-ons (like IEEE Computer Society) cost $4 to $8 USD extra.",
+      a: "Dues depend on your membership grade, region, and any optional society memberships. IEEE shows the current total during registration; confirm it there before paying.",
     },
     {
       q: "What if I do not have an international credit or dollar card for payment?",
-      a: "No problem! The IEEE NCIT Student Branch executive committee organizes collective membership registration drives each semester. Our Branch Treasurer and Counselor assist students with collective payment facilitation and promotional code redemption. Reach out via our contact page or visit our on-campus office.",
+      a: "Payment options can change. Contact the branch to ask what assistance is currently available.",
     },
     {
       q: "Do I have to be a Computer Science or Electrical student to join?",
-      a: "Not at all! IEEE welcomes students from all engineering and computing disciplines, including Software Engineering, Electronics and Communication, Civil Engineering, Data Science, and Information Technology. Anyone passionate about technology and innovation is welcome.",
+      a: "IEEE student membership is open to students in eligible technical fields. Check the IEEE membership requirements for your program, or contact the branch if you are unsure.",
     },
     {
       q: "How do I access IEEE Xplore and IEEE Collabratec after joining?",
-      a: "Once your membership application is approved, IEEE issues an IEEE Account with your official Member Number. You can immediately log into ieeexplore.ieee.org and ieee-collabratec.ieee.org using these credentials to explore research repositories and join specialized technical communities.",
+      a: "Use your IEEE account to sign in to IEEE services. Available content and features depend on your membership and institution.",
     },
     {
       q: "How does membership help my career and higher studies?",
-      a: "IEEE membership demonstrates technical commitment to employers and graduate admissions committees worldwide. It provides access to IEEE resume lab tools, mentorship programs, networking with senior professionals at conferences, and eligibility for international scholarships and travel grants.",
+      a: "Membership can help you find technical resources, events, and peer communities. Opportunities vary by program, and membership does not guarantee a career or admissions outcome.",
     },
   ];
 
@@ -113,65 +111,55 @@ export default function MembershipPage() {
 
   return (
     <div className="w-full bg-body min-h-screen">
-      {/* 1. Header */}
-      <section className="relative overflow-hidden border-b border-stone-200 bg-surface py-20 sm:py-24">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 90% 30%, rgba(0,98,155,0.7) 0%, transparent 45%), linear-gradient(135deg, transparent 60%, rgba(0,181,226,0.3) 100%)",
-          }}
-        />
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-ieee-blue sm:text-sm">
-              MEMBERSHIP ADVANTAGE • STB98471
-            </p>
-            <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-ieee-navy sm:text-5xl lg:text-6xl">
-              Become an IEEE Student Member
-            </h1>
-            <div className="mx-auto my-6 h-1 w-20 rounded bg-ieee-blue" />
-            <p className="text-base leading-relaxed text-slate-600 sm:text-lg">
-              Unlock global research libraries, leadership opportunities, international scholarships, and a lifetime professional network starting right here at {clubConfig.college.name}.
-            </p>
-          </div>
+      <PageIntro
+        eyebrow="IEEE student membership · STB98471"
+        title="Become an IEEE student member"
+        description={`IEEE student membership and taking part in branch activities are separate decisions. Check IEEE's current eligibility and dues, then use each event listing for its registration rules at ${clubConfig.college.name}.`}
+      >
+        <div className="flex flex-wrap gap-3">
+          <Button
+            href="https://www.ieee.org/membership/join/index.html"
+            variant="primary"
+            size="lg"
+          >
+            Check IEEE membership options
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          </Button>
+          <Button href="/events" variant="outline" size="lg">
+            See branch events
+          </Button>
         </div>
-      </section>
+      </PageIntro>
 
       {/* 2. Benefits Grid */}
-      <section className="border-b border-stone-200 bg-body py-20 sm:py-24">
+      <section className="border-b border-site-line bg-body py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto mb-14 max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-ieee-blue">
-              Member Privileges
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
-              Why Join IEEE?
+          <div className="mb-8 max-w-2xl">
+            <p className="text-sm font-semibold text-site-brand">Membership benefits</p>
+            <h2 className="mt-2 font-display text-3xl font-bold text-site-ink sm:text-4xl">
+              Why join IEEE?
             </h2>
-            <p className="mt-3 text-base text-slate-600 sm:text-lg">
-              IEEE membership is an investment in your career that distinguishes you from your peers throughout university and beyond.
+            <p className="mt-3 text-base text-site-muted sm:text-lg">
+              Explore IEEE resources and meet students through branch activities.
             </p>
           </div>
 
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
             {benefits.map((b) => {
               const Icon = b.icon;
               return (
-                <div
+                <article
                   key={b.title}
-                  className="group rounded-2xl border border-stone-200 bg-white p-7 shadow-sm transition-all hover:border-ieee-blue/40 hover:shadow-md"
+                  className="border-t border-site-line py-5"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-ieee-blue transition-colors group-hover:bg-ieee-blue group-hover:text-white">
-                    <Icon className="h-6 w-6" />
+                  <div className="flex items-start gap-3">
+                    <Icon aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-site-brand" />
+                    <h3 className="font-display text-lg font-bold text-site-ink">{b.title}</h3>
                   </div>
-                  <h3 className="mt-5 font-display text-xl font-bold text-ieee-navy">
-                    {b.title}
-                  </h3>
-                  <p className="mt-3 text-base leading-relaxed text-slate-600">
+                  <p className="mt-3 text-base leading-relaxed text-site-muted">
                     {b.description}
                   </p>
-                </div>
+                </article>
               );
             })}
           </div>
@@ -179,101 +167,60 @@ export default function MembershipPage() {
       </section>
 
       {/* 3. Steps Guide & Rates Grid */}
-      <section className="border-b border-stone-200 bg-surface py-20 sm:py-24">
+      <section className="border-b border-site-line bg-surface py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
             {/* Left Steps */}
             <div className="space-y-6 lg:col-span-7">
               <div>
-                <p className="font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue">
-                  STEP-BY-STEP ROADMAP
-                </p>
-                <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
-                  How to Register
+                <p className="text-sm font-semibold text-site-brand">Membership process</p>
+                <h2 className="mt-2 font-display text-3xl font-bold text-site-ink sm:text-4xl">
+                  How to register
                 </h2>
-                <p className="mt-3 text-base text-slate-600 sm:text-lg">
-                  Follow these four simple steps to become an officially recognized IEEE member affiliated with our branch.
+                <p className="mt-3 text-base text-site-muted sm:text-lg">
+                  Use these steps to apply for membership and connect your account with the NCIT branch.
                 </p>
               </div>
 
-              <div className="grid gap-5 sm:grid-cols-2 pt-2">
+              <ol className="divide-y divide-site-line border-y border-site-line">
                 {steps.map((s) => (
-                  <div
+                  <li
                     key={s.num}
-                    className="relative rounded-2xl border border-stone-200 bg-white p-6 shadow-sm transition-all hover:border-ieee-blue/30"
+                    className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-3 py-5"
                   >
-                    <span className="absolute top-4 right-5 font-display text-3xl font-black text-ieee-blue">
+                    <span aria-hidden="true" className="font-display text-2xl font-bold text-site-brand">
                       {s.num}
                     </span>
-                    <h3 className="relative z-10 font-display text-lg font-bold text-ieee-navy">
-                      {s.title}
-                    </h3>
-                    <p className="relative z-10 mt-2 text-sm leading-relaxed text-slate-600">
-                      {s.desc}
-                    </p>
-                  </div>
+                    <div>
+                      <h3 className="font-display text-lg font-bold text-site-ink">{s.title}</h3>
+                      <p className="mt-2 text-base leading-relaxed text-site-muted">{s.desc}</p>
+                    </div>
+                  </li>
                 ))}
-              </div>
+              </ol>
 
               {/* Payment Assistance Notice */}
-              <div className="mt-6 flex items-start space-x-3.5 rounded-2xl border border-brand-200 bg-brand-50/50 p-5 text-slate-600">
+              <aside className="mt-6 flex items-start gap-3 border-l-4 border-site-brand bg-site-tint p-5 text-site-muted">
                 <CreditCard className="mt-0.5 h-6 w-6 shrink-0 text-ieee-blue" />
-                <div className="text-sm leading-relaxed">
-                  <p className="font-bold text-ieee-navy">Need help with international payment?</p>
+                <div className="text-base leading-relaxed">
+                  <p className="font-bold text-ieee-navy">Questions about payment?</p>
                   <p className="mt-1">
-                    If you don&apos;t hold an international dual-currency card, contact our Executive Committee. We organize semester group drives and assist with payment and promo voucher applications.
+                    Contact the branch to ask what payment assistance is currently available.
                   </p>
                 </div>
-              </div>
+              </aside>
             </div>
 
             {/* Right Card: Rates & Global Action */}
             <div className="space-y-6 lg:col-span-5">
-              <div className="rounded-2xl border border-stone-200 bg-white p-7 shadow-sm">
-                <p className="font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue">
-                  ANNUAL INVESTMENT
-                </p>
-                <h3 className="mt-2 font-display text-2xl font-bold text-ieee-navy">
-                  IEEE Student Dues
+              <div className="border-t-2 border-site-brand bg-site-canvas pt-5">
+                <p className="text-sm font-semibold text-site-brand">Membership dues</p>
+                <h3 className="mt-2 font-display text-2xl font-bold text-site-ink">
+                  Check the current rate
                 </h3>
-                <p className="mt-1 text-sm text-slate-600">
-                  Special developing region subsidized fee schedule for Nepal.
+                <p className="mt-2 text-base leading-relaxed text-site-muted">
+                  IEEE shows dues based on your student grade and region during registration. Confirm the total on the IEEE portal before paying.
                 </p>
-
-                <div className="my-6 rounded-xl border border-stone-200 bg-stone-50 p-5">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
-                        Undergraduate Student Rate
-                      </p>
-                      <p className="mt-1 font-display text-3xl font-black text-ieee-navy">
-                        $27.00 <span className="text-base font-normal text-slate-600">USD / yr</span>
-                      </p>
-                    </div>
-                    <div className="rounded-xl bg-brand-50 p-3">
-                      <Check className="h-6 w-6 text-ieee-blue" />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-3 border-b border-stone-100 pb-6 text-sm text-slate-600">
-                  <div className="flex items-center justify-between">
-                    <span>Undergraduate Student Grade</span>
-                    <strong className="text-stone-900">$27.00 USD</strong>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>Graduate Student Grade</span>
-                    <strong className="text-stone-900">$27.00 USD</strong>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>IEEE Computer Society Add-on</span>
-                    <strong className="text-stone-900">+$8.00 USD</strong>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>IEEE WIE Membership</span>
-                    <strong className="text-emerald-700 font-bold">FREE for Students</strong>
-                  </div>
-                </div>
 
                 <div className="mt-6 space-y-3">
                   <Button
@@ -282,7 +229,7 @@ export default function MembershipPage() {
                     size="lg"
                     className="w-full"
                   >
-                    <span>Register on IEEE Global Portal</span>
+                    <span>View IEEE membership options</span>
                     <ExternalLink className="h-4 w-4 ml-1.5" />
                   </Button>
                   <Button
@@ -291,7 +238,7 @@ export default function MembershipPage() {
                     size="lg"
                     className="w-full"
                   >
-                    Contact Branch for Payment Help
+                    Ask the branch
                   </Button>
                 </div>
               </div>
@@ -301,45 +248,41 @@ export default function MembershipPage() {
       </section>
 
       {/* 4. FAQ Accordion */}
-      <section className="bg-body py-20 sm:py-24">
+      <section className="bg-body py-12 sm:py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto mb-14 max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-ieee-blue">
-              Got Questions?
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
-              Frequently Asked Questions
+          <div className="mb-8 max-w-2xl">
+            <p className="text-sm font-semibold text-site-brand">Membership questions</p>
+            <h2 className="mt-2 font-display text-3xl font-bold text-site-ink sm:text-4xl">
+              Frequently asked questions
             </h2>
-            <p className="mt-3 text-base text-slate-600 sm:text-lg">
-              Everything you need to know about joining and making the most of your IEEE membership.
+            <p className="mt-3 text-base text-site-muted sm:text-lg">
+              Answers about dues, registration, and branch participation.
             </p>
           </div>
 
-          <div className="space-y-4">
+          <div className="divide-y divide-site-line border-y border-site-line">
             {faqs.map((faq, idx) => {
               const isOpen = openFaqIndex === idx;
               return (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-stone-200 bg-white overflow-hidden shadow-sm transition-all"
-                >
+                <div key={idx}>
                   <button
+                    type="button"
                     onClick={() => toggleFaq(idx)}
-                    className="flex w-full cursor-pointer items-center justify-between p-6 text-left transition-colors hover:bg-stone-50/80"
+                    className="flex min-h-14 w-full cursor-pointer items-center justify-between py-5 text-left"
                     aria-expanded={isOpen}
                   >
-                    <span className="font-display text-lg font-bold text-ieee-navy pr-4">
+                    <span className="pr-4 font-display text-lg font-bold text-site-ink">
                       {faq.q}
                     </span>
                     {isOpen ? (
                       <ChevronUp className="h-5 w-5 shrink-0 text-ieee-blue" />
                     ) : (
-                      <ChevronDown className="h-5 w-5 shrink-0 text-stone-400" />
+                      <ChevronDown className="h-5 w-5 shrink-0 text-site-muted/70" />
                     )}
                   </button>
 
                   {isOpen && (
-                    <div className="border-t border-stone-100 bg-stone-50/40 p-6 pt-4 text-base leading-relaxed text-slate-600">
+                    <div className="max-w-3xl pb-5 pr-10 text-base leading-relaxed text-site-muted">
                       {faq.a}
                     </div>
                   )}

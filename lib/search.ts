@@ -1,9 +1,9 @@
 import { db } from "@/lib/db";
-import { posts, events, users, teamMembers } from "@/lib/db/schema";
-import { sql, or, and, eq } from "drizzle-orm";
+import { posts, events, teamMembers, teamBodies, teamRoles } from "@/lib/db/schema";
+import { sql, or, and, eq, count, asc, desc } from "drizzle-orm";
 
 export type SearchResult = {
-  type: "event" | "post" | "member";
+  type: "event" | "post" | "member" | "page";
   id: string | number;
   title: string;
   description: string;
@@ -21,14 +21,62 @@ type SearchParams = {
   offset?: number;
 };
 
+const publicPages = [
+  {
+    id: "membership",
+    title: "IEEE student membership",
+    description: "Eligibility, current dues, and how to associate your IEEE membership with the NCIT student branch.",
+    terms: "ieee student membership dues join eligibility register student grade branch code",
+  },
+  {
+    id: "about",
+    title: "About IEEE NCIT",
+    description: "Learn about the IEEE NCIT Student Branch and the activities available to students.",
+    terms: "about ieee ncit student branch region section college",
+  },
+  {
+    id: "contact",
+    title: "Contact the branch",
+    description: "Send a question about membership, events, projects, or portal access.",
+    terms: "contact email question help message branch portal account",
+  },
+  {
+    id: "team",
+    title: "Branch team",
+    description: "Find the current student officers and branch coordinators.",
+    terms: "team officers committee chair counselor coordinator people",
+  },
+  {
+    id: "gallery",
+    title: "Photo gallery",
+    description: "Browse photos published with IEEE NCIT event listings.",
+    terms: "gallery photo pictures images",
+  },
+];
+
+const takeForPage = (limit: number, offset: number) => Math.min(limit + offset, 5_000);
+
 export async function searchContent(params: SearchParams): Promise<{ results: SearchResult[]; total: number }> {
-  const { q, type = "all", limit = 10, offset = 0 } = params;
-  const searchTerm = `%${q.toLowerCase()}%`;
+  const q = params.q.trim().toLowerCase();
+  const type = params.type ?? "all";
+  const limit = Math.min(Math.max(params.limit ?? 10, 1), 50);
+  const offset = Math.min(Math.max(params.offset ?? 0, 0), 5_000);
+  const candidateLimit = takeForPage(limit, offset);
+  const searchTerm = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
   const results: SearchResult[] = [];
+  let total = 0;
 
   if (type === "all" || type === "events") {
-    const eventResults = await db
-      .select({
+    const matches = and(
+      eq(events.status, "published"),
+      or(
+        sql`LOWER(${events.title}) LIKE ${searchTerm}`,
+        sql`LOWER(${events.description}) LIKE ${searchTerm}`,
+        sql`LOWER(coalesce(${events.shortDescription}, '')) LIKE ${searchTerm}`,
+      ),
+    );
+    const [rows, [{ value: eventCount }]] = await Promise.all([
+      db.select({
         id: events.id,
         title: events.title,
         description: events.shortDescription,
@@ -37,148 +85,123 @@ export async function searchContent(params: SearchParams): Promise<{ results: Se
         startDate: events.startDate,
         isOnline: events.isOnline,
         venue: events.venue,
-      })
-      .from(events)
-      .where(
-        and(
-          eq(events.status, "published"),
-          or(
-            sql`LOWER(${events.title}) LIKE ${searchTerm}`,
-            sql`LOWER(${events.description}) LIKE ${searchTerm}`,
-          ),
-        ),
-      )
-      .limit(limit)
-      .offset(offset);
-
-    results.push(
-      ...eventResults.map((e) => ({
-        type: "event" as const,
-        id: e.id,
-        title: e.title,
-        description: e.description || e.title,
-        slug: e.slug,
-        url: `/events/${e.slug}`,
-        image: e.image,
-        date: e.startDate ? new Date(e.startDate).toISOString() : null,
-        badge: e.isOnline ? "Virtual Event" : "In-Person Event",
-      })),
-    );
+      }).from(events).where(matches).orderBy(asc(events.startDate)).limit(candidateLimit),
+      db.select({ value: count() }).from(events).where(matches),
+    ]);
+    total += eventCount;
+    results.push(...rows.map((event) => ({
+      type: "event" as const,
+      id: event.id,
+      title: event.title,
+      description: event.description || event.title,
+      slug: event.slug,
+      url: `/events/${event.slug}`,
+      image: event.image,
+      date: event.startDate.toISOString(),
+      badge: event.isOnline ? "Online event" : /hybrid/i.test(event.venue ?? "") ? "Hybrid event" : "In-person event",
+    })));
   }
 
   if (type === "all" || type === "posts") {
-    const postResults = await db
-      .select({
+    const matches = and(
+      eq(posts.status, "published"),
+      or(
+        sql`LOWER(${posts.title}) LIKE ${searchTerm}`,
+        sql`LOWER(${posts.content}) LIKE ${searchTerm}`,
+        sql`LOWER(coalesce(${posts.excerpt}, '')) LIKE ${searchTerm}`,
+      ),
+    );
+    const [rows, [{ value: postCount }]] = await Promise.all([
+      db.select({
         id: posts.id,
         title: posts.title,
         description: posts.excerpt,
         slug: posts.slug,
         image: posts.coverImage,
         publishedAt: posts.publishedAt,
-      })
-      .from(posts)
-      .where(
-        and(
-          eq(posts.status, "published"),
-          or(
-            sql`LOWER(${posts.title}) LIKE ${searchTerm}`,
-            sql`LOWER(${posts.content}) LIKE ${searchTerm}`,
-          ),
-        ),
-      )
-      .limit(limit)
-      .offset(offset);
-
-    results.push(
-      ...postResults.map((p) => ({
-        type: "post" as const,
-        id: p.id,
-        title: p.title,
-        description: p.description || p.title,
-        slug: p.slug,
-        url: `/blog/${p.slug}`,
-        image: p.image,
-        date: p.publishedAt ? new Date(p.publishedAt).toISOString() : null,
-        badge: "Technical Article",
-      })),
-    );
+      }).from(posts).where(matches).orderBy(desc(posts.publishedAt)).limit(candidateLimit),
+      db.select({ value: count() }).from(posts).where(matches),
+    ]);
+    total += postCount;
+    results.push(...rows.map((post) => ({
+      type: "post" as const,
+      id: post.id,
+      title: post.title,
+      description: post.description || post.title,
+      slug: post.slug,
+      url: `/blog/${post.slug}`,
+      image: post.image,
+      date: post.publishedAt?.toISOString() ?? null,
+      badge: "Article",
+    })));
   }
 
   if (type === "all" || type === "members") {
-    // 1. Search team roster members
-    const teamResults = await db
-      .select({
+    const matches = and(
+      eq(teamMembers.isActive, true),
+      or(
+        sql`LOWER(${teamMembers.name}) LIKE ${searchTerm}`,
+        sql`LOWER(${teamMembers.role}) LIKE ${searchTerm}`,
+        sql`LOWER(coalesce(${teamMembers.bio}, '')) LIKE ${searchTerm}`,
+      ),
+    );
+    const [rows, [{ value: memberCount }]] = await Promise.all([
+      db.select({
         id: teamMembers.id,
         name: teamMembers.name,
         role: teamMembers.role,
         bio: teamMembers.bio,
         photo: teamMembers.photo,
+        bodySlug: teamBodies.slug,
+        isCurrent: teamBodies.isCurrent,
+        isAdvisor: teamRoles.isAdvisor,
       })
-      .from(teamMembers)
-      .where(
-        and(
-          eq(teamMembers.isActive, true),
-          or(
-            sql`LOWER(${teamMembers.name}) LIKE ${searchTerm}`,
-            sql`LOWER(${teamMembers.role}) LIKE ${searchTerm}`,
-            sql`LOWER(coalesce(${teamMembers.bio}, '')) LIKE ${searchTerm}`,
-          ),
-        ),
-      )
-      .limit(limit);
-
-    results.push(
-      ...teamResults.map((t) => ({
+        .from(teamMembers)
+        .leftJoin(teamBodies, eq(teamMembers.bodyId, teamBodies.id))
+        .leftJoin(teamRoles, eq(teamMembers.role, teamRoles.title))
+        .where(matches)
+        .orderBy(asc(teamMembers.name))
+        .limit(candidateLimit),
+      db.select({ value: count() }).from(teamMembers).where(matches),
+    ]);
+    total += memberCount;
+    results.push(...rows.map((member) => {
+      const role = member.role.toLowerCase();
+      const anchor = !member.isCurrent
+        ? member.bodySlug ? `term-${member.bodySlug}` : ""
+        : member.isAdvisor || role.includes("advisor")
+          ? "faculty-advisor"
+          : ["chair", "vice chair", "secretary", "treasurer", "webmaster"].includes(role)
+            ? "executive-board"
+            : role.includes("coordinator")
+              ? "coordinators"
+              : "committees";
+      return {
         type: "member" as const,
-        id: `team-${t.id}`,
-        title: t.name,
-        description: `${t.role} • ${t.bio || "IEEE NCIT Student Branch Officer"}`,
-        url: `/team`,
-        image: t.photo,
-        badge: t.role,
-      })),
-    );
-
-    // 2. Also search registered members if not in team roster
-    const memberResults = await db
-      .select({
-        id: users.id,
-        name: users.name,
-        image: users.image,
-        bio: users.bio,
-      })
-      .from(users)
-      .where(
-        and(
-          eq(users.isActive, true),
-          or(
-            sql`LOWER(${users.name}) LIKE ${searchTerm}`,
-            sql`LOWER(coalesce(${users.bio}, '')) LIKE ${searchTerm}`,
-          ),
-        ),
-      )
-      .limit(limit)
-      .offset(offset);
-
-    const seenNames = new Set(teamResults.map((t) => t.name.toLowerCase()));
-    for (const m of memberResults) {
-      if (!seenNames.has(m.name.toLowerCase())) {
-        results.push({
-          type: "member" as const,
-          id: m.id,
-          title: m.name,
-          description: m.bio || "IEEE NCIT Member",
-          url: `/team`,
-          image: m.image,
-          badge: "Member",
-        });
-      }
-    }
+        id: member.id,
+        title: member.name,
+        description: `${member.role} · ${member.bio || "IEEE NCIT Student Branch"}`,
+        url: anchor ? `/team#${anchor}` : "/team",
+        image: member.photo,
+        badge: member.role,
+      };
+    }));
   }
 
-  return {
-    results: results.slice(0, limit),
-    total: results.length,
-  };
-}
+  if (type === "all") {
+    const pages = publicPages.filter((page) =>
+      `${page.title} ${page.description} ${page.terms}`.toLowerCase().includes(q),
+    );
+    total += pages.length;
+    results.push(...pages.map((page) => ({
+      type: "page" as const,
+      id: page.id,
+      title: page.title,
+      description: page.description,
+      url: `/${page.id}`,
+      badge: "Guide",
+    })));
+  }
 
+  return { results: results.slice(offset, offset + limit), total };
+}

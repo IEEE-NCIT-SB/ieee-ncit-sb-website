@@ -45,10 +45,10 @@ export const updateRoleSchema = z.object({
 });
 
 export const searchSchema = z.object({
-  q: z.string().min(1, "Search query is required"),
+  q: z.string().trim().min(1, "Search query is required").max(100),
   type: z.enum(["all", "events", "posts", "members"]).nullish().transform((v) => v || "all"),
   limit: z.coerce.number().min(1).max(50).nullish().transform((v) => v || 10),
-  offset: z.coerce.number().min(0).nullish().transform((v) => v || 0),
+  offset: z.coerce.number().min(0).max(5000).nullish().transform((v) => v || 0),
 });
 
 export type InsertEvent = z.infer<typeof insertEventSchema>;

@@ -94,12 +94,12 @@ function NavLink({
         compact ? "justify-center gap-0 px-2" : "gap-3 px-3",
         navFocusClass,
         active
-          ? "bg-brand-50 font-semibold text-ieee-blue shadow-[inset_3px_0_0_0_var(--color-ieee-cyan,#00B5E2)]"
-          : "text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy",
+          ? "bg-brand-50 font-semibold text-ieee-blue shadow-[inset_3px_0_0_0_var(--ieee-cyan)]"
+          : "text-site-muted hover:bg-dash-muted hover:text-ieee-navy",
       )}
     >
       <Icon
-        className={cn("h-5 w-5 shrink-0", active ? "text-ieee-cyan" : "text-slate-500")}
+        className={cn("h-5 w-5 shrink-0", active ? "text-ieee-cyan" : "text-site-muted")}
         aria-hidden
       />
       <span className={cn("truncate", compact && "md:hidden")}>{label}</span>
@@ -148,7 +148,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <DashboardFeedbackProvider>
       <div className="dash dash-canvas isolate">
-        <header className="relative z-40 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-[var(--dash-border,#d8dee6)] bg-white px-3 sm:px-6">
+        <header className="relative z-40 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-dash-border bg-white px-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <BranchLogo className="h-9 w-9 shrink-0" />
             <div className="min-w-0 leading-tight">
@@ -156,7 +156,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 <span className="sm:hidden">IEEE NCIT</span>
                 <span className="hidden sm:inline">IEEE NCIT Admin</span>
               </p>
-              <p className="hidden text-xs font-medium text-slate-600 sm:block">{roleLabel(role)} workspace</p>
+              <p className="hidden text-xs font-medium text-site-muted sm:block">{roleLabel(role)} workspace</p>
             </div>
           </div>
           <div className="relative flex shrink-0 items-center gap-1 sm:gap-1.5">
@@ -186,7 +186,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               href="/profile"
               className={cn(
                 topActionClass,
-                "hidden max-w-[12rem] text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy md:inline-flex",
+                "hidden max-w-[12rem] text-site-muted hover:bg-dash-muted hover:text-ieee-navy md:inline-flex",
               )}
               aria-label={`Account profile: ${displayName}`}
             >
@@ -198,7 +198,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               onClick={() => signOut({ callbackUrl: "/" })}
               className={cn(
                 topActionClass,
-                "hidden text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy md:inline-flex",
+                "hidden text-site-muted hover:bg-dash-muted hover:text-ieee-navy md:inline-flex",
               )}
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
@@ -209,7 +209,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           {mobileMenuOpen ? (
             <div
               id="dashboard-mobile-navigation"
-              className="absolute left-3 right-3 top-full z-50 rounded-xl border border-[var(--dash-border,#d8dee6)] bg-white p-3 shadow-lg md:hidden"
+              className="absolute left-3 right-3 top-full z-50 rounded-xl border border-dash-border bg-white p-3 shadow-lg md:hidden"
             >
               <nav className="max-h-[min(70dvh,34rem)] space-y-5 overflow-y-auto" aria-label="Dashboard">
                 {([
@@ -220,7 +220,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   if (linksInSection.length === 0) return null;
                   return (
                     <div key={title} className="space-y-1">
-                      <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-[0.08em] text-slate-600">
+                      <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-[0.08em] text-site-muted">
                         {title}
                       </p>
                       {linksInSection.map((link) => (
@@ -236,7 +236,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     </div>
                   );
                 })}
-                <div className="grid grid-cols-2 gap-2 border-t border-[var(--dash-border,#d8dee6)] pt-3">
+                <div className="grid grid-cols-2 gap-2 border-t border-dash-border pt-3">
                   <Link
                     href="/"
                     className={cn(topActionClass, "justify-center text-ieee-blue hover:bg-brand-50")}
@@ -246,7 +246,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   </Link>
                   <Link
                     href="/profile"
-                    className={cn(topActionClass, "justify-center text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy")}
+                    className={cn(topActionClass, "justify-center text-site-muted hover:bg-dash-muted hover:text-ieee-navy")}
                   >
                     <User className="h-4 w-4" aria-hidden="true" />
                     Profile
@@ -254,7 +254,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={() => signOut({ callbackUrl: "/" })}
-                    className={cn(topActionClass, "col-span-2 justify-center text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy")}
+                    className={cn(topActionClass, "col-span-2 justify-center text-site-muted hover:bg-dash-muted hover:text-ieee-navy")}
                   >
                     <LogOut className="h-4 w-4" aria-hidden="true" />
                     Sign out
@@ -268,11 +268,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <div className="dash-shell-body relative z-0 flex min-h-0 flex-1">
           <aside
             className={cn(
-              "relative z-10 hidden shrink-0 flex-col overflow-y-auto border-r border-[var(--dash-border,#d8dee6)] bg-white transition-[width] duration-200 md:flex",
-              sidebarCollapsed ? "w-[76px]" : "w-[var(--dash-rail,260px)]",
+              "relative z-10 hidden shrink-0 flex-col overflow-y-auto border-r border-dash-border bg-white transition-[width] duration-200 md:flex",
+              sidebarCollapsed ? "w-[76px]" : "w-[var(--dash-rail)]",
             )}
           >
-            <div className={cn("flex border-b border-[var(--dash-border,#d8dee6)] p-3", sidebarCollapsed ? "justify-center" : "justify-end")}>
+            <div className={cn("flex border-b border-dash-border p-3", sidebarCollapsed ? "justify-center" : "justify-end")}>
               <button
                 type="button"
                 aria-expanded={!sidebarCollapsed}
@@ -280,7 +280,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
                 title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
                 onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-site-muted transition-colors hover:bg-dash-muted hover:text-ieee-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan"
               >
                 {sidebarCollapsed ? (
                   <PanelLeftOpen className="h-5 w-5" aria-hidden="true" />
@@ -293,7 +293,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               {overview.length > 0 && (
                 <div className="space-y-1">
                   {!sidebarCollapsed ? (
-                    <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-600">
+                    <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-site-muted">
                       Overview
                     </p>
                   ) : null}
@@ -312,7 +312,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               {content.length > 0 && (
                 <div className="space-y-1">
                   {!sidebarCollapsed ? (
-                    <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-600">
+                    <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-site-muted">
                       Content
                     </p>
                   ) : null}
@@ -331,7 +331,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               {manage.length > 0 && (
                 <div className="space-y-1">
                   {!sidebarCollapsed ? (
-                    <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-600">
+                    <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-site-muted">
                       Manage
                     </p>
                   ) : null}
@@ -350,7 +350,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </nav>
           </aside>
 
-          <main className="relative z-0 min-h-0 min-w-0 flex-1 overflow-y-auto bg-[var(--dash-bg,#f4f6f8)]">
+          <main className="relative z-0 min-h-0 min-w-0 flex-1 overflow-y-auto bg-dash-bg">
             <div className="px-4 py-5 sm:px-8 sm:py-8">{children}</div>
           </main>
         </div>

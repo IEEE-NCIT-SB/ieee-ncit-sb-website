@@ -35,7 +35,7 @@ export function TeamPhotoField({
       <div className="flex items-start gap-4">
         <div
           className={cn(
-            "flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--dash-border)] bg-[var(--dash-muted)]",
+            "flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dash-border bg-dash-muted",
           )}
           aria-hidden={!preview}
         >
@@ -43,7 +43,7 @@ export function TeamPhotoField({
             // eslint-disable-next-line @next/next/no-img-element -- CMS preview of arbitrary URLs / blob
             <img src={preview} alt="" className="h-full w-full object-cover" />
           ) : (
-            <User className="h-10 w-10 text-slate-400" strokeWidth={1.5} />
+            <User className="h-10 w-10 text-site-muted/70" strokeWidth={1.5} />
           )}
         </div>
 

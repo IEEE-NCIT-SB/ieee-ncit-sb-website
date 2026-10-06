@@ -7,7 +7,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { ui } from "@/lib/design";
 
 type SectionContent = Record<string, unknown>;
-type Metric = { label: string; value: string };
 type Announcement = {
   kind: "notice" | "banner";
   title: string;
@@ -28,14 +27,6 @@ function asRecord(value: unknown): Record<string, unknown> {
 
 function asText(value: unknown): string {
   return typeof value === "string" ? value : "";
-}
-
-function readMetrics(value: unknown): Metric[] {
-  if (!Array.isArray(value)) return [];
-  return value.map((item) => {
-    const metric = asRecord(item);
-    return { label: asText(metric.label), value: asText(metric.value) };
-  });
 }
 
 function readAnnouncements(value: unknown): Announcement[] {
@@ -105,7 +96,7 @@ function CheckField({
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="h-5 w-5 cursor-pointer rounded border-[var(--dash-border)] text-ieee-blue focus:ring-ieee-cyan"
+        className="h-5 w-5 cursor-pointer rounded border-dash-border text-ieee-blue focus:ring-ieee-cyan"
       />
       {children}
     </label>
@@ -132,15 +123,6 @@ export function HomepageSectionFields({
     }));
   }
 
-  function updateMetric(index: number, values: Partial<Metric>) {
-    setContent((current) => ({
-      ...current,
-      items: readMetrics(current.items).map((item, itemIndex) =>
-        itemIndex === index ? { ...item, ...values } : item,
-      ),
-    }));
-  }
-
   function updateAnnouncement(index: number, values: Partial<Announcement>) {
     setContent((current) => ({
       ...current,
@@ -153,7 +135,6 @@ export function HomepageSectionFields({
   const heroPrimary = asRecord(content.primaryCta);
   const heroSecondary = asRecord(content.secondaryCta);
   const cta = asRecord(content.cta);
-  const metrics = readMetrics(content.items);
   const announcements = readAnnouncements(content.items);
 
   return (
@@ -211,52 +192,11 @@ export function HomepageSectionFields({
         </div>
       ) : null}
 
-      {sectionType === "stats" ? (
-        <div className="space-y-4">
-          <p className="text-sm text-slate-600">These short figures appear in the proof strip near the bottom of the homepage.</p>
-          {metrics.map((metric, index) => (
-            <div key={`metric-${index}`} className="grid items-end gap-3 border-t border-[var(--dash-border)] pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-              <TextField
-                label={`Figure ${index + 1} label`}
-                value={metric.label}
-                onChange={(value) => updateMetric(index, { label: value })}
-                placeholder="Active members"
-              />
-              <TextField
-                label="Value"
-                value={metric.value}
-                onChange={(value) => updateMetric(index, { value })}
-                placeholder="120+"
-              />
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                aria-label={`Remove figure ${index + 1}`}
-                onClick={() => setField("items", metrics.filter((_, itemIndex) => itemIndex !== index))}
-              >
-                <Trash2 className="h-4 w-4" aria-hidden="true" />
-                Remove
-              </Button>
-            </div>
-          ))}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setField("items", [...metrics, { label: "", value: "" }])}
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Add figure
-          </Button>
-        </div>
-      ) : null}
-
       {sectionType === "announcements" ? (
         <div className="space-y-5">
           <div className="rounded-lg border border-brand-100 bg-brand-50/50 p-4">
             <h3 className="font-semibold text-ieee-navy">Notices and occasion banners</h3>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-site-muted">
               Add a short notice strip or a larger campaign banner. Set dates for a one-time event, or repeat the same date window every year.
             </p>
           </div>
@@ -264,7 +204,7 @@ export function HomepageSectionFields({
             const schedule = notice.schedule;
 
             return (
-              <fieldset key={`notice-${index}`} className="min-w-0 space-y-4 border-t border-[var(--dash-border)] pt-5">
+              <fieldset key={`notice-${index}`} className="min-w-0 space-y-4 border-t border-dash-border pt-5">
                 <legend className="sr-only">Homepage notice {index + 1}</legend>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h4 className="font-semibold text-ieee-navy">Notice {index + 1}</h4>
@@ -429,7 +369,7 @@ export function HomepageSectionFields({
 
       {sectionType === "events_preview" ? (
         <div className="space-y-3">
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-site-muted">
             This area automatically lists upcoming published events. Manage the event details and publishing status in Events.
           </p>
           <Button href="/dashboard/events" variant="outline" size="sm">Manage events</Button>
@@ -438,7 +378,7 @@ export function HomepageSectionFields({
 
       {sectionType === "posts_preview" ? (
         <div className="space-y-3">
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-site-muted">
             This area automatically lists the latest published posts. Manage articles and publishing status in Blog posts.
           </p>
           <Button href="/dashboard/posts" variant="outline" size="sm">Manage posts</Button>

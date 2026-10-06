@@ -38,7 +38,7 @@ export default async function SettingsPage() {
               description="Add your first key-value pair below."
             />
           ) : (
-            <div className="divide-y divide-[var(--dash-border)]">
+            <div className="divide-y divide-dash-border">
               {allSettings.map((setting) => (
                 <div
                   key={setting.id}
@@ -86,7 +86,7 @@ export default async function SettingsPage() {
         <div className="space-y-6">
           <div>
             <h2 className={sectionTitle}>Add new setting</h2>
-            <p className="mt-1 text-sm text-slate-500">Create a new key-value pair.</p>
+            <p className="mt-1 text-sm text-site-muted">Create a new key-value pair.</p>
           </div>
           <DashboardActionForm
             action={updateSetting}

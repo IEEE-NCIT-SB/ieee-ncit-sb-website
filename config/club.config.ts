@@ -39,12 +39,12 @@ export const clubConfig = {
   },
 
   social: {
-    facebook: "https://facebook.com/ieeencit",
-    instagram: "https://instagram.com/ieeencit",
-    linkedin: "https://linkedin.com/company/ieeencit",
-    twitter: "https://twitter.com/ieeencit",
-    github: "https://github.com/ieeencit",
-    discord: "https://discord.gg/ieeencit",
+    facebook: "",
+    instagram: "",
+    linkedin: "https://www.linkedin.com/company/ieee-ncit",
+    twitter: "",
+    github: "",
+    discord: "",
   },
 
   features: {
@@ -60,7 +60,7 @@ export const clubConfig = {
     title: "IEEE NCIT Student Branch",
     description: "Official website of IEEE NCIT Student Branch — empowering students through technology, innovation, and professional growth.",
     keywords: ["IEEE", "NCIT", "student branch", "Nepal", "engineering"],
-    ogImage: "/og-image.jpg",
+    ogImage: "/og-image.png",
   },
 
   auth: {

@@ -91,7 +91,7 @@ export function InteractivePieChart({
   return (
     <figure
       aria-labelledby="dashboard-pie-chart-title"
-      className="border-y border-[var(--dash-border,#d8dee6)] py-4"
+      className="border-y border-dash-border py-4"
     >
       <figcaption id="dashboard-pie-chart-title" className="sr-only">
         Interactive chart of content status or event categories. Select a pie slice or legend item to inspect its share.
@@ -106,7 +106,7 @@ export function InteractivePieChart({
             className="h-56 w-56 overflow-visible sm:h-64 sm:w-64"
           >
             {total === 0 ? (
-              <circle cx={CHART_CENTER} cy={CHART_CENTER} r={CHART_RADIUS} className="fill-slate-100" />
+              <circle cx={CHART_CENTER} cy={CHART_CENTER} r={CHART_RADIUS} className="fill-site-tint" />
             ) : null}
             {segments.map(({ slice, startAngle, endAngle }) => {
               const isSelected = selectedSlice?.key === slice.key;
@@ -158,7 +158,7 @@ export function InteractivePieChart({
 
         <div className="min-w-0 space-y-4">
           <div>
-            <p className="mb-2 text-sm font-medium text-slate-600">Explore by</p>
+            <p className="mb-2 text-sm font-medium text-site-muted">Explore by</p>
             <div className="flex flex-wrap gap-2" aria-label="Chart data view">
               <button
                 type="button"
@@ -167,7 +167,7 @@ export function InteractivePieChart({
                 className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 ${
                   view === "categories"
                     ? "border-ieee-blue bg-ieee-blue text-white"
-                    : "border-[var(--dash-border,#d8dee6)] bg-white text-ieee-blue hover:bg-brand-50"
+                    : "border-dash-border bg-white text-ieee-blue hover:bg-brand-50"
                 }`}
               >
                 Event categories
@@ -179,7 +179,7 @@ export function InteractivePieChart({
                 className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 ${
                   view === "status"
                     ? "border-ieee-blue bg-ieee-blue text-white"
-                    : "border-[var(--dash-border,#d8dee6)] bg-white text-ieee-blue hover:bg-brand-50"
+                    : "border-dash-border bg-white text-ieee-blue hover:bg-brand-50"
                 }`}
               >
                 Content status
@@ -187,7 +187,7 @@ export function InteractivePieChart({
             </div>
           </div>
 
-          <ul className="divide-y divide-[var(--dash-border,#d8dee6)]">
+          <ul className="divide-y divide-dash-border">
             {slices.map((slice) => {
               const isSelected = selectedSlice?.key === slice.key;
               const percent = total > 0 ? Math.round((slice.value / total) * 100) : 0;
@@ -200,15 +200,15 @@ export function InteractivePieChart({
                     aria-pressed={isSelected}
                     onClick={() => setSelectedKey(slice.key)}
                     className={`grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2.5 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 disabled:cursor-default ${
-                      isSelected ? "font-semibold text-ieee-navy" : "text-slate-700"
+                      isSelected ? "font-semibold text-ieee-navy" : "text-site-ink"
                     }`}
                   >
                     <span className="inline-flex min-w-0 items-center gap-2.5">
                       <span className={`h-3 w-3 shrink-0 rounded-sm ${slice.fillClass.replace("fill-", "bg-")}`} aria-hidden="true" />
                       <span className="truncate">{slice.label}</span>
                     </span>
-                    <span className="tabular-nums text-slate-600">
-                      {slice.value} <span className="text-slate-500">({percent}%)</span>
+                    <span className="tabular-nums text-site-muted">
+                      {slice.value} <span className="text-site-muted">({percent}%)</span>
                     </span>
                   </button>
                 </li>
@@ -225,7 +225,7 @@ export function InteractivePieChart({
                     ? selectedSlice.value === 1 ? "event" : "events"
                     : selectedSlice.value === 1 ? "item" : "items"}
                 </p>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-site-muted">
                   {selectedPercent}% of {view === "categories" ? "all events" : "all content"}
                 </p>
                 {view === "status" ? (
@@ -244,7 +244,7 @@ export function InteractivePieChart({
                 ) : null}
               </>
             ) : (
-              <p className="text-sm text-slate-600">No data to chart yet.</p>
+              <p className="text-sm text-site-muted">No data to chart yet.</p>
             )}
           </div>
         </div>

@@ -106,7 +106,7 @@ export default async function EditPagePage({ params }: Props) {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className={sectionTitle}>Danger zone</h2>
-              <p className="mt-1 text-sm text-slate-500">Permanently remove this page.</p>
+              <p className="mt-1 text-sm text-site-muted">Permanently remove this page.</p>
             </div>
             <DashboardActionButton
               action={deletePage.bind(null, page!.id)}

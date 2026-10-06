@@ -3,6 +3,7 @@
 import { signIn, useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import BranchLogo from "@/components/branding/BranchLogo";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,10 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const errorParam = searchParams.get("error");
-  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+  const requestedCallbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+  const callbackUrl = requestedCallbackUrl.startsWith("/") && !requestedCallbackUrl.startsWith("//")
+    ? requestedCallbackUrl
+    : "/dashboard";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -58,10 +62,10 @@ export function LoginForm() {
   };
 
   return (
-    <div className="w-full max-w-md space-y-8 rounded-2xl border border-stone-200 bg-surface p-8 text-center shadow-sm">
+    <div className="w-full max-w-md space-y-8 rounded-2xl border border-site-line bg-surface p-8 text-center shadow-sm">
       <div className="space-y-4">
         <div className="flex justify-center">
-          <div className="rounded-2xl border border-stone-100 bg-body p-3 shadow-inner">
+          <div className="rounded-2xl border border-site-line bg-body p-3 shadow-inner">
             <BranchLogo className="h-16 w-16" />
           </div>
         </div>
@@ -69,16 +73,16 @@ export function LoginForm() {
           <h1 className="font-display text-2xl font-bold tracking-tight text-ieee-navy sm:text-3xl">
             IEEE NCIT portal sign-in
           </h1>
-          <p className="text-base text-slate-600">Sign in with your email and password</p>
+          <p className="text-base text-site-muted">Sign in with your email and password</p>
         </div>
       </div>
 
       {(errorParam || formError) && (
-        <div className="flex items-start space-x-2.5 rounded-xl border border-red-100 bg-red-50 p-3.5 text-left text-sm text-red-600">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+        <div role="alert" aria-live="polite" className="flex items-start space-x-2.5 rounded-xl border border-status-danger-line bg-status-danger-tint p-3.5 text-left text-base text-status-danger-strong">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-status-danger" />
           <div>
             <p className="font-semibold">Sign-in issue</p>
-            <p className="mt-0.5 text-xs leading-relaxed text-red-500">
+            <p className="mt-0.5 text-xs leading-relaxed text-status-danger">
               {formError || "An unexpected authentication error occurred. Please try again."}
             </p>
           </div>
@@ -116,6 +120,15 @@ export function LoginForm() {
           {pending ? "Signing in…" : "Sign in"}
         </Button>
       </form>
+
+      <div className="border-t border-site-line pt-4 text-left">
+        <p className="text-sm leading-relaxed text-site-muted">
+          This is the IEEE NCIT branch portal. It is separate from your IEEE membership account and NCIT single sign-on.
+        </p>
+        <Link href="/contact" className="mt-3 inline-flex min-h-11 items-center font-semibold text-site-brand hover:underline">
+          Ask the branch for portal access
+        </Link>
+      </div>
     </div>
   );
 }

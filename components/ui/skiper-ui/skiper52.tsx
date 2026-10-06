@@ -59,7 +59,7 @@ const Skiper52 = () => {
   ];
 
   return (
-    <div className="flex h-full w-full items-center justify-center overflow-hidden bg-[#f5f4f3]">
+    <div className="flex h-full w-full items-center justify-center overflow-hidden bg-site-tint">
       <HoverExpand_001 className="" images={images} />{" "}
     </div>
   );

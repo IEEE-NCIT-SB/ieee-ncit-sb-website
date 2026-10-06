@@ -7,6 +7,12 @@
 
 .dash {
   /* Prefer token body size; inherits Comfortable scale */
+  --site-canvas: var(--dash-surface);
+  --site-ink: var(--dash-text);
+  --site-muted: var(--dash-text-muted);
+  --site-line: var(--dash-border);
+  --site-tint: var(--dash-muted);
+
   font-size: var(--type-base);
   line-height: var(--leading-body);
 }
@@ -44,7 +50,7 @@
   background: var(--dash-surface);
   border: 1px solid var(--dash-border);
   border-radius: 0.875rem;
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--dash-text) 4%, transparent);
 }
 
 .dash-table {
@@ -78,7 +84,7 @@
 }
 
 .dash-table tbody tr:hover {
-  background: color-mix(in srgb, var(--color-brand-50, #e6f2f8) 70%, white);
+  background: var(--dash-muted);
 }
 
 .dash-table td {
@@ -104,5 +110,5 @@
   top: 0;
   bottom: 0;
   width: 3px;
-  background: var(--ieee-blue, #00629b);
+  background: var(--ieee-blue);
 }

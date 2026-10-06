@@ -27,14 +27,14 @@ export function StatCard({
       )}
     >
       <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-600">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-site-muted">
           {label}
         </p>
         <p className={cn("mt-2 font-display text-4xl font-bold tabular-nums tracking-tight text-ieee-navy", compactMobile && "mt-1 text-3xl sm:mt-2 sm:text-4xl")}>
           {value}
         </p>
         {hint ? (
-          <p className={cn("mt-1 text-sm text-slate-600", compactMobile && "sr-only sm:not-sr-only")}>
+          <p className={cn("mt-1 text-sm text-site-muted", compactMobile && "sr-only sm:not-sr-only")}>
             {hint}
           </p>
         ) : null}

@@ -80,7 +80,7 @@ export default async function TeamRolesPage({
                 name="isAdvisor"
                 value="true"
                 id="new-advisor"
-                className="h-4 w-4 cursor-pointer rounded border-[var(--dash-border)] text-ieee-blue focus:ring-ieee-cyan"
+                className="h-4 w-4 cursor-pointer rounded border-dash-border text-ieee-blue focus:ring-ieee-cyan"
               />
               <label htmlFor="new-advisor" className="cursor-pointer text-sm font-medium text-ieee-navy">
                 Spotlight as faculty advisor (highlighted card on the team page)
@@ -143,7 +143,7 @@ export default async function TeamRolesPage({
                                   name="isAdvisor"
                                   value="true"
                                   defaultChecked={role.isAdvisor}
-                                  className="h-4 w-4 cursor-pointer rounded border-[var(--dash-border)] text-ieee-blue focus:ring-ieee-cyan"
+                                  className="h-4 w-4 cursor-pointer rounded border-dash-border text-ieee-blue focus:ring-ieee-cyan"
                                 />
                                 Faculty Advisor
                               </label>
@@ -165,7 +165,7 @@ export default async function TeamRolesPage({
 
                 return (
                   <tr key={role.id}>
-                    <td className="font-mono text-sm font-semibold text-slate-600">
+                    <td className="font-mono text-sm font-semibold text-site-muted">
                       #{role.displayOrder}
                     </td>
                     <td>
@@ -181,7 +181,7 @@ export default async function TeamRolesPage({
                       )}
                     </td>
                     <td>
-                      <span className="text-sm font-medium text-slate-700">
+                      <span className="text-sm font-medium text-site-ink">
                         {count} {count === 1 ? "member" : "members"}
                       </span>
                     </td>

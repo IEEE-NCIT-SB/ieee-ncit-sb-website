@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { events } from "@/lib/db/schema";
 import { eq, and, isNotNull } from "drizzle-orm";
 import { GalleryClient } from "./gallery-client";
+import { PageIntro } from "@/components/marketing/page-intro";
 import { clubConfig } from "@/config/club.config";
 import { redirect } from "next/navigation";
 
@@ -30,5 +31,14 @@ export default async function GalleryPage() {
       rows.filter((r) => r.gallery && (r.gallery as string[]).length > 0)
     );
 
-  return <GalleryClient events={galleryEvents} />;
+  return (
+    <>
+      <PageIntro
+        eyebrow="IEEE NCIT activities"
+        title="Photo gallery"
+        description="Photos shared with published event listings from the student branch."
+      />
+      <GalleryClient events={galleryEvents} />
+    </>
+  );
 }

@@ -30,7 +30,7 @@
   /* Tables */
   --table-pad-y: 1.125rem;
   --table-pad-x: 1.5rem;
-  --table-label-size: 0.8125rem; /* 13px uppercase headers */
+  --table-label-size: 0.9375rem; /* 15px uppercase headers */
 
   /* Shell */
   --rail-width: 16.25rem; /* 260px */

@@ -9,13 +9,13 @@ type LegacySize = "sm" | "md" | "lg";
 
 const variantClass: Record<LegacyVariant, string> = {
   primary:
-    "bg-ieee-blue text-white hover:bg-ieee-navy border border-transparent shadow-sm",
+    "bg-site-brand text-white hover:bg-site-ink border border-transparent shadow-sm",
   secondary:
-    "bg-brand-50 text-ieee-blue hover:bg-brand-100 border border-ieee-blue/15",
+    "bg-site-tint text-site-brand hover:bg-site-brand/10 border border-site-brand/15",
   outline:
-    "bg-transparent text-ieee-navy border border-stone-300 hover:border-ieee-blue hover:text-ieee-blue hover:bg-brand-50/60",
-  ghost: "bg-transparent text-ieee-navy border border-transparent hover:bg-muted",
-  danger: "bg-red-600 text-white hover:bg-red-700 border border-transparent",
+    "bg-transparent text-site-ink border border-site-line hover:border-site-brand hover:text-site-brand hover:bg-site-tint",
+  ghost: "bg-transparent text-site-ink border border-transparent hover:bg-site-tint",
+  danger: "bg-status-danger-strong text-white hover:bg-status-danger-strong border border-transparent",
 };
 
 /** Comfortable sizes — scale comes from styles/tokens/type.css */

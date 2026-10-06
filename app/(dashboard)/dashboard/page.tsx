@@ -100,7 +100,7 @@ export default async function DashboardPage() {
   const statusSlices: PieChartSlice[] = [
     { key: "draft", label: "Draft", value: statusTotals.draft, fillClass: "fill-ieee-orange" },
     { key: "published", label: "Published", value: statusTotals.published, fillClass: "fill-ieee-blue" },
-    { key: "archived", label: "Archived", value: statusTotals.archived, fillClass: "fill-slate-400" },
+    { key: "archived", label: "Archived", value: statusTotals.archived, fillClass: "fill-site-muted" },
   ];
   const categoryColors = [
     "fill-brand-500",
@@ -139,7 +139,7 @@ export default async function DashboardPage() {
           <h2 id="dashboard-analytics-title" className={ui.sectionTitle}>
             Publishing overview
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-site-muted">
             Content status and event mix
           </p>
         </div>
@@ -152,7 +152,7 @@ export default async function DashboardPage() {
 
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel padding="none" className="min-w-0">
-          <div className="flex items-center justify-between border-b border-[var(--dash-border,#d8dee6)] px-4 py-3 sm:px-5">
+          <div className="flex items-center justify-between border-b border-dash-border px-4 py-3 sm:px-5">
             <h2 className={ui.sectionTitle}>
               Recent Events
             </h2>
@@ -178,7 +178,7 @@ export default async function DashboardPage() {
               }
             />
           ) : (
-            <ul className="divide-y divide-[var(--dash-border,#d8dee6)]">
+            <ul className="divide-y divide-dash-border">
               {recentEvents.map((event) => (
                 <li key={event.id}>
                   <Link
@@ -189,7 +189,7 @@ export default async function DashboardPage() {
                       <p className="truncate text-sm font-medium text-ieee-navy">
                         {event.title}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-site-muted">
                         {formatDate(event.startDate)}
                         {event.creator?.name ? (
                           <> &middot; {event.creator.name}</>
@@ -216,7 +216,7 @@ export default async function DashboardPage() {
         </Panel>
 
         <Panel padding="none" className="min-w-0">
-          <div className="flex items-center justify-between border-b border-[var(--dash-border,#d8dee6)] px-4 py-3 sm:px-5">
+          <div className="flex items-center justify-between border-b border-dash-border px-4 py-3 sm:px-5">
             <h2 className={ui.sectionTitle}>
               Recent Messages
             </h2>
@@ -235,14 +235,14 @@ export default async function DashboardPage() {
               action={
                 <Link
                   href="/dashboard/messages"
-                  className="inline-flex cursor-pointer items-center rounded-lg border border-[var(--dash-border,#d8dee6)] bg-white px-3 py-2 text-sm font-semibold text-ieee-blue transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-2"
+                  className="inline-flex cursor-pointer items-center rounded-lg border border-dash-border bg-white px-3 py-2 text-sm font-semibold text-ieee-blue transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-2"
                 >
                   Open inbox
                 </Link>
               }
             />
           ) : (
-            <ul className="divide-y divide-[var(--dash-border,#d8dee6)]">
+            <ul className="divide-y divide-dash-border">
               {recentMessages.map((msg) => (
                 <li key={msg.id}>
                   <Link
@@ -257,10 +257,10 @@ export default async function DashboardPage() {
                         {msg.read ? "Read" : "New"}
                       </Badge>
                     </div>
-                    <p className="mt-0.5 truncate text-xs text-slate-500">
+                    <p className="mt-0.5 truncate text-xs text-site-muted">
                       {msg.subject}
                     </p>
-                    <p className="mt-1 truncate text-sm text-slate-600">
+                    <p className="mt-1 truncate text-sm text-site-muted">
                       {msg.message}
                     </p>
                   </Link>

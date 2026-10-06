@@ -10,7 +10,7 @@ type ProgressiveBlurProps = {
 
 const ProgressiveBlur = ({
   className = "",
-  backgroundColor = "#f5f4f3",
+  backgroundColor = "var(--site-canvas)",
   position = "top",
   height = "150px",
   blurAmount = "4px",
@@ -40,13 +40,13 @@ const ProgressiveBlur = ({
 
 const Skiper41 = () => {
   return (
-    <div className="relative flex h-full w-full flex-col items-center justify-center bg-[#f5f4f3] text-black/40">
-      <ProgressiveBlur position="top" backgroundColor="#f5f4f3" />
-      <ProgressiveBlur position="bottom" backgroundColor="#f5f4f3" />
+    <div className="relative flex h-full w-full flex-col items-center justify-center bg-site-tint text-site-muted">
+      <ProgressiveBlur position="top" backgroundColor="var(--site-tint)" />
+      <ProgressiveBlur position="bottom" backgroundColor="var(--site-tint)" />
 
       <div className="flex h-[calc(100vh-1rem)] w-full flex-col items-center overflow-scroll">
-        <div className="mt-42 grid content-start justify-items-center gap-6 text-center text-black">
-          <span className="relative max-w-[12ch] text-xs uppercase leading-tight opacity-40 after:absolute after:left-1/2 after:top-full after:h-16 after:w-px after:bg-gradient-to-b after:from-white after:to-black after:content-['']">
+        <div className="mt-42 grid content-start justify-items-center gap-6 text-center text-site-ink">
+          <span className="relative max-w-[12ch] text-xs uppercase leading-tight opacity-60 after:absolute after:left-1/2 after:top-full after:h-16 after:w-px after:bg-gradient-to-b after:from-white after:to-ieee-navy after:content-['']">
             Scroll down to see the effect
           </span>
         </div>

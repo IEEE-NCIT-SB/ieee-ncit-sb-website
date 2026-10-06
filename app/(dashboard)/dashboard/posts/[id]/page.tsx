@@ -128,15 +128,15 @@ export default function PostFormPage() {
       <div className="mx-auto max-w-3xl space-y-6" aria-busy="true" aria-live="polite">
         <span className="sr-only">Loading post form</span>
         <div className="space-y-3">
-          <div className="h-9 w-56 animate-pulse rounded-lg bg-slate-200" />
-          <div className="h-5 w-full max-w-lg animate-pulse rounded bg-slate-200" />
+          <div className="h-9 w-56 animate-pulse rounded-lg bg-site-line" />
+          <div className="h-5 w-full max-w-lg animate-pulse rounded bg-site-line" />
         </div>
         <Panel padding="md">
           <div className="space-y-5">
-            <div className="h-6 w-48 animate-pulse rounded bg-slate-200" />
-            <div className="h-12 animate-pulse rounded-lg bg-slate-100" />
-            <div className="h-12 animate-pulse rounded-lg bg-slate-100" />
-            <div className="h-40 animate-pulse rounded-lg bg-slate-100" />
+            <div className="h-6 w-48 animate-pulse rounded bg-site-line" />
+            <div className="h-12 animate-pulse rounded-lg bg-site-tint" />
+            <div className="h-12 animate-pulse rounded-lg bg-site-tint" />
+            <div className="h-40 animate-pulse rounded-lg bg-site-tint" />
           </div>
         </Panel>
       </div>
@@ -190,7 +190,7 @@ export default function PostFormPage() {
                 )}
               />
               {errors.content && (
-                <p className="text-sm text-red-500">{errors.content.message}</p>
+                <p className="text-sm text-status-danger">{errors.content.message}</p>
               )}
             </div>
 
@@ -218,7 +218,7 @@ export default function PostFormPage() {
                 <option value="archived">Archived</option>
               </select>
               {errors.status && (
-                <p className="text-sm text-red-500">{errors.status.message}</p>
+                <p className="text-sm text-status-danger">{errors.status.message}</p>
               )}
             </div>
 

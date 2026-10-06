@@ -32,7 +32,7 @@ export default async function MenusPage() {
                 <h2 className={`${sectionTitle} capitalize`}>
                   {menu.location} — {menu.name}
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-site-muted">
                   Add, reorder, or remove links for this menu.
                 </p>
               </div>
@@ -40,7 +40,7 @@ export default async function MenusPage() {
               {menu.items.length === 0 ? (
                 <EmptyState title="No items yet" description="Add a label and path below." />
               ) : (
-                <ul className="divide-y divide-[var(--dash-border)]">
+                <ul className="divide-y divide-dash-border">
                   {menu.items.map((item) => (
                     <li
                       key={item.id}
@@ -48,7 +48,7 @@ export default async function MenusPage() {
                     >
                       <div className="min-w-0">
                         <span className="font-medium text-ieee-navy">{item.label}</span>
-                        <span className="ml-2 font-mono text-xs text-slate-500">{item.href}</span>
+                        <span className="ml-2 font-mono text-xs text-site-muted">{item.href}</span>
                       </div>
                       <DashboardActionButton
                         action={deleteMenuItem.bind(null, item.id)}

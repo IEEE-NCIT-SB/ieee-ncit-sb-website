@@ -55,14 +55,14 @@ export async function saveMenuItem(formData: FormData) {
   }
 
   revalidatePath("/dashboard/menus");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
 }
 
 export async function deleteMenuItem(id: number) {
   await requireOfficer();
   await db.delete(menuItems).where(eq(menuItems.id, id));
   revalidatePath("/dashboard/menus");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
 }
 
 export async function saveHomepageSection(formData: FormData) {
@@ -81,6 +81,9 @@ export async function saveHomepageSection(formData: FormData) {
     .where(eq(homepageSections.id, id))
     .limit(1);
   if (!section) throw new Error("That homepage section no longer exists.");
+  if (section.type === "stats") {
+    throw new Error("Unverified homepage figures are archived and cannot be published.");
+  }
 
   const title = (formData.get("title") as string) || null;
   const enabled = formData.get("enabled") === "on" || formData.get("enabled") === "true";
@@ -162,7 +165,7 @@ export async function saveHomepageSection(formData: FormData) {
     .where(eq(homepageSections.id, id));
 
   revalidatePath("/dashboard/homepage");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
 }
 
 export async function listHomepageSections() {

@@ -49,8 +49,8 @@ export default async function MessagesPage() {
                       {msg.read ? "Read" : "New"}
                     </Badge>
                   </div>
-                  <p className="text-xs text-slate-500">
-                    <span className="font-medium text-slate-600">{msg.name}</span>
+                  <p className="text-xs text-site-muted">
+                    <span className="font-medium text-site-muted">{msg.name}</span>
                     {" · "}
                     <a
                       href={`mailto:${msg.email}`}
@@ -88,7 +88,7 @@ export default async function MessagesPage() {
                   </DashboardActionButton>
                 </div>
               </div>
-              <p className="mt-3 whitespace-pre-wrap border-t border-[var(--dash-border)] pt-3 text-sm leading-relaxed text-slate-700">
+              <p className="mt-3 whitespace-pre-wrap border-t border-dash-border pt-3 text-sm leading-relaxed text-site-ink">
                 {msg.message}
               </p>
             </Panel>

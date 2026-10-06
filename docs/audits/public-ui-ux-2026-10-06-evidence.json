@@ -1,0 +1,416 @@
+{
+  "date": "2026-10-06",
+  "baseUrl": "http://localhost:3001",
+  "responsiveChecks": [
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/about",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/events",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "clipped": [
+        {
+          "right": 346.3125,
+          "tag": "NAV",
+          "text": "Home/Events/IEEE Xtreme Preparation Session"
+        },
+        {
+          "right": 346.3125,
+          "tag": "SPAN",
+          "text": "IEEE Xtreme Preparation Session"
+        }
+      ],
+      "headerHeight": 89,
+      "overflow": 26,
+      "path": "/events/ieeextreme-20-bootcamp",
+      "scrollWidth": 346,
+      "width": 320
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/membership",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/team",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/gallery",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/blog",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/contact",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/achievements",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/search",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/",
+      "scrollWidth": 390,
+      "width": 390
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/about",
+      "scrollWidth": 390,
+      "width": 390
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/events",
+      "scrollWidth": 390,
+      "width": 390
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/events/ieeextreme-20-bootcamp",
+      "scrollWidth": 390,
+      "width": 390
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/membership",
+      "scrollWidth": 390,
+      "width": 390
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/team",
+      "scrollWidth": 390,
+      "width": 390
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/gallery",
+      "scrollWidth": 390,
+      "width": 390
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/blog",
+      "scrollWidth": 390,
+      "width": 390
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/contact",
+      "scrollWidth": 390,
+      "width": 390
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/achievements",
+      "scrollWidth": 390,
+      "width": 390
+    },
+    {
+      "clipped": [],
+      "headerHeight": 89,
+      "overflow": 0,
+      "path": "/search",
+      "scrollWidth": 390,
+      "width": 390
+    },
+    {
+      "clipped": [],
+      "headerHeight": 138.5,
+      "overflow": 0,
+      "path": "/",
+      "scrollWidth": 768,
+      "width": 768
+    },
+    {
+      "clipped": [],
+      "headerHeight": 138.5,
+      "overflow": 0,
+      "path": "/about",
+      "scrollWidth": 768,
+      "width": 768
+    },
+    {
+      "clipped": [],
+      "headerHeight": 138.5,
+      "overflow": 0,
+      "path": "/events",
+      "scrollWidth": 768,
+      "width": 768
+    },
+    {
+      "clipped": [],
+      "headerHeight": 138.5,
+      "overflow": 0,
+      "path": "/events/ieeextreme-20-bootcamp",
+      "scrollWidth": 768,
+      "width": 768
+    },
+    {
+      "clipped": [],
+      "headerHeight": 138.5,
+      "overflow": 0,
+      "path": "/membership",
+      "scrollWidth": 768,
+      "width": 768
+    },
+    {
+      "clipped": [],
+      "headerHeight": 138.5,
+      "overflow": 0,
+      "path": "/team",
+      "scrollWidth": 768,
+      "width": 768
+    },
+    {
+      "clipped": [],
+      "headerHeight": 138.5,
+      "overflow": 0,
+      "path": "/gallery",
+      "scrollWidth": 768,
+      "width": 768
+    },
+    {
+      "clipped": [],
+      "headerHeight": 138.5,
+      "overflow": 0,
+      "path": "/blog",
+      "scrollWidth": 768,
+      "width": 768
+    },
+    {
+      "clipped": [],
+      "headerHeight": 138.5,
+      "overflow": 0,
+      "path": "/contact",
+      "scrollWidth": 768,
+      "width": 768
+    },
+    {
+      "clipped": [],
+      "headerHeight": 138.5,
+      "overflow": 0,
+      "path": "/achievements",
+      "scrollWidth": 768,
+      "width": 768
+    },
+    {
+      "clipped": [],
+      "headerHeight": 138.5,
+      "overflow": 0,
+      "path": "/search",
+      "scrollWidth": 768,
+      "width": 768
+    },
+    {
+      "clipped": [],
+      "headerHeight": 183.5,
+      "overflow": 0,
+      "path": "/",
+      "scrollWidth": 1024,
+      "width": 1024
+    },
+    {
+      "clipped": [],
+      "headerHeight": 183.5,
+      "overflow": 0,
+      "path": "/about",
+      "scrollWidth": 1024,
+      "width": 1024
+    },
+    {
+      "clipped": [],
+      "headerHeight": 183.5,
+      "overflow": 0,
+      "path": "/events",
+      "scrollWidth": 1024,
+      "width": 1024
+    },
+    {
+      "clipped": [],
+      "headerHeight": 183.5,
+      "overflow": 0,
+      "path": "/events/ieeextreme-20-bootcamp",
+      "scrollWidth": 1024,
+      "width": 1024
+    },
+    {
+      "clipped": [],
+      "headerHeight": 183.5,
+      "overflow": 0,
+      "path": "/membership",
+      "scrollWidth": 1024,
+      "width": 1024
+    },
+    {
+      "clipped": [],
+      "headerHeight": 183.5,
+      "overflow": 0,
+      "path": "/team",
+      "scrollWidth": 1024,
+      "width": 1024
+    },
+    {
+      "clipped": [],
+      "headerHeight": 183.5,
+      "overflow": 0,
+      "path": "/gallery",
+      "scrollWidth": 1024,
+      "width": 1024
+    },
+    {
+      "clipped": [],
+      "headerHeight": 183.5,
+      "overflow": 0,
+      "path": "/blog",
+      "scrollWidth": 1024,
+      "width": 1024
+    },
+    {
+      "clipped": [],
+      "headerHeight": 183.5,
+      "overflow": 0,
+      "path": "/contact",
+      "scrollWidth": 1024,
+      "width": 1024
+    },
+    {
+      "clipped": [],
+      "headerHeight": 183.5,
+      "overflow": 0,
+      "path": "/achievements",
+      "scrollWidth": 1024,
+      "width": 1024
+    },
+    {
+      "clipped": [],
+      "headerHeight": 183.5,
+      "overflow": 0,
+      "path": "/search",
+      "scrollWidth": 1024,
+      "width": 1024
+    }
+  ],
+  "screenshots": [
+    {
+      "page": "/",
+      "description": "desktop",
+      "file": "assets/public-ui-2026-10-06/home-desktop.png"
+    },
+    {
+      "page": "/",
+      "description": "mobile390",
+      "file": "assets/public-ui-2026-10-06/home-mobile.png"
+    },
+    {
+      "page": "/gallery",
+      "description": "desktop",
+      "file": "assets/public-ui-2026-10-06/gallery-desktop.png"
+    },
+    {
+      "page": "/gallery",
+      "description": "lightbox",
+      "file": "assets/public-ui-2026-10-06/gallery-lightbox.png"
+    },
+    {
+      "page": "/blog",
+      "description": "newsletter confirmed actual",
+      "file": "assets/public-ui-2026-10-06/newsletter-confirmation.png"
+    },
+    {
+      "page": "/contact",
+      "description": "mobile fields before validation",
+      "file": "assets/public-ui-2026-10-06/contact-fields-mobile.png"
+    },
+    {
+      "page": "/",
+      "description": "mobile menu320 after scroll",
+      "file": "assets/public-ui-2026-10-06/menu-short-screen.png"
+    },
+    {
+      "page": "/events/ieeextreme-20-bootcamp",
+      "description": "breadcrumb overflow320",
+      "file": "assets/public-ui-2026-10-06/event-overflow-320.png"
+    }
+  ],
+  "limitations": [
+    "Inspection, not an IEEE compliance certification or user study.",
+    "Invalid forms checked; valid registration/contact/email delivery not exercised.",
+    "No full screen-reader or slow-network performance benchmark."
+  ]
+}

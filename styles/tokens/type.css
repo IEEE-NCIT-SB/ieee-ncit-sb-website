@@ -12,8 +12,12 @@
  */
 
 :root {
-  --type-xs: 0.8125rem; /* 13px — captions, meta */
-  --type-sm: 0.9375rem; /* 15px — labels, secondary */
+  --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Montserrat", "Figtree", sans-serif;
+
+  --type-ratio: 1.618; /* Golden ratio for the homepage heading scale */
+  --type-xs: 0.9375rem; /* 15px — captions, meta, minimum shipped size */
+  --type-sm: 1rem; /* 16px — labels, secondary */
   --type-base: 1.0625rem; /* 17px — body / UI default */
   --type-lg: 1.1875rem; /* 19px — lead / emphasis */
   --type-xl: 1.3125rem; /* 21px */
@@ -22,7 +26,21 @@
   --type-4xl: 2.25rem; /* 36px — page titles (lg) */
   --type-5xl: 3rem; /* 48px — hero / large display */
   --type-6xl: 3.75rem; /* 60px — page titles (lg breakpoint) */
-  --type-7xl: 3.25rem; /* 52px — homepage hero display */
+  --type-7xl: 4.5rem; /* 72px — legacy display size, aligned to the hero cap */
+
+  /* Homepage scale: body → heading → section → hero, each × 1.618. */
+  --type-heading: calc(var(--type-base) * var(--type-ratio));
+  --type-section: clamp(
+    var(--type-heading),
+    3.48vw,
+    calc(var(--type-heading) * var(--type-ratio))
+  );
+  --type-display: calc(var(--type-heading) * var(--type-ratio));
+  --type-hero: clamp(
+    var(--type-display),
+    5.625vw,
+    calc(var(--type-display) * var(--type-ratio))
+  );
 
   --leading-tight: 1.35;
   --leading-body: 1.55;

@@ -22,7 +22,7 @@ export const ui = {
 
   /** Text / textarea / date inputs */
   fieldControl:
-    "block w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-[var(--control-pad-x)] py-[var(--control-pad-y)] text-base shadow-sm transition-colors placeholder:text-slate-500 focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan",
+    "block w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-[var(--control-pad-x)] py-[var(--control-pad-y)] text-base shadow-sm transition-colors placeholder:text-site-muted focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan",
 
   /** Select elements */
   selectControl:
@@ -32,14 +32,14 @@ export const ui = {
   sectionTitle: "font-display text-lg font-semibold text-ieee-navy",
 
   /** Muted helper under a field */
-  fieldHint: "mt-1 text-sm text-slate-500",
+  fieldHint: "mt-1 text-sm text-site-muted",
 
   /** Inline error under a field */
-  fieldError: "mt-1 text-sm text-red-500",
+  fieldError: "mt-1 text-sm text-status-danger",
 
   /** Native file input */
   fileControl:
-    "block w-full cursor-pointer text-sm text-slate-500 file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-ieee-blue hover:file:bg-brand-100",
+    "block w-full cursor-pointer text-sm text-site-muted file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-ieee-blue hover:file:bg-brand-100",
 
   /** Default vertical stack for a page of panels */
   pageStack: "space-y-6",

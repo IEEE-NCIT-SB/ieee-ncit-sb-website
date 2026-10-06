@@ -3,7 +3,6 @@ import {
   Facebook,
   Instagram,
   Linkedin,
-  Share2,
   Twitter,
   Youtube,
   Github,
@@ -48,7 +47,6 @@ const IEEE_SOCIAL = [
   { label: "LinkedIn", href: "https://www.linkedin.com/company/ieee", Icon: Linkedin },
   { label: "YouTube", href: "https://www.youtube.com/user/IEEEorg", Icon: Youtube },
   { label: "Instagram", href: "https://www.instagram.com/ieeeorg/", Icon: Instagram },
-  { label: "Share", href: "https://www.addthis.com/bookmark.php", Icon: Share2 },
 ] as const;
 
 export function Footer(props: {
@@ -70,7 +68,7 @@ export function Footer(props: {
   return (
     <footer className="w-full">
       {/* 1. IEEE NCIT Student Branch Primary Footer */}
-      <div className="border-t border-slate-800 bg-ieee-navy text-slate-300">
+      <div className="border-t border-white/15 bg-ieee-navy text-white/80">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12">
             {/* Branch Identity */}
@@ -81,22 +79,21 @@ export function Footer(props: {
                   <p className="font-display text-lg font-bold text-white">
                     {clubConfig.name}
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-white/65">
                     {clubConfig.college.fullName}
                   </p>
                 </div>
               </Link>
 
-              <p className="text-sm leading-relaxed text-slate-300">
-                Advancing technology for humanity through student-led engineering workshops,
-                hackathons, research publications, and global professional networking at NCIT.
+              <p className="text-base leading-relaxed text-white/80">
+                A student community at NCIT for learning, building, and sharing technology.
               </p>
 
               <div className="flex flex-wrap gap-2 text-xs">
-                <span className="rounded bg-brand-900/60 px-2.5 py-1 font-mono text-cyan-300 border border-cyan-800/40">
+                <span className="rounded bg-white/10 px-2.5 py-1 font-mono text-ieee-cyan border border-white/15">
                   Branch Code: {clubConfig.branch.code}
                 </span>
-                <span className="rounded bg-brand-900/60 px-2.5 py-1 text-slate-300 border border-slate-700">
+                <span className="rounded bg-white/10 px-2.5 py-1 text-white/80 border border-white/15">
                   {clubConfig.branch.region}
                 </span>
               </div>
@@ -115,7 +112,7 @@ export function Footer(props: {
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-slate-200 transition-colors hover:text-ieee-cyan"
+                        className="inline-flex items-center gap-1.5 text-white/85 transition-colors hover:text-ieee-cyan"
                       >
                         <span>{item.label}</span>
                         <ExternalLink className="h-3 w-3 opacity-70" />
@@ -123,7 +120,7 @@ export function Footer(props: {
                     ) : (
                       <Link
                         href={item.href}
-                        className="text-slate-200 transition-colors hover:text-ieee-cyan"
+                        className="text-white/85 transition-colors hover:text-ieee-cyan"
                       >
                         {item.label}
                       </Link>
@@ -146,7 +143,7 @@ export function Footer(props: {
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-slate-200 transition-colors hover:text-ieee-cyan"
+                        className="inline-flex items-center gap-1.5 text-white/85 transition-colors hover:text-ieee-cyan"
                       >
                         <span>{item.label}</span>
                         <ExternalLink className="h-3 w-3 opacity-70" />
@@ -154,7 +151,7 @@ export function Footer(props: {
                     ) : (
                       <Link
                         href={item.href}
-                        className="text-slate-200 transition-colors hover:text-ieee-cyan"
+                        className="text-white/85 transition-colors hover:text-ieee-cyan"
                       >
                         {item.label}
                       </Link>
@@ -167,35 +164,33 @@ export function Footer(props: {
             {/* Campus Coordinates */}
             <div className="space-y-4 lg:col-span-3">
               <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
-                Branch Office
+                Contact
               </h3>
               <div className="space-y-3.5 text-sm">
                 <div className="flex items-start gap-2.5">
-                  <MapPin className="mt-1 h-4 w-4 shrink-0 text-cyan-400" />
+                  <MapPin className="mt-1 h-4 w-4 shrink-0 text-ieee-cyan" />
                   <div className="leading-snug">
-                    <p className="font-semibold text-white">
+                    <p className="text-base font-semibold text-white">
                       {clubConfig.contact.address}
                     </p>
-                    <p className="mt-0.5 text-xs font-normal text-slate-300">
+                    <p className="mt-0.5 text-xs font-normal text-white/80">
                       {clubConfig.college.fullName}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 shrink-0 text-cyan-400" />
+                  <Mail className="h-4 w-4 shrink-0 text-ieee-cyan" />
                   <a
                     href={`mailto:${clubConfig.contact.email}`}
-                    className="font-medium text-white transition-colors hover:text-cyan-300 hover:underline"
+                    className="font-medium text-white transition-colors hover:text-ieee-cyan hover:underline"
                   >
                     {clubConfig.contact.email}
                   </a>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <Phone className="h-4 w-4 shrink-0 text-cyan-400" />
-                  <a
-                    href={`tel:${clubConfig.contact.phone}`}
-                    className="font-medium text-white transition-colors hover:text-cyan-300 hover:underline"
-                  >
+                  <Phone className="h-4 w-4 shrink-0 text-ieee-cyan" />
+                  <span className="text-white/80">Campus telephone:</span>
+                  <a href={`tel:${clubConfig.contact.phone}`} className="font-medium text-white transition-colors hover:text-ieee-cyan hover:underline">
                     {clubConfig.contact.phone}
                   </a>
                 </div>
@@ -203,7 +198,7 @@ export function Footer(props: {
 
               {/* Social Channels */}
               <div className="pt-2">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/65">
                   Connect With Us
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
@@ -212,7 +207,7 @@ export function Footer(props: {
                       href={clubConfig.social.facebook}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-ieee-blue hover:text-white"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white/85 transition-colors hover:bg-ieee-blue hover:text-white"
                       title="Facebook"
                       aria-label="Facebook"
                     >
@@ -224,7 +219,7 @@ export function Footer(props: {
                       href={clubConfig.social.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-ieee-blue hover:text-white"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white/85 transition-colors hover:bg-ieee-blue hover:text-white"
                       title="Instagram"
                       aria-label="Instagram"
                     >
@@ -236,7 +231,7 @@ export function Footer(props: {
                       href={clubConfig.social.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-ieee-blue hover:text-white"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white/85 transition-colors hover:bg-ieee-blue hover:text-white"
                       title="LinkedIn"
                       aria-label="LinkedIn"
                     >
@@ -248,7 +243,7 @@ export function Footer(props: {
                       href={clubConfig.social.twitter}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-ieee-blue hover:text-white"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white/85 transition-colors hover:bg-ieee-blue hover:text-white"
                       title="Twitter / X"
                       aria-label="Twitter / X"
                     >
@@ -260,7 +255,7 @@ export function Footer(props: {
                       href={clubConfig.social.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-ieee-blue hover:text-white"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white/85 transition-colors hover:bg-ieee-blue hover:text-white"
                       title="GitHub"
                       aria-label="GitHub"
                     >
@@ -276,10 +271,8 @@ export function Footer(props: {
 
       {/* 2. Official IEEE Corporate Footer Bar */}
       <div
-        className="relative overflow-hidden"
+        className="relative overflow-hidden bg-ieee-blue text-white"
         style={{
-          backgroundColor: "var(--ieee-blue)",
-          color: "#ffffff",
           backgroundImage: "url(/images/ieee/footer-bkg.png)",
           backgroundRepeat: "no-repeat",
           backgroundPosition: "100% center",

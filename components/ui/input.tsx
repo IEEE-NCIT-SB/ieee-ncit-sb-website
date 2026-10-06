@@ -15,7 +15,7 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 /** File control — shared density from `@/lib/design` + file-specific bits */
 const fileInputClass = cn(
   ui.fieldControl,
-  "text-sm text-slate-500 file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-ieee-blue hover:file:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-50",
+  "text-sm text-site-muted file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-ieee-blue hover:file:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-50",
 );
 
 /**

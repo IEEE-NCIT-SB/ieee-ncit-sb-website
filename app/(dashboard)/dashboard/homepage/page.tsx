@@ -10,8 +10,9 @@ import { ui } from "@/lib/design";
 export const dynamic = "force-dynamic";
 
 type HomepageSectionType = typeof homepageSections.$inferSelect["type"];
+type ManagedHomepageSectionType = Exclude<HomepageSectionType, "stats">;
 
-const sectionGuides: Record<HomepageSectionType, { label: string; location: string; description: string }> = {
+const sectionGuides: Record<ManagedHomepageSectionType, { label: string; location: string; description: string }> = {
   hero: {
     label: "Opening section",
     location: "Top of homepage",
@@ -32,11 +33,6 @@ const sectionGuides: Record<HomepageSectionType, { label: string; location: stri
     location: "Blog area",
     description: "Automatically shows the latest published blog posts.",
   },
-  stats: {
-    label: "Branch facts",
-    location: "Near the bottom of the homepage",
-    description: "A short proof strip for figures such as members, events, awards, or years active.",
-  },
   cta: {
     label: "Membership invitation",
     location: "Bottom of homepage",
@@ -44,14 +40,19 @@ const sectionGuides: Record<HomepageSectionType, { label: string; location: stri
   },
 };
 
-const homepageOrder: HomepageSectionType[] = [
+const homepageOrder: ManagedHomepageSectionType[] = [
   "hero",
   "announcements",
   "events_preview",
   "posts_preview",
-  "stats",
   "cta",
 ];
+
+function isManagedSection(
+  section: Awaited<ReturnType<typeof listHomepageSections>>[number],
+): section is typeof section & { type: ManagedHomepageSectionType } {
+  return section.type !== "stats";
+}
 
 async function ensureDefaultSections() {
   const existing = await listHomepageSections();
@@ -66,23 +67,9 @@ async function ensureDefaultSections() {
       content: {
         headline: "Fostering Technical Innovation & Leadership",
         subheadline:
-          "Welcome to the IEEE Student Branch at Nepal College of Information Technology. We empower students with workshops, hackathons, and professional networking.",
+          "Activities, projects, and student membership resources from the IEEE Student Branch at Nepal College of Information Technology.",
         primaryCta: { label: "Join Student Branch", href: "/membership" },
         secondaryCta: { label: "Explore Events", href: "/events" },
-      },
-    },
-    {
-      type: "stats",
-      title: "Stats",
-      enabled: true,
-      displayOrder: 1,
-      content: {
-        items: [
-          { label: "Active Members", value: "120+" },
-          { label: "Events Organized", value: "45+" },
-          { label: "Awards & Grants", value: "8+" },
-          { label: "Years Active", value: "4+" },
-        ],
       },
     },
     {
@@ -90,12 +77,7 @@ async function ensureDefaultSections() {
       title: "Announcements",
       enabled: true,
       displayOrder: 2,
-      content: {
-        items: [
-          { text: "Welcome to the IEEE NCIT Student Branch portal!", link: "/about" },
-          { text: "IEEE Student Membership Drive 2026 is live.", link: "/membership" },
-        ],
-      },
+      content: { items: [] },
     },
     {
       type: "events_preview",
@@ -129,7 +111,8 @@ async function ensureDefaultSections() {
 
 export default async function HomepageAdminPage() {
   const sections = await ensureDefaultSections();
-  const orderedSections = [...sections].sort(
+  const hasArchivedStats = sections.some((section) => section.type === "stats");
+  const orderedSections = sections.filter(isManagedSection).sort(
     (a, b) => homepageOrder.indexOf(a.type) - homepageOrder.indexOf(b.type),
   );
 
@@ -144,6 +127,15 @@ export default async function HomepageAdminPage() {
           </Button>
         }
       />
+
+      {hasArchivedStats ? (
+        <div role="status" className="rounded-lg border border-dash-border bg-dash-surface p-4 text-sm text-dash-muted">
+          <p className="font-semibold text-dash-ink">Unverified figures are hidden</p>
+          <p className="mt-1 max-w-3xl">
+            The old homepage metrics remain archived in the database but are no longer shown or editable here. Add a figure again only after the CMS supports a source and review date.
+          </p>
+        </div>
+      ) : null}
 
       <div className="space-y-4" aria-label="Homepage sections in display order">
       {orderedSections.map((section, index) => {
@@ -169,15 +161,15 @@ export default async function HomepageAdminPage() {
                   {String(index + 1).padStart(2, "0")} · {guide.location}
                 </p>
                 <h2 className={`${ui.sectionTitle} mt-1`}>{guide.label}</h2>
-                <p className="mt-1 max-w-3xl text-sm text-slate-600">{guide.description}</p>
+                <p className="mt-1 max-w-3xl text-sm text-site-muted">{guide.description}</p>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2.5 text-sm font-semibold text-ieee-navy focus-within:ring-2 focus-within:ring-ieee-cyan/60">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dash-border bg-white px-3 py-2.5 text-sm font-semibold text-ieee-navy focus-within:ring-2 focus-within:ring-ieee-cyan/60">
                 <input
                   type="checkbox"
                   name="enabled"
                   value="true"
                   defaultChecked={section.enabled}
-                  className="h-5 w-5 cursor-pointer rounded border-[var(--dash-border)] text-ieee-blue focus:ring-ieee-cyan"
+                  className="h-5 w-5 cursor-pointer rounded border-dash-border text-ieee-blue focus:ring-ieee-cyan"
                 />
                 Show on homepage
               </label>

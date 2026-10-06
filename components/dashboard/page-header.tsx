@@ -20,11 +20,11 @@ export function PageHeader({
       )}
     >
       <div className="min-w-0 space-y-1.5">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-ieee-navy sm:text-[2rem]">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ieee-navy sm:text-4xl">
           {title}
         </h1>
         {description ? (
-          <div className="max-w-2xl text-base leading-relaxed text-slate-600">
+          <div className="max-w-2xl text-base leading-relaxed text-site-muted">
             {description}
           </div>
         ) : null}

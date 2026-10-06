@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { events } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { clubConfig } from "@/config/club.config";
+import { isEventRegistrationAvailable } from "@/lib/events/registration-policy";
 import { RegisterForm } from "./register-form";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Calendar, MapPin, CheckCircle2 } from "lucide-react";
@@ -23,16 +24,16 @@ export default async function EventRegisterPage({ params }: Props) {
 
   if (!event || event.status !== "published") notFound();
 
-  if (!event.registrationOpen) {
+  if (!isEventRegistrationAvailable(event, new Date(), clubConfig.features.enableEventRegistration)) {
     return (
       <div className="w-full min-h-[70vh] bg-body flex items-center justify-center px-4 py-16">
-        <div className="mx-auto max-w-lg rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 border border-amber-200">
+        <div className="mx-auto max-w-lg rounded-2xl border border-site-line bg-white p-8 text-center shadow-sm">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-status-warning-tint text-status-warning-strong border border-status-warning-line">
             <Calendar className="h-6 w-6" />
           </div>
           <h1 className="font-display text-2xl font-bold text-ieee-navy">Registration Closed</h1>
-          <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-            Registration is currently not open or has concluded for <span className="font-semibold text-stone-800">{event.title}</span>.
+          <p className="mt-2 text-sm text-site-muted leading-relaxed">
+              Registration is not currently open for <span className="font-semibold text-site-ink">{event.title}</span>. Check the event details or contact the branch if you have a question.
           </p>
           <div className="mt-6">
             <Button href={`/events/${slug}`} variant="primary">
@@ -59,32 +60,32 @@ export default async function EventRegisterPage({ params }: Props) {
         </div>
 
         {/* Card Header */}
-        <div className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8 shadow-sm">
-          <div className="border-b border-stone-100 pb-5 mb-6">
-            <span className="rounded-md bg-brand-50 px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue border border-ieee-blue/20">
-              Official Registration
+        <div className="rounded-2xl border border-site-line bg-white p-6 sm:p-8 shadow-sm">
+          <div className="border-b border-site-line pb-5 mb-6">
+              <span className="rounded-md bg-brand-50 px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue border border-ieee-blue/20">
+              Event Registration
             </span>
             <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold text-ieee-navy">
               {event.title}
             </h1>
 
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-600">
-              <span className="flex items-center space-x-1.5 font-medium text-stone-700">
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-site-muted">
+              <span className="flex items-center space-x-1.5 font-medium text-site-ink">
                 <Calendar className="h-3.5 w-3.5 text-ieee-blue" />
-                <span>{new Date(event.startDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+                <span>{new Date(event.startDate).toLocaleDateString("en-US", { timeZone: "Asia/Kathmandu", month: "short", day: "numeric", year: "numeric" })}</span>
               </span>
               <span>•</span>
-              <span className="flex items-center space-x-1.5 text-stone-700">
+              <span className="flex items-center space-x-1.5 text-site-ink">
                 <MapPin className="h-3.5 w-3.5 text-ieee-blue" />
-                <span>{event.venue || (event.isOnline ? "Online Platform" : "NCIT Campus")}</span>
+                <span>{event.venue || (event.isOnline ? "Online event" : "Venue to be announced")}</span>
               </span>
             </div>
           </div>
 
-          <div className="mb-6 rounded-xl bg-brand-50/60 border border-ieee-blue/15 p-4 text-xs text-slate-700 leading-relaxed flex items-start space-x-2.5">
+          <div className="mb-6 flex items-start space-x-2.5 rounded-xl border border-ieee-blue/15 bg-brand-50/60 p-4 text-sm leading-relaxed text-site-ink">
             <CheckCircle2 className="h-4 w-4 text-ieee-blue shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-ieee-navy">IEEE NCIT Member Access:</span> Registration is free for all NCIT students and IEEE members. You will receive an immediate confirmation badge upon submission.
+              <span className="font-bold text-ieee-navy">Registration is open.</span> The form will show a confirmation after your registration is saved.
             </div>
           </div>
 

@@ -118,11 +118,11 @@ export default async function MediaLibraryPage({
         <div className="space-y-10">
           {groups.map((group) => (
             <section key={group.key} className="space-y-4">
-              <div className="flex items-baseline gap-3 border-b border-[var(--dash-border)] pb-2">
+              <div className="flex items-baseline gap-3 border-b border-dash-border pb-2">
                 <h2 className="font-display text-lg font-semibold text-ieee-navy">
                   {group.label}
                 </h2>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-site-muted">
                   {group.items.length} {group.items.length === 1 ? "image" : "images"}
                 </p>
               </div>
@@ -133,9 +133,9 @@ export default async function MediaLibraryPage({
                   return (
                     <div
                       key={item.id}
-                      className="overflow-hidden rounded-xl border border-[var(--dash-border)] bg-white transition-colors duration-150 hover:border-ieee-blue"
+                      className="overflow-hidden rounded-xl border border-dash-border bg-white transition-colors duration-150 hover:border-ieee-blue"
                     >
-                      <div className="aspect-video bg-[var(--dash-muted)]">
+                      <div className="aspect-video bg-dash-muted">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={item.thumbnail || item.url}

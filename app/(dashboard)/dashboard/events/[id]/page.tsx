@@ -159,15 +159,15 @@ export default function EventFormPage() {
       <div className="mx-auto max-w-3xl space-y-6" aria-busy="true" aria-live="polite">
         <span className="sr-only">Loading event form</span>
         <div className="space-y-3">
-          <div className="h-9 w-56 animate-pulse rounded-lg bg-slate-200" />
-          <div className="h-5 w-full max-w-lg animate-pulse rounded bg-slate-200" />
+          <div className="h-9 w-56 animate-pulse rounded-lg bg-site-line" />
+          <div className="h-5 w-full max-w-lg animate-pulse rounded bg-site-line" />
         </div>
         <Panel padding="md">
           <div className="space-y-5">
-            <div className="h-6 w-48 animate-pulse rounded bg-slate-200" />
-            <div className="h-12 animate-pulse rounded-lg bg-slate-100" />
-            <div className="h-12 animate-pulse rounded-lg bg-slate-100" />
-            <div className="h-32 animate-pulse rounded-lg bg-slate-100" />
+            <div className="h-6 w-48 animate-pulse rounded bg-site-line" />
+            <div className="h-12 animate-pulse rounded-lg bg-site-tint" />
+            <div className="h-12 animate-pulse rounded-lg bg-site-tint" />
+            <div className="h-32 animate-pulse rounded-lg bg-site-tint" />
           </div>
         </Panel>
       </div>
@@ -221,7 +221,7 @@ export default function EventFormPage() {
                 )}
               />
               {errors.description && (
-                <p className="text-sm text-red-500">{errors.description.message}</p>
+                <p className="text-sm text-status-danger">{errors.description.message}</p>
               )}
             </div>
 
@@ -241,7 +241,7 @@ export default function EventFormPage() {
                   <option value="other">Other</option>
                 </select>
                 {errors.category && (
-                  <p className="text-sm text-red-500">{errors.category.message}</p>
+                  <p className="text-sm text-status-danger">{errors.category.message}</p>
                 )}
               </div>
 
@@ -253,7 +253,7 @@ export default function EventFormPage() {
                   <option value="archived">Archived</option>
                 </select>
                 {errors.status && (
-                  <p className="text-sm text-red-500">{errors.status.message}</p>
+                  <p className="text-sm text-status-danger">{errors.status.message}</p>
                 )}
               </div>
             </div>
@@ -273,7 +273,7 @@ export default function EventFormPage() {
                   className={fieldControl}
                 />
                 {errors.startDate && (
-                  <p className="text-sm text-red-500">{errors.startDate.message}</p>
+                  <p className="text-sm text-status-danger">{errors.startDate.message}</p>
                 )}
               </div>
 
@@ -290,7 +290,7 @@ export default function EventFormPage() {
                 <input
                   type="checkbox"
                   {...register("isOnline")}
-                  className="cursor-pointer rounded border-[var(--dash-border)] text-ieee-blue focus:ring-ieee-cyan"
+                  className="cursor-pointer rounded border-dash-border text-ieee-blue focus:ring-ieee-cyan"
                 />
                 Online event
               </label>
@@ -299,7 +299,7 @@ export default function EventFormPage() {
                 <input
                   type="checkbox"
                   {...register("registrationOpen")}
-                  className="cursor-pointer rounded border-[var(--dash-border)] text-ieee-blue focus:ring-ieee-cyan"
+                  className="cursor-pointer rounded border-dash-border text-ieee-blue focus:ring-ieee-cyan"
                 />
                 Registration open
               </label>
@@ -330,7 +330,7 @@ export default function EventFormPage() {
             <div className="space-y-1.5">
               <label className={fieldLabel}>Gallery images</label>
               <p className={ui.fieldHint}>
-                Shown on the public event page and /gallery. Paste Media Library links (one per line) or upload more below.
+                Add photos taken at this event. They appear on its public page and in the gallery; team profile portraits are kept separate. Paste Media Library links (one per line) or upload files below.
               </p>
               <textarea
                 value={galleryText}

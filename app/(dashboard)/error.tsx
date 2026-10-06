@@ -26,7 +26,7 @@ export default function DashboardError({
         <Button href="/dashboard" variant="outline">Back to Overview</Button>
       </div>
       {error.digest ? (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-site-muted">
           Reference: <code className="font-mono text-ieee-navy">{error.digest}</code>
         </p>
       ) : null}

@@ -76,7 +76,7 @@ export default async function EventsPage() {
                     </Badge>
                   </td>
                   <td className="whitespace-nowrap">{formatDate(event.startDate)}</td>
-                  <td className="text-slate-600">
+                  <td className="text-site-muted">
                     {galleryCount > 0 ? `${galleryCount} photo${galleryCount === 1 ? "" : "s"}` : "—"}
                   </td>
                   <td className="whitespace-nowrap">{event.creator?.name}</td>

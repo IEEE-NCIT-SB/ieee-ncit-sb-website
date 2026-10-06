@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
 import { clubConfig } from "@/config/club.config";
+import { siteBaseUrl } from "@/lib/site-url";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,11 +11,17 @@ export const metadata: Metadata = {
   },
   description: clubConfig.seo.description,
   keywords: [...clubConfig.seo.keywords],
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  metadataBase: siteBaseUrl,
   openGraph: {
     title: clubConfig.seo.title,
     description: clubConfig.seo.description,
     images: [{ url: clubConfig.seo.ogImage }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: clubConfig.seo.title,
+    description: clubConfig.seo.description,
+    images: [clubConfig.seo.ogImage],
   },
   icons: {
     icon: clubConfig.branding.favicon,
@@ -28,7 +35,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
-      <body className="min-h-screen bg-[var(--color-background-body)] text-[var(--color-text-primary)] antialiased">
+      <body className="min-h-screen bg-site-canvas text-site-ink antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>

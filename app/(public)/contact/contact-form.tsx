@@ -14,9 +14,9 @@ export function ContactForm() {
 
   if (state.success) {
     return (
-      <div className="rounded-lg bg-green-50 p-4 text-center text-green-700">
+      <div role="status" aria-live="polite" className="rounded-lg border border-status-success-line bg-status-success-tint p-4 text-center text-status-success-strong">
         <p className="font-semibold">Message Sent!</p>
-        <p className="mt-1 text-sm">Thank you for reaching out. We&apos;ll get back to you soon.</p>
+        <p className="mt-1 text-base">Your message was saved for the branch team to review.</p>
       </div>
     );
   }
@@ -61,7 +61,7 @@ export function ContactForm() {
         />
       </div>
       {state.message && !state.success && (
-        <p className="text-sm text-red-600">{state.message}</p>
+        <p role="alert" aria-live="polite" className="text-base text-status-danger-strong">{state.message}</p>
       )}
       <Button
         type="submit"

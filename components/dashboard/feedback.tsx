@@ -29,13 +29,13 @@ const FeedbackContext = createContext<FeedbackContextValue | null>(null);
 const appearance: Record<FeedbackVariant, { icon: LucideIcon; frame: string; iconColor: string }> = {
   success: {
     icon: CheckCircle2,
-    frame: "border-green-200 bg-green-50 text-green-950",
-    iconColor: "text-green-700",
+    frame: "border-status-success-line bg-status-success-tint text-status-success-strong",
+    iconColor: "text-status-success-strong",
   },
   error: {
     icon: CircleAlert,
-    frame: "border-red-200 bg-red-50 text-red-950",
-    iconColor: "text-red-700",
+    frame: "border-status-danger-line bg-status-danger-tint text-status-danger-strong",
+    iconColor: "text-status-danger-strong",
   },
   info: {
     icon: Info,
@@ -124,7 +124,7 @@ export function DashboardFeedbackProvider({ children }: { children: ReactNode })
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/80 hover:text-ieee-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan"
+                className="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-site-muted transition-colors hover:bg-white/80 hover:text-ieee-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>

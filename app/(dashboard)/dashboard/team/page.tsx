@@ -77,20 +77,20 @@ export default async function DashboardTeamPage({
                   "inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors",
                   isSelected
                     ? "border-ieee-blue bg-brand-50 text-ieee-navy shadow-xs"
-                    : "border-[var(--dash-border)] bg-white text-slate-600 hover:border-ieee-blue hover:text-ieee-navy",
+                    : "border-dash-border bg-white text-site-muted hover:border-ieee-blue hover:text-ieee-navy",
                 )}
               >
                 <span>{b.label}</span>
                 <span
                   className={cn(
                     "rounded-full px-2 py-0.5 text-xs font-mono",
-                    isSelected ? "bg-white text-ieee-blue font-bold" : "bg-slate-100 text-slate-600",
+                    isSelected ? "bg-white text-ieee-blue font-bold" : "bg-site-tint text-site-muted",
                   )}
                 >
                   {count}
                 </span>
                 {b.isCurrent ? (
-                  <span className="text-xs font-semibold text-emerald-700">· Current</span>
+                  <span className="text-xs font-semibold text-status-success-strong">· Current</span>
                 ) : null}
               </Link>
             );
@@ -132,7 +132,7 @@ export default async function DashboardTeamPage({
                         <img
                           src={m.photo}
                           alt=""
-                          className="h-10 w-10 shrink-0 rounded-full border border-slate-200 object-cover"
+                          className="h-10 w-10 shrink-0 rounded-full border border-site-line object-cover"
                         />
                       ) : (
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 font-display text-sm font-bold text-ieee-blue">
@@ -147,15 +147,15 @@ export default async function DashboardTeamPage({
                           {m.name}
                         </Link>
                         {m.email ? (
-                          <p className="text-xs text-slate-500">{m.email}</p>
+                          <p className="text-xs text-site-muted">{m.email}</p>
                         ) : null}
                       </div>
                     </div>
                   </td>
                   <td>
-                    <span className="font-medium text-slate-800">{m.role}</span>
+                    <span className="font-medium text-site-ink">{m.role}</span>
                   </td>
-                  <td className="font-mono text-xs text-slate-500">
+                  <td className="font-mono text-xs text-site-muted">
                     #{m.displayOrder}
                   </td>
                   <td>

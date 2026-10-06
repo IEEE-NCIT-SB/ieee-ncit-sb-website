@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SafeContent } from "@/components/content/safe-content";
 import { clubConfig } from "@/config/club.config";
+import { isEventRegistrationAvailable } from "@/lib/events/registration-policy";
 import { ShareButtons } from "@/components/marketing/share-buttons";
 import {
   Calendar,
@@ -48,15 +49,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .where(eq(events.slug, slug))
     .then((r) => r[0] ?? null);
 
-  if (!event) return { title: "Event Not Found | IEEE NCIT" };
+  if (!event) return { title: "Event not found" };
+
+  const description = (event.shortDescription || event.description)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
 
   return {
-    title: `${event.title} | IEEE NCIT Events`,
-    description: event.shortDescription || event.description.slice(0, 160),
+    title: event.title,
+    description,
     openGraph: event.coverImage
       ? {
           title: event.title,
-          description: event.shortDescription || undefined,
+          description,
           images: [{ url: event.coverImage }],
         }
       : undefined,
@@ -70,6 +77,7 @@ function getGoogleCalendarUrl(event: {
   startDate: Date;
   endDate?: Date | null;
   venue?: string | null;
+  isOnline?: boolean;
 }) {
   const pad = (n: number) => String(n).padStart(2, "0");
   const formatUTC = (d: Date) => {
@@ -91,10 +99,14 @@ function getGoogleCalendarUrl(event: {
   const details = encodeURIComponent(
     `${event.shortDescription || ""}\n\nOrganized by IEEE NCIT Student Branch (STB98471)\nNepal College of Information Technology`
   );
-  const location = encodeURIComponent(event.venue || "NCIT Campus, Balkumari, Lalitpur, Nepal");
+  const location = encodeURIComponent(event.venue || (event.isOnline ? "Online event" : "Venue to be announced"));
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
     event.title
   )}&dates=${start}/${end}&details=${details}&location=${location}`;
+}
+
+function isTeamPortraitUrl(image: string) {
+  return /(?:^|\/)images\/team\//i.test(image.split(/[?#]/, 1)[0]);
 }
 
 export default async function EventDetailPage({ params }: Props) {
@@ -130,8 +142,16 @@ export default async function EventDetailPage({ params }: Props) {
   const eventStartDate = new Date(event.startDate);
   const eventEndDate = event.endDate ? new Date(event.endDate) : null;
   const isPast = eventEndDate ? eventEndDate < now : eventStartDate < now;
+  const isHybrid = /hybrid/i.test(event.venue ?? "");
+  const eventGallery = (event.gallery ?? []).filter((image) => !isTeamPortraitUrl(image));
+  const registrationAvailable = isEventRegistrationAvailable(
+    event,
+    now,
+    clubConfig.features.enableEventRegistration,
+  );
 
   const dateOptions: Intl.DateTimeFormatOptions = {
+    timeZone: "Asia/Kathmandu",
     weekday: "long",
     year: "numeric",
     month: "long",
@@ -139,6 +159,7 @@ export default async function EventDetailPage({ params }: Props) {
   };
 
   const timeOptions: Intl.DateTimeFormatOptions = {
+    timeZone: "Asia/Kathmandu",
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
@@ -152,18 +173,18 @@ export default async function EventDetailPage({ params }: Props) {
   return (
     <div className="w-full bg-body min-h-screen">
       {/* Sub-header Breadcrumb Bar */}
-      <div className="border-b border-stone-200/80 bg-white">
+      <div className="border-b border-site-line/80 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <nav className="flex items-center space-x-2 text-xs font-semibold text-slate-600 sm:text-sm">
-            <Link href="/" className="hover:text-ieee-blue transition-colors">
+          <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center space-x-2 overflow-hidden text-xs font-semibold text-site-muted sm:text-sm">
+            <Link href="/" className="shrink-0 transition-colors hover:text-ieee-blue">
               Home
             </Link>
-            <span className="text-stone-400">/</span>
-            <Link href="/events" className="hover:text-ieee-blue transition-colors">
+            <span className="text-site-muted/70">/</span>
+            <Link href="/events" className="shrink-0 transition-colors hover:text-ieee-blue">
               Events
             </Link>
-            <span className="text-stone-400">/</span>
-            <span className="max-w-[200px] truncate text-ieee-navy font-bold sm:max-w-md">
+            <span className="text-site-muted/70">/</span>
+            <span className="min-w-0 max-w-[calc(100vw-10rem)] flex-1 truncate font-bold text-ieee-navy sm:max-w-md">
               {event.title}
             </span>
           </nav>
@@ -176,7 +197,7 @@ export default async function EventDetailPage({ params }: Props) {
       </div>
 
       {/* Hero Header Block */}
-      <section className="border-b border-stone-200/80 bg-white py-10 sm:py-14">
+      <section className="border-b border-site-line/80 bg-white py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="space-y-4 max-w-4xl">
             {/* Badges row */}
@@ -186,12 +207,12 @@ export default async function EventDetailPage({ params }: Props) {
               </span>
 
               {isPast ? (
-                <span className="rounded-md bg-stone-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-stone-600">
+                <span className="rounded-md bg-site-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-site-muted">
                   Completed Event
                 </span>
               ) : event.registrationOpen ? (
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-700 border border-emerald-200">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-status-success-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-status-success-strong border border-status-success-line">
+                  <span className="h-2 w-2 rounded-full bg-status-success animate-pulse" />
                   Registration Open
                 </span>
               ) : (
@@ -200,13 +221,13 @@ export default async function EventDetailPage({ params }: Props) {
                 </span>
               )}
 
-              {event.isOnline ? (
-                <span className="inline-flex items-center gap-1 rounded-md bg-cyan-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-cyan-800 border border-cyan-200">
+              {event.isOnline || isHybrid ? (
+                <span className="inline-flex items-center gap-1 rounded-md bg-site-accent-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-site-ink border border-site-accent-line">
                   <Video className="h-3 w-3" />
-                  Virtual Session
+                  {isHybrid && !event.isOnline ? "Hybrid Event" : "Online Event"}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-800 border border-amber-200">
+                <span className="inline-flex items-center gap-1 rounded-md bg-status-warning-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-status-warning-strong border border-status-warning-line">
                   <Building2 className="h-3 w-3" />
                   In-Person
                 </span>
@@ -220,21 +241,21 @@ export default async function EventDetailPage({ params }: Props) {
 
             {/* Subtitle / Excerpt */}
             {event.shortDescription && (
-              <p className="text-base text-slate-600 sm:text-lg leading-relaxed">
+              <p className="text-base text-site-muted sm:text-lg leading-relaxed">
                 {event.shortDescription}
               </p>
             )}
 
             {/* Quick Metadata Pill Strip */}
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-sm text-slate-600 sm:gap-6">
+            <div className="flex flex-wrap items-center gap-4 pt-2 text-sm text-site-muted sm:gap-6">
               <div className="flex items-center space-x-2">
                 <Calendar className="h-4 w-4 text-ieee-blue shrink-0" />
-                <span className="font-medium text-stone-800">{formattedDate}</span>
+                <span className="font-medium text-site-ink">{formattedDate}</span>
               </div>
 
               <div className="flex items-center space-x-2">
                 <Clock className="h-4 w-4 text-ieee-blue shrink-0" />
-                <span className="font-medium text-stone-800">
+                <span className="font-medium text-site-ink">
                   {formattedStartTime}
                   {formattedEndTime ? ` – ${formattedEndTime}` : ""}
                 </span>
@@ -242,15 +263,15 @@ export default async function EventDetailPage({ params }: Props) {
 
               <div className="flex items-center space-x-2">
                 <MapPin className="h-4 w-4 text-ieee-blue shrink-0" />
-                <span className="font-medium text-stone-800">
-                  {event.venue || (event.isOnline ? "Online Platform" : "NCIT Campus")}
+                <span className="font-medium text-site-ink">
+                          {event.venue || (event.isOnline ? "Online event" : "Venue to be announced")}
                 </span>
               </div>
 
               {event.maxAttendees && (
                 <div className="flex items-center space-x-2">
                   <Users className="h-4 w-4 text-ieee-blue shrink-0" />
-                  <span className="font-medium text-stone-800">
+                  <span className="font-medium text-site-ink">
                     Capacity: {event.maxAttendees} attendees
                   </span>
                 </div>
@@ -268,7 +289,7 @@ export default async function EventDetailPage({ params }: Props) {
             <div className="lg:col-span-8 space-y-10">
               {/* Cover Banner */}
               {event.coverImage && (
-                <div className="relative overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+                <div className="relative overflow-hidden rounded-2xl border border-site-line bg-white shadow-sm">
                   <img
                     src={event.coverImage}
                     alt={event.title}
@@ -281,8 +302,8 @@ export default async function EventDetailPage({ params }: Props) {
               )}
 
               {/* Event Description Content */}
-              <div className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-10 shadow-sm space-y-6">
-                <div className="border-b border-stone-100 pb-4">
+              <div className="rounded-2xl border border-site-line bg-white p-6 sm:p-10 shadow-sm space-y-6">
+                <div className="border-b border-site-line pb-4">
                   <h2 className="font-display text-2xl font-bold text-ieee-navy sm:text-3xl">
                     Event Overview
                   </h2>
@@ -291,7 +312,7 @@ export default async function EventDetailPage({ params }: Props) {
 
                 <SafeContent
                   content={event.description}
-                  className="prose-ieee max-w-none text-slate-700 leading-relaxed text-base sm:text-lg"
+                  className="prose-ieee max-w-none text-site-ink leading-relaxed text-base sm:text-lg"
                 />
 
                 {/* Online Meeting Join Notice if applicable */}
@@ -305,7 +326,7 @@ export default async function EventDetailPage({ params }: Props) {
                         <h3 className="font-display text-base font-bold text-ieee-navy">
                           Virtual Session Access Link
                         </h3>
-                        <p className="text-sm text-slate-600">
+                        <p className="text-sm text-site-muted">
                           This session is hosted online. Registered participants can join via the link below on the event date.
                         </p>
                         <div className="pt-3">
@@ -326,39 +347,38 @@ export default async function EventDetailPage({ params }: Props) {
               </div>
 
               {/* Photo Gallery Grid */}
-              {event.gallery && event.gallery.length > 0 && (
-                <div className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-10 shadow-sm space-y-6">
-                  <div className="flex items-center justify-between border-b border-stone-100 pb-4">
+              {eventGallery.length > 0 && (
+                <div className="rounded-2xl border border-site-line bg-white p-6 sm:p-10 shadow-sm space-y-6">
+                  <div className="flex items-center justify-between border-b border-site-line pb-4">
                     <div>
                       <h2 className="font-display text-2xl font-bold text-ieee-navy">
                         Event Photo Gallery
                       </h2>
-                      <p className="mt-1 text-sm text-slate-600">
+                      <p className="mt-1 text-sm text-site-muted">
                         Moments captured during this student branch activity
                       </p>
                     </div>
                     <span className="rounded-full bg-brand-50 px-3 py-1 font-mono text-xs font-bold text-ieee-blue border border-ieee-blue/20">
-                      {event.gallery.length} Photos
+                      {eventGallery.length} Photos
                     </span>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {event.gallery.map((img, i) => (
-                      <div
-                        key={i}
-                        className="group relative overflow-hidden rounded-xl border border-stone-200 bg-stone-100"
+                    {eventGallery.map((img, i) => (
+                      <figure
+                        key={`${img}-${i}`}
+                        className="overflow-hidden rounded-xl border border-site-line bg-site-tint"
                       >
                         <img
                           src={img}
-                          alt={`${event.title} moment ${i + 1}`}
-                          className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          alt={`${event.title}, event photo ${i + 1}`}
+                          className="h-48 w-full object-cover"
                           loading="lazy"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-                        <span className="absolute bottom-2 left-2 text-xs font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
-                          Photo #{i + 1}
-                        </span>
-                      </div>
+                        <figcaption className="border-t border-site-line px-3 py-2 text-sm text-site-muted">
+                          {event.title} · Photo {i + 1}
+                        </figcaption>
+                      </figure>
                     ))}
                   </div>
                 </div>
@@ -369,8 +389,8 @@ export default async function EventDetailPage({ params }: Props) {
             <div className="lg:col-span-4">
               <div className="sticky top-28 space-y-6">
                 {/* Registration Action Card */}
-                <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm space-y-5">
-                  <div className="border-b border-stone-100 pb-3">
+                <div className="rounded-2xl border border-site-line bg-white p-6 shadow-sm space-y-5">
+                  <div className="border-b border-site-line pb-3">
                     <span className="font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue">
                       Branch Activity
                     </span>
@@ -379,19 +399,19 @@ export default async function EventDetailPage({ params }: Props) {
                     </h3>
                   </div>
 
-                  {event.registrationOpen && !isPast && clubConfig.features.enableEventRegistration ? (
+                  {registrationAvailable ? (
                     <div className="space-y-4">
-                      <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4">
-                        <div className="flex items-center space-x-2 text-emerald-800 font-bold text-sm">
-                          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                      <div className="rounded-xl bg-status-success-tint/70 border border-status-success-line p-4">
+                        <div className="flex items-center space-x-2 text-status-success-strong font-bold text-sm">
+                          <CheckCircle2 className="h-4 w-4 text-status-success" />
                           <span>Registration Currently Open</span>
                         </div>
-                        <p className="mt-1 text-xs text-emerald-700 leading-relaxed">
-                          Free for IEEE members & NCIT undergraduate students. Instant email confirmation upon submission.
+                        <p className="mt-1 text-sm leading-relaxed text-status-success-strong">
+                          Registration is open. Your place is recorded after the form is saved.
                         </p>
                         {attendeeResult > 0 && (
-                          <p className="mt-2 font-mono text-xs font-semibold text-emerald-800">
-                            {attendeeResult} participant{attendeeResult === 1 ? "" : "s"} already registered
+                          <p className="mt-2 font-mono text-xs font-semibold text-status-success-strong">
+                            {attendeeResult} registration{attendeeResult === 1 ? "" : "s"} recorded
                           </p>
                         )}
                       </div>
@@ -407,34 +427,37 @@ export default async function EventDetailPage({ params }: Props) {
                       </Button>
                     </div>
                   ) : isPast ? (
-                    <div className="rounded-xl bg-stone-100 p-4 text-center">
-                      <p className="font-display text-sm font-bold text-stone-700">
+                    <div className="rounded-xl bg-site-tint p-4 text-center">
+                      <p className="font-sans text-sm font-bold text-site-ink">
                         Event Completed
                       </p>
-                      <p className="mt-1 text-xs text-stone-500">
+                      <p className="mt-1 text-xs text-site-muted">
                         This session took place on {formattedDate}. View photo highlights on this page.
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-xl bg-stone-50 border border-stone-200 p-4 text-center">
-                      <p className="font-display text-sm font-bold text-stone-700">
-                        Registration Not Required
+                    <div className="rounded-xl bg-site-canvas border border-site-line p-4 text-center">
+                      <p className="font-sans text-sm font-bold text-site-ink">
+                        Registration Is Not Open
                       </p>
-                      <p className="mt-1 text-xs text-stone-500">
-                        This activity is open to all NCIT students and IEEE members as a walk-in session.
+                      <p className="mt-1 text-sm leading-relaxed text-site-muted">
+                        Contact the branch to ask whether registration or walk-in access is available.
                       </p>
+                      <Link href="/contact" className="mt-2 inline-flex min-h-11 items-center font-semibold text-site-brand hover:underline">
+                        Contact the branch
+                      </Link>
                     </div>
                   )}
 
                   {/* Schedule Details */}
-                  <div className="space-y-3 pt-2 text-sm border-t border-stone-100">
+                  <div className="space-y-3 pt-2 text-sm border-t border-site-line">
                     <div className="flex items-start space-x-3">
                       <Calendar className="h-4 w-4 text-ieee-blue mt-0.5 shrink-0" />
                       <div>
-                        <div className="font-semibold text-stone-900">{formattedDate}</div>
-                        <div className="text-xs text-slate-600">
+                        <div className="font-semibold text-site-ink">{formattedDate}</div>
+                        <div className="text-xs text-site-muted">
                           {formattedStartTime}
-                          {formattedEndTime ? ` to ${formattedEndTime}` : ""} (NPT)
+                          {formattedEndTime ? ` to ${formattedEndTime}` : ""} Nepal Time (NPT)
                         </div>
                       </div>
                     </div>
@@ -442,10 +465,10 @@ export default async function EventDetailPage({ params }: Props) {
                     <div className="flex items-start space-x-3">
                       <MapPin className="h-4 w-4 text-ieee-blue mt-0.5 shrink-0" />
                       <div>
-                        <div className="font-semibold text-stone-900">
+                        <div className="font-semibold text-site-ink">
                           {event.venue || (event.isOnline ? "Virtual Platform" : "NCIT Campus")}
                         </div>
-                        <div className="text-xs text-slate-600">
+                        <div className="text-xs text-site-muted">
                           Balkumari, Lalitpur, Nepal
                         </div>
                       </div>
@@ -466,14 +489,14 @@ export default async function EventDetailPage({ params }: Props) {
                   </div>
 
                   {/* Branch Unit Info */}
-                  <div className="space-y-2 pt-3 border-t border-stone-100 text-xs text-slate-600">
-                    <div className="font-semibold text-stone-800">
+                  <div className="space-y-2 pt-3 border-t border-site-line text-xs text-site-muted">
+                    <div className="font-semibold text-site-ink">
                       Organized by IEEE NCIT Student Branch
                     </div>
-                    <div>Branch Code: <span className="font-mono text-stone-700">STB98471</span></div>
+                    <div>Branch Code: <span className="font-mono text-site-ink">STB98471</span></div>
                     <div>Region 10 (Asia-Pacific) · Nepal Section</div>
                     {organizer && (
-                      <div className="pt-1 text-stone-500">
+                      <div className="pt-1 text-site-muted">
                         Contact: {organizer.name} ({organizer.role})
                       </div>
                     )}
@@ -481,7 +504,7 @@ export default async function EventDetailPage({ params }: Props) {
                 </div>
 
                 {/* Social Share Box */}
-                <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+                <div className="rounded-2xl border border-site-line bg-white p-6 shadow-sm">
                   <ShareButtons title={`${event.title} - IEEE NCIT Student Branch`} />
                 </div>
               </div>
@@ -492,7 +515,7 @@ export default async function EventDetailPage({ params }: Props) {
 
       {/* More Events Section */}
       {moreEvents.length > 0 && (
-        <section className="border-t border-stone-200/80 bg-white py-16 sm:py-20">
+        <section className="border-t border-site-line/80 bg-white py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-8 flex items-end justify-between">
               <div>
@@ -513,9 +536,9 @@ export default async function EventDetailPage({ params }: Props) {
               {moreEvents.map((otherEvent) => (
                 <div
                   key={otherEvent.id}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-site-line bg-white shadow-sm transition-all duration-300 hover:shadow-md"
                 >
-                  <div className="relative h-44 overflow-hidden bg-stone-100">
+                  <div className="relative h-44 overflow-hidden bg-site-tint">
                     {otherEvent.coverImage ? (
                       <img
                         src={otherEvent.coverImage}
@@ -534,7 +557,7 @@ export default async function EventDetailPage({ params }: Props) {
 
                   <div className="flex flex-1 flex-col justify-between p-5">
                     <div className="space-y-2">
-                      <div className="flex items-center space-x-2 text-xs text-slate-600">
+                      <div className="flex items-center space-x-2 text-xs text-site-muted">
                         <Calendar className="h-3.5 w-3.5 text-ieee-blue" />
                         <span>
                           {new Date(otherEvent.startDate).toLocaleDateString("en-US", {
@@ -547,12 +570,12 @@ export default async function EventDetailPage({ params }: Props) {
                       <h3 className="font-display text-lg font-bold text-ieee-navy transition-colors group-hover:text-ieee-blue line-clamp-2">
                         <Link href={`/events/${otherEvent.slug}`}>{otherEvent.title}</Link>
                       </h3>
-                      <p className="text-xs text-slate-600 line-clamp-2">
+                      <p className="text-xs text-site-muted line-clamp-2">
                         {otherEvent.shortDescription || otherEvent.description}
                       </p>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-stone-100">
+                    <div className="mt-4 pt-3 border-t border-site-line">
                       <Link
                         href={`/events/${otherEvent.slug}`}
                         className="inline-flex items-center space-x-1 text-xs font-bold text-ieee-blue hover:text-ieee-navy hover:underline"

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
@@ -16,6 +16,18 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
   const { data: session } = useSession();
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setIsOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isOpen]);
 
   const userRole = session?.user?.role as "member" | "officer" | "admin" | undefined;
   const canAccessDashboard = userRole === "admin" || userRole === "officer";
@@ -30,32 +42,32 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
   return (
     <header className="sticky top-0 z-50 w-full bg-surface shadow-sm">
       {/* IEEE network bar */}
-      <div className="hidden select-none border-b border-stone-200 bg-brand-50 py-1.5 text-xs font-medium text-ieee-navy md:block">
+      <div className="hidden select-none border-b border-site-line bg-site-tint py-1.5 text-xs font-medium text-site-ink md:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">
-            <a href="https://www.ieee.org" className="hover:text-ieee-blue">
+            <a href="https://www.ieee.org" className="hover:text-site-brand">
               IEEE.org
             </a>
-            <span className="text-brand-400">|</span>
-            <a href="https://ieeexplore.ieee.org" className="hover:text-ieee-blue">
+            <span className="text-site-brand/60">|</span>
+            <a href="https://ieeexplore.ieee.org" className="hover:text-site-brand">
               IEEE Xplore Digital Library
             </a>
-            <span className="text-brand-400">|</span>
-            <a href="https://standards.ieee.org" className="hover:text-ieee-blue">
+            <span className="text-site-brand/60">|</span>
+            <a href="https://standards.ieee.org" className="hover:text-site-brand">
               IEEE Standards
             </a>
-            <span className="text-brand-400">|</span>
-            <a href="https://spectrum.ieee.org" className="hover:text-ieee-blue">
+            <span className="text-site-brand/60">|</span>
+            <a href="https://spectrum.ieee.org" className="hover:text-site-brand">
               IEEE Spectrum
             </a>
-            <span className="text-brand-400">|</span>
-            <a href="https://www.ieee.org/sitemap.html" className="hover:text-ieee-blue">
+            <span className="text-site-brand/60">|</span>
+            <a href="https://www.ieee.org/sitemap.html" className="hover:text-site-brand">
               More Sites
             </a>
           </div>
           <Link
             href="/search"
-            className="flex items-center gap-1.5 font-semibold text-ieee-navy transition-colors hover:text-ieee-blue"
+            className="flex items-center gap-1.5 font-semibold text-site-ink transition-colors hover:text-site-brand"
           >
             <Search className="h-3.5 w-3.5" />
             <span>Search</span>
@@ -64,27 +76,20 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
       </div>
 
       {/* Brand band — fills width so the header doesn’t feel sparse */}
-      <div className="relative overflow-hidden border-b border-stone-200 bg-surface">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 92% 40%, rgba(0,98,155,0.55) 0%, transparent 42%), radial-gradient(circle at 88% 55%, transparent 28%, rgba(0,181,226,0.35) 29%, transparent 30%), linear-gradient(115deg, transparent 55%, rgba(0,98,155,0.12) 100%)",
-          }}
-        />
-        <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
-          <Link href="/" className="flex min-w-0 items-center gap-3.5 sm:gap-4">
+      <div className="border-b border-site-line bg-site-canvas">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+          <Link href="/" aria-label={branchTitle} className="flex min-w-0 items-center gap-3.5 sm:gap-4">
             <BranchLogo className="h-12 w-12 shrink-0 sm:h-14 sm:w-14" />
-            <span className="font-display text-base font-bold leading-snug tracking-tight text-ieee-navy sm:text-xl lg:text-[1.35rem] lg:leading-tight">
-              {branchTitle}
+            <span aria-hidden="true" className="font-display text-base font-bold leading-snug tracking-tight text-site-ink sm:text-xl lg:leading-tight">
+              <span className="sm:hidden">{clubConfig.shortName}</span>
+              <span className="hidden sm:inline">{branchTitle}</span>
             </span>
           </Link>
 
           <div className="hidden shrink-0 items-center gap-4 lg:flex">
             <Link
               href="/search"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 text-slate-600 transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-site-line text-site-muted transition-colors hover:border-site-brand hover:bg-site-tint hover:text-site-brand"
               title="Search IEEE NCIT"
               aria-label="Search IEEE NCIT"
             >
@@ -113,20 +118,20 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
                 Sign In
               </Button>
             )}
-            <div className="h-8 w-px bg-stone-200" />
+            <div className="h-8 w-px bg-site-line" />
             <a
               href="https://www.ieee.org"
               className="opacity-90 transition-opacity hover:opacity-100"
               aria-label="IEEE"
             >
-              <IEEELogo className="h-6 w-auto" />
+              <IEEELogo className="h-8 w-auto" />
             </a>
           </div>
 
           <div className="flex shrink-0 items-center gap-2 lg:hidden">
             <Link
               href="/search"
-              className="rounded-lg p-2 text-slate-600 hover:bg-brand-50 hover:text-ieee-blue"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-site-muted hover:bg-site-tint hover:text-site-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
               aria-label="Search"
             >
               <Search className="h-5 w-5" />
@@ -134,15 +139,19 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
             {session && canAccessDashboard && (
               <Link
                 href="/dashboard"
-                className="rounded-lg bg-muted p-1.5 text-slate-600 hover:bg-brand-50 hover:text-ieee-blue"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-site-tint text-site-muted hover:text-site-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
               >
                 <LayoutDashboard className="h-4 w-4" />
               </Link>
             )}
             <button
+              ref={menuButtonRef}
               onClick={() => setIsOpen(!isOpen)}
-              className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-600 hover:bg-muted hover:text-ieee-blue"
-              aria-label="Toggle menu"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-site-muted hover:bg-site-tint hover:text-site-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+              aria-label={isOpen ? "Close main menu" : "Open main menu"}
+              aria-expanded={isOpen}
+              aria-controls="primary-mobile-navigation"
+              type="button"
             >
               {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
@@ -161,7 +170,7 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
               <Link
                 key={item.href + item.label}
                 href={item.href}
-                className={`relative flex flex-1 items-center justify-center whitespace-nowrap px-2 py-3.5 text-center text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-white/10 lg:text-[13px] xl:px-4 xl:py-4 xl:text-sm xl:tracking-[0.12em] ${
+                className={`relative flex flex-1 items-center justify-center whitespace-nowrap px-2 py-3.5 text-center text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-white/10 xl:px-4 xl:py-4 xl:text-sm xl:tracking-[0.12em] ${
                   isActive ? "bg-white/10" : ""
                 }`}
               >
@@ -178,14 +187,19 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
         </div>
       </nav>
 
-      {isOpen && (
-        <div className="space-y-1 border-t border-slate-100 bg-white px-4 pb-5 pt-3 shadow-xl lg:hidden">
+      <nav
+        id="primary-mobile-navigation"
+        aria-label="Main navigation"
+        hidden={!isOpen}
+        className="max-h-[calc(100svh-5rem)] overflow-y-auto overscroll-contain border-t border-site-line bg-site-canvas px-4 pt-3 shadow-xl lg:hidden"
+      >
+        <div className="space-y-1 pb-5">
           <Link
             href="/search"
             onClick={() => setIsOpen(false)}
-            className="mb-2 flex w-full items-center gap-2.5 rounded-xl border border-stone-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue"
+            className="mb-2 flex w-full items-center gap-2.5 rounded-xl border border-site-line bg-site-tint px-4 py-2.5 text-sm font-semibold text-site-muted transition-colors hover:border-site-brand hover:text-site-brand"
           >
-            <Search className="h-4 w-4 text-ieee-blue" />
+            <Search className="h-4 w-4 text-site-brand" />
             <span>Search events, articles, team...</span>
           </Link>
           {items.map((item) => {
@@ -197,23 +211,23 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
                 key={item.href + item.label}
                 href={item.href}
                 onClick={() => setIsOpen(false)}
-                className={`block w-full rounded-md px-4 py-3 text-left text-base font-semibold transition-colors ${
+                className={`block min-h-11 w-full rounded-md px-4 py-3 text-left text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan ${
                   isActive
-                    ? "border-l-4 border-ieee-blue bg-brand-50/70 font-bold text-ieee-blue"
-                    : "text-slate-700 hover:bg-slate-50 hover:text-ieee-blue"
+                    ? "border-l-4 border-site-brand bg-site-tint font-bold text-site-brand"
+                    : "text-site-muted hover:bg-site-tint hover:text-site-brand"
                 }`}
               >
                 {item.label}
               </Link>
             );
           })}
-          <div className="my-2 border-t border-slate-100 pt-2">
+          <div className="my-2 border-t border-site-line pt-2">
             {session ? (
               <>
                 <Link
                   href="/profile"
                   onClick={() => setIsOpen(false)}
-                  className="mb-2 flex w-full items-center justify-center space-x-2 rounded-lg bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700"
+                  className="mb-2 flex w-full items-center justify-center space-x-2 rounded-lg bg-site-tint px-4 py-3 text-sm font-semibold text-site-muted"
                 >
                   <User className="h-4 w-4" />
                   <span>Profile</span>
@@ -223,7 +237,7 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
                     setIsOpen(false);
                     signOut({ callbackUrl: "/" });
                   }}
-                  className="flex w-full items-center justify-center space-x-2 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-600 hover:bg-red-100"
+                  className="flex w-full items-center justify-center space-x-2 rounded-lg bg-site-tint px-4 py-3 text-sm font-semibold text-site-ink hover:text-site-brand"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>Sign Out</span>
@@ -241,7 +255,7 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
             )}
           </div>
         </div>
-      )}
+      </nav>
     </header>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { registerForEvent } from "@/lib/actions/registration";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +20,7 @@ export function RegisterForm({
 
   if (state.success) {
     return (
-      <div className="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800">
+      <div role="status" aria-live="polite" className="rounded-lg border border-status-success-line bg-status-success-tint p-4 text-base text-status-success-strong">
         {state.message}
       </div>
     );
@@ -28,17 +29,17 @@ export function RegisterForm({
   return (
     <form action={formAction} className="space-y-4">
       {isSignedIn ? (
-        <p className="text-sm text-slate-600">
-          You are signed in. Click below to confirm your registration.
+        <p className="text-sm text-site-muted">
+          You are signed in. Select the button below to save your registration.
         </p>
       ) : (
         <>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-site-muted">
             Register as a guest, or{" "}
-            <a href="/login" className="font-semibold text-ieee-blue hover:underline">
+            <Link href="/login" className="font-semibold text-ieee-blue hover:underline">
               sign in
-            </a>{" "}
-            with your college account.
+            </Link>{" "}
+            with a branch portal account.
           </p>
           <Input name="guestName" label="Full name" required />
           <Input name="guestEmail" type="email" label="Email" required />
@@ -46,7 +47,7 @@ export function RegisterForm({
       )}
 
       {state.message && !state.success && (
-        <p className="text-sm text-red-600">{state.message}</p>
+          <p role="alert" aria-live="polite" className="text-base text-status-danger-strong">{state.message}</p>
       )}
 
       <Button type="submit" loading={pending} className="w-full">

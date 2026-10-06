@@ -16,24 +16,69 @@
   --ieee-orange: #ffa300; /* approved status accent */
   --ieee-gold: #c5a059; /* heritage accent — use sparingly */
 
+  /* Legacy Tailwind aliases, centralized here as IEEE Blue/Cyan shades. */
+  --ieee-blue-50: #e6f2f8;
+  --ieee-blue-100: #b3d9ec;
+  --ieee-blue-200: #80c0e0;
+  --ieee-blue-300: #4da7d4;
+  --ieee-blue-400: #1a8ec8;
+  --ieee-blue-500: var(--ieee-blue);
+  --ieee-blue-600: #00527f;
+  --ieee-blue-700: #004263;
+  --ieee-blue-800: #003247;
+  --ieee-blue-900: #00222b;
+
+  --ieee-cyan-50: #e6f7f8;
+  --ieee-cyan-100: #b3ebee;
+  --ieee-cyan-200: #80dfe4;
+  --ieee-cyan-300: #4dd3da;
+  --ieee-cyan-400: #1ac7d0;
+  --ieee-cyan-500: var(--ieee-cyan);
+  --ieee-cyan-600: #0091b5;
+  --ieee-cyan-700: #006d88;
+  --ieee-cyan-800: #00495a;
+  --ieee-cyan-900: #00252d;
+
   /* Surfaces (public + shared) */
-  --color-bg-body: #f7f6f3;
+  --color-bg-body: #ffffff;
   --color-bg-surface: #ffffff;
-  --color-bg-muted: #f1efe9;
-  --color-border-ui: #d8dee6;
-  --color-text: #0f172a;
-  --color-text-muted: #64748b;
+  --color-bg-muted: color-mix(in srgb, var(--ieee-blue) 7%, #ffffff);
+  --color-border-ui: color-mix(in srgb, var(--ieee-navy) 14%, #ffffff);
+  --color-text: var(--ieee-navy);
+  --color-text-muted: color-mix(in srgb, var(--ieee-navy) 72%, #ffffff);
+
+  /* Four site color roles: white, IEEE Navy, IEEE Blue, IEEE Cyan.
+     Muted text, rules, and soft fills are mixtures of these tokens. */
+  --site-canvas: var(--color-bg-surface);
+  --site-ink: var(--ieee-navy);
+  --site-brand: var(--ieee-blue);
+  --site-accent: var(--ieee-cyan);
+  --site-muted: var(--color-text-muted);
+  --site-line: var(--color-border-ui);
+  --site-tint: var(--color-bg-muted);
+  --site-accent-tint: color-mix(in srgb, var(--site-accent) 12%, #ffffff);
+  --site-accent-line: color-mix(in srgb, var(--site-accent) 28%, #ffffff);
+
+  /* State colors are reserved for meaningful success, warning, and error feedback. */
+  --status-success: #00843d;
+  --status-success-strong: #006341;
+  --status-success-tint: color-mix(in srgb, var(--status-success) 10%, #ffffff);
+  --status-success-line: color-mix(in srgb, var(--status-success) 28%, #ffffff);
+  --status-danger: #ba0c2f;
+  --status-danger-strong: #861f41;
+  --status-danger-tint: color-mix(in srgb, var(--status-danger) 9%, #ffffff);
+  --status-danger-line: color-mix(in srgb, var(--status-danger) 26%, #ffffff);
+  --status-warning: var(--ieee-orange);
+  --status-warning-strong: var(--ieee-navy);
+  --status-warning-tint: color-mix(in srgb, var(--status-warning) 12%, #ffffff);
+  --status-warning-line: color-mix(in srgb, var(--status-warning) 30%, #ffffff);
 
   /* Admin CMS surfaces — aliases of the shared set */
-  --dash-bg: #f4f6f8;
+  --dash-bg: color-mix(in srgb, var(--ieee-navy) 4%, #ffffff);
   --dash-surface: var(--color-bg-surface);
-  --dash-muted: #eef2f6;
+  --dash-muted: color-mix(in srgb, var(--ieee-navy) 7%, #ffffff);
   --dash-border: var(--color-border-ui);
   --dash-text: var(--color-text);
-  /* Deliberately darker than --color-text-muted (#64748b): admin muted text also
-     sits on --dash-muted table headers, where #64748b only reaches 4.23:1 and
-     fails WCAG AA. #5b6a83 clears AA on every admin surface (4.87 thead /
-     5.48 white / 5.06 canvas). */
-  --dash-text-muted: #5b6a83;
+  --dash-text-muted: color-mix(in srgb, var(--ieee-navy) 70%, #ffffff);
   --dash-rail: var(--rail-width);
 }

@@ -57,6 +57,10 @@ export async function saveEvent(formData: FormData) {
     }
   }
 
+  if (galleryUrls.some((url) => /(?:^|\/)images\/team\//i.test(url.split(/[?#]/, 1)[0]))) {
+    throw new Error("Use event photos in this gallery. Team profile portraits belong on the team page.");
+  }
+
   const parsed = insertEventSchema.safeParse({
     ...rawData,
     startDate: rawData.startDate ? new Date(rawData.startDate as string) : undefined,
