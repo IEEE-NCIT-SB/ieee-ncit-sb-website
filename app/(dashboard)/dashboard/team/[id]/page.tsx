@@ -6,7 +6,7 @@ import { getCurrentTeamBody, listTeamBodies } from "@/lib/actions/team-bodies";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { PageHeader, Panel } from "@/components/dashboard";
+import { DashboardActionButton, PageHeader, Panel } from "@/components/dashboard";
 import { TeamPhotoField } from "@/components/dashboard/team-photo-field";
 import { ui } from "@/lib/design";
 
@@ -213,16 +213,18 @@ export default async function EditTeamMemberPage({ params, searchParams }: Props
               <h2 className={sectionTitle}>Danger zone</h2>
               <p className="mt-1 text-sm text-slate-500">Permanently remove this team member.</p>
             </div>
-            <form
-              action={async () => {
-                "use server";
-                await deleteTeamMember(member!.id);
-              }}
+            <DashboardActionButton
+              action={deleteTeamMember.bind(null, member!.id)}
+              successTitle="Team member removed"
+              successMessage={`${member!.name} has been removed from the team.`}
+              errorMessage="The team member could not be removed. Refresh and try again."
+              confirmationMessage={`Remove ${member!.name} from the team?`}
+              successHref="/dashboard/team"
+              size="md"
+              variant="danger"
             >
-              <Button type="submit" variant="danger">
-                Delete
-              </Button>
-            </form>
+              Delete
+            </DashboardActionButton>
           </div>
         </Panel>
       )}

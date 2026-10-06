@@ -7,7 +7,7 @@ import { desc } from "drizzle-orm";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
+import { DashboardActionButton, PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
 import { deletePost } from "@/lib/actions/posts";
 import { formatDate } from "@/lib/format";
 
@@ -77,9 +77,16 @@ export default async function PostsPage() {
                       <Button href={`/dashboard/posts/${post.id}`} variant="outline" size="sm">
                         Edit
                       </Button>
-                      <form action={deletePost.bind(null, post.id)}>
-                        <Button variant="danger" size="sm" type="submit">Delete</Button>
-                      </form>
+                      <DashboardActionButton
+                        action={deletePost.bind(null, post.id)}
+                        successTitle="Post deleted"
+                        successMessage={`“${post.title}” has been removed.`}
+                        errorMessage="The post could not be deleted. Refresh the page and try again."
+                        confirmationMessage={`Delete “${post.title}”? This cannot be undone.`}
+                        variant="danger"
+                      >
+                        Delete
+                      </DashboardActionButton>
                     </div>
                   </td>
                 </tr>

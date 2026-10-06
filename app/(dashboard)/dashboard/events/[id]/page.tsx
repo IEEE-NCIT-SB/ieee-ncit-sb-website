@@ -9,7 +9,7 @@ import { saveEvent, getEvent } from "@/lib/actions/events";
 import { RichTextEditor } from "@/components/editor/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PageHeader, Panel } from "@/components/dashboard";
+import { FeedbackAlert, PageHeader, Panel, useDashboardFeedback } from "@/components/dashboard";
 import { ui } from "@/lib/design";
 import type { z } from "zod";
 
@@ -22,8 +22,10 @@ export default function EventFormPage() {
   const router = useRouter();
   const id = params.id as string;
   const isNew = id === "new";
+  const { notify } = useDashboardFeedback();
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
   const [galleryFiles, setGalleryFiles] = useState<FileList | null>(null);
   const [galleryText, setGalleryText] = useState("");
@@ -69,31 +71,35 @@ export default function EventFormPage() {
     if (!isNew) {
       getEvent(Number(id))
         .then((data) => {
-          if (data) {
-            reset({
-              title: data.title,
-              slug: data.slug,
-              description: data.description,
-              shortDescription: data.shortDescription || "",
-              category: data.category,
-              status: data.status,
-              startDate: new Date(data.startDate),
-              endDate: data.endDate ? new Date(data.endDate) : undefined,
-              venue: data.venue || "",
-              isOnline: data.isOnline,
-              meetingLink: data.meetingLink || "",
-              coverImage: data.coverImage || null,
-              maxAttendees: data.maxAttendees || null,
-              registrationOpen: data.registrationOpen,
-              gallery: Array.isArray(data.gallery) ? data.gallery : null,
-            });
-            setGalleryText(
-              Array.isArray(data.gallery) ? (data.gallery as string[]).join("\n") : "",
-            );
+          if (!data) {
+            setLoadError("This event could not be found. It may have been removed.");
+            return;
           }
-          setLoading(false);
+          reset({
+            title: data.title,
+            slug: data.slug,
+            description: data.description,
+            shortDescription: data.shortDescription || "",
+            category: data.category,
+            status: data.status,
+            startDate: new Date(data.startDate),
+            endDate: data.endDate ? new Date(data.endDate) : undefined,
+            venue: data.venue || "",
+            isOnline: data.isOnline,
+            meetingLink: data.meetingLink || "",
+            coverImage: data.coverImage || null,
+            maxAttendees: data.maxAttendees || null,
+            registrationOpen: data.registrationOpen,
+            gallery: Array.isArray(data.gallery) ? data.gallery : null,
+          });
+          setGalleryText(
+            Array.isArray(data.gallery) ? (data.gallery as string[]).join("\n") : "",
+          );
         })
-        .catch(() => setLoading(false));
+        .catch(() => {
+          setLoadError("We couldn’t load this event. Check your connection and try again.");
+        })
+        .finally(() => setLoading(false));
     } else {
       setLoading(false);
     }
@@ -135,9 +141,14 @@ export default function EventFormPage() {
       formData.append("registrationOpen", String(data.registrationOpen));
 
       await saveEvent(formData);
+      notify({
+        variant: "success",
+        title: isNew ? "Event created" : "Event updated",
+        message: isNew ? "Your event is ready to manage." : "Your event changes have been saved.",
+      });
       router.push("/dashboard/events");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to save event");
+    } catch {
+      setError("We couldn’t save this event. Your changes are still here; check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -145,8 +156,30 @@ export default function EventFormPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <p className="text-slate-500">Loading...</p>
+      <div className="mx-auto max-w-3xl space-y-6" aria-busy="true" aria-live="polite">
+        <span className="sr-only">Loading event form</span>
+        <div className="space-y-3">
+          <div className="h-9 w-56 animate-pulse rounded-lg bg-slate-200" />
+          <div className="h-5 w-full max-w-lg animate-pulse rounded bg-slate-200" />
+        </div>
+        <Panel padding="md">
+          <div className="space-y-5">
+            <div className="h-6 w-48 animate-pulse rounded bg-slate-200" />
+            <div className="h-12 animate-pulse rounded-lg bg-slate-100" />
+            <div className="h-12 animate-pulse rounded-lg bg-slate-100" />
+            <div className="h-32 animate-pulse rounded-lg bg-slate-100" />
+          </div>
+        </Panel>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-6">
+        <PageHeader title="Event unavailable" description="This event could not be opened." />
+        <FeedbackAlert variant="error" title="We couldn’t load this event" message={loadError} />
+        <Button href="/dashboard/events" variant="outline">Back to Events</Button>
       </div>
     );
   }
@@ -163,11 +196,7 @@ export default function EventFormPage() {
         }
       />
 
-      {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {error}
-        </div>
-      )}
+      {error ? <FeedbackAlert variant="error" title="Event not saved" message={error} /> : null}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Panel padding="md">
@@ -333,7 +362,11 @@ export default function EventFormPage() {
           <Button href="/dashboard/events" variant="outline">
             Cancel
           </Button>
-          <Button type="submit" loading={submitting}>
+          <Button
+            type="submit"
+            loading={submitting}
+            loadingLabel={isNew ? "Creating event…" : "Saving event…"}
+          >
             {isNew ? "Create Event" : "Update Event"}
           </Button>
         </div>

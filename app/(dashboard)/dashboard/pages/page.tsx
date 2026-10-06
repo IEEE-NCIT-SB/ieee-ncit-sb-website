@@ -4,7 +4,7 @@ import { pages } from "@/lib/db/schema";
 import { desc } from "drizzle-orm";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
+import { DashboardActionButton, PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
 import { deletePage } from "@/lib/actions/pages";
 import { formatDate } from "@/lib/format";
 
@@ -68,9 +68,16 @@ export default async function DashboardPagesPage() {
                       <Button href={`/dashboard/pages/${page.id}`} variant="outline" size="sm">
                         Edit
                       </Button>
-                      <form action={deletePage.bind(null, page.id)}>
-                        <Button variant="danger" size="sm" type="submit">Delete</Button>
-                      </form>
+                      <DashboardActionButton
+                        action={deletePage.bind(null, page.id)}
+                        successTitle="Page deleted"
+                        successMessage={`“${page.title}” has been removed.`}
+                        errorMessage="The page could not be deleted. Refresh the page and try again."
+                        confirmationMessage={`Delete “${page.title}”? This cannot be undone.`}
+                        variant="danger"
+                      >
+                        Delete
+                      </DashboardActionButton>
                     </div>
                   </td>
                 </tr>

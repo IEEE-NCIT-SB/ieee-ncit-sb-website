@@ -7,7 +7,7 @@ import { desc } from "drizzle-orm";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
+import { DashboardActionButton, PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
 import { deleteEvent } from "@/lib/actions/events";
 import { formatDate } from "@/lib/format";
 
@@ -85,9 +85,16 @@ export default async function EventsPage() {
                       <Button href={`/dashboard/events/${event.id}`} variant="outline" size="sm">
                         Edit
                       </Button>
-                      <form action={deleteEvent.bind(null, event.id)}>
-                        <Button variant="danger" size="sm" type="submit">Delete</Button>
-                      </form>
+                      <DashboardActionButton
+                        action={deleteEvent.bind(null, event.id)}
+                        successTitle="Event deleted"
+                        successMessage={`“${event.title}” has been removed.`}
+                        errorMessage="The event could not be deleted. Refresh the page and try again."
+                        confirmationMessage={`Delete “${event.title}”? This cannot be undone.`}
+                        variant="danger"
+                      >
+                        Delete
+                      </DashboardActionButton>
                     </div>
                   </td>
                 </tr>

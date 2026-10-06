@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
@@ -18,11 +19,16 @@ import {
   ExternalLink,
   LogOut,
   User,
+  ChevronDown,
+  X,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import BranchLogo from "@/components/branding/BranchLogo";
 import { cn } from "@/lib/utils";
 import { canAccessDashboard, isAdmin } from "@/lib/rbac";
+import { DashboardFeedbackProvider } from "@/components/dashboard";
 
 const links: {
   href: string;
@@ -66,18 +72,26 @@ function NavLink({
   label,
   icon: Icon,
   active,
+  onClick,
+  compact = false,
 }: {
   href: string;
   label: string;
   icon: LucideIcon;
   active: boolean;
+  onClick?: () => void;
+  compact?: boolean;
 }) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
+      aria-label={compact ? label : undefined}
+      title={compact ? label : undefined}
+      onClick={onClick}
       className={cn(
-        "relative z-10 flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-base font-medium transition-colors duration-150",
+        "relative z-10 flex cursor-pointer items-center rounded-lg py-2.5 text-base font-medium transition-colors duration-150",
+        compact ? "justify-center gap-0 px-2" : "gap-3 px-3",
         navFocusClass,
         active
           ? "bg-brand-50 font-semibold text-ieee-blue shadow-[inset_3px_0_0_0_var(--color-ieee-cyan,#00B5E2)]"
@@ -88,7 +102,7 @@ function NavLink({
         className={cn("h-5 w-5 shrink-0", active ? "text-ieee-cyan" : "text-slate-500")}
         aria-hidden
       />
-      <span className="truncate">{label}</span>
+      <span className={cn("truncate", compact && "md:hidden")}>{label}</span>
     </Link>
   );
 }
@@ -96,6 +110,9 @@ function NavLink({
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { data: session } = useSession();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarPreferenceLoaded, setSidebarPreferenceLoaded] = useState(false);
   const role = session?.user?.role as "member" | "officer" | "admin" | undefined;
   const displayName = session?.user?.name ?? "Account";
 
@@ -107,139 +124,238 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const overview = visible.filter((l) => l.section === "overview");
   const content = visible.filter((l) => l.section === "content");
   const manage = visible.filter((l) => l.section === "manage");
+  const activeLink = visible.find((link) => isActive(pathname, link.href));
+
+  useEffect(() => setMobileMenuOpen(false), [pathname]);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileMenuOpen]);
+  useEffect(() => {
+    setSidebarCollapsed(window.localStorage.getItem("ieee-ncit-admin-sidebar-collapsed") === "true");
+    setSidebarPreferenceLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (sidebarPreferenceLoaded) {
+      window.localStorage.setItem("ieee-ncit-admin-sidebar-collapsed", String(sidebarCollapsed));
+    }
+  }, [sidebarCollapsed, sidebarPreferenceLoaded]);
 
   return (
-    <div className="dash dash-canvas isolate">
-      <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--dash-border,#d8dee6)] bg-white px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <BranchLogo className="h-8 w-8 shrink-0" />
-          <div className="min-w-0 leading-tight">
-            <p className="truncate font-display text-base font-bold text-ieee-navy">
-              IEEE NCIT Admin
-            </p>
-            <p className="text-xs font-medium text-slate-500">{roleLabel(role)}</p>
+    <DashboardFeedbackProvider>
+      <div className="dash dash-canvas isolate">
+        <header className="relative z-40 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-[var(--dash-border,#d8dee6)] bg-white px-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <BranchLogo className="h-9 w-9 shrink-0" />
+            <div className="min-w-0 leading-tight">
+              <p className="truncate font-display text-base font-bold text-ieee-navy sm:text-lg">
+                <span className="sm:hidden">IEEE NCIT</span>
+                <span className="hidden sm:inline">IEEE NCIT Admin</span>
+              </p>
+              <p className="hidden text-xs font-medium text-slate-600 sm:block">{roleLabel(role)} workspace</p>
+            </div>
           </div>
-        </div>
-        <div className="relative z-30 flex shrink-0 items-center gap-1 sm:gap-1.5">
-          <Link
-            href="/"
-            className={cn(
-              topActionClass,
-              "text-ieee-blue hover:bg-brand-50",
-            )}
-          >
-            <ExternalLink className="h-4 w-4" aria-hidden />
-            <span className="hidden sm:inline">View site</span>
-          </Link>
-          <Link
-            href="/profile"
-            className={cn(
-              topActionClass,
-              "max-w-[12rem] text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy",
-            )}
-          >
-            <User className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="hidden min-w-0 truncate sm:inline">{displayName}</span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => signOut({ callbackUrl: "/" })}
-            className={cn(
-              topActionClass,
-              "text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy",
-            )}
-          >
-            <LogOut className="h-4 w-4" aria-hidden />
-            <span className="hidden sm:inline">Sign out</span>
-          </button>
-        </div>
-      </header>
+          <div className="relative flex shrink-0 items-center gap-1 sm:gap-1.5">
+            <button
+              type="button"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="dashboard-mobile-navigation"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className={cn(
+                topActionClass,
+                "max-w-32 text-ieee-blue hover:bg-brand-50 md:hidden",
+              )}
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+              <span className="truncate">{activeLink?.label ?? "Menu"}</span>
+              <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", mobileMenuOpen && "rotate-180")} aria-hidden="true" />
+            </button>
+            <Link
+              href="/"
+              className={cn(topActionClass, "hidden text-ieee-blue hover:bg-brand-50 md:inline-flex")}
+              aria-label="View public site"
+            >
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">View site</span>
+            </Link>
+            <Link
+              href="/profile"
+              className={cn(
+                topActionClass,
+                "hidden max-w-[12rem] text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy md:inline-flex",
+              )}
+              aria-label={`Account profile: ${displayName}`}
+            >
+              <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="hidden min-w-0 truncate sm:inline">{displayName}</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => signOut({ callbackUrl: "/" })}
+              className={cn(
+                topActionClass,
+                "hidden text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy md:inline-flex",
+              )}
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Sign out</span>
+            </button>
+          </div>
 
-      <div className="dash-shell-body relative z-0 flex min-h-0 flex-1">
-        <aside className="relative z-10 hidden w-[var(--dash-rail,260px)] shrink-0 flex-col overflow-y-auto border-r border-[var(--dash-border,#d8dee6)] bg-white md:flex">
-          <nav className="flex flex-col gap-6 p-4" aria-label="Dashboard">
-            {overview.length > 0 && (
-              <div className="space-y-1">
-                <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
-                  Overview
-                </p>
-                {overview.map((link) => (
-                  <NavLink
-                    key={link.href}
-                    href={link.href}
-                    label={link.label}
-                    icon={link.icon}
-                    active={isActive(pathname, link.href)}
-                  />
-                ))}
-              </div>
-            )}
-            {content.length > 0 && (
-              <div className="space-y-1">
-                <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
-                  Content
-                </p>
-                {content.map((link) => (
-                  <NavLink
-                    key={link.href}
-                    href={link.href}
-                    label={link.label}
-                    icon={link.icon}
-                    active={isActive(pathname, link.href)}
-                  />
-                ))}
-              </div>
-            )}
-            {manage.length > 0 && (
-              <div className="space-y-1">
-                <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
-                  Manage
-                </p>
-                {manage.map((link) => (
-                  <NavLink
-                    key={link.href}
-                    href={link.href}
-                    label={link.label}
-                    icon={link.icon}
-                    active={isActive(pathname, link.href)}
-                  />
-                ))}
-              </div>
-            )}
-          </nav>
-        </aside>
+          {mobileMenuOpen ? (
+            <div
+              id="dashboard-mobile-navigation"
+              className="absolute left-3 right-3 top-full z-50 rounded-xl border border-[var(--dash-border,#d8dee6)] bg-white p-3 shadow-lg md:hidden"
+            >
+              <nav className="max-h-[min(70dvh,34rem)] space-y-5 overflow-y-auto" aria-label="Dashboard">
+                {([
+                  { title: "Overview", links: overview },
+                  { title: "Content", links: content },
+                  { title: "Manage", links: manage },
+                ] as const).map(({ title, links: linksInSection }) => {
+                  if (linksInSection.length === 0) return null;
+                  return (
+                    <div key={title} className="space-y-1">
+                      <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-[0.08em] text-slate-600">
+                        {title}
+                      </p>
+                      {linksInSection.map((link) => (
+                        <NavLink
+                          key={link.href}
+                          href={link.href}
+                          label={link.label}
+                          icon={link.icon}
+                          active={isActive(pathname, link.href)}
+                          onClick={() => setMobileMenuOpen(false)}
+                        />
+                      ))}
+                    </div>
+                  );
+                })}
+                <div className="grid grid-cols-2 gap-2 border-t border-[var(--dash-border,#d8dee6)] pt-3">
+                  <Link
+                    href="/"
+                    className={cn(topActionClass, "justify-center text-ieee-blue hover:bg-brand-50")}
+                  >
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    View site
+                  </Link>
+                  <Link
+                    href="/profile"
+                    className={cn(topActionClass, "justify-center text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy")}
+                  >
+                    <User className="h-4 w-4" aria-hidden="true" />
+                    Profile
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => signOut({ callbackUrl: "/" })}
+                    className={cn(topActionClass, "col-span-2 justify-center text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy")}
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    Sign out
+                  </button>
+                </div>
+              </nav>
+            </div>
+          ) : null}
+        </header>
 
-        <div className="relative z-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-[var(--dash-bg,#f4f6f8)]">
-          <nav
-            className="dash-mobile-nav flex shrink-0 gap-1.5 overflow-x-auto border-b border-[var(--dash-border,#d8dee6)] bg-white px-3 py-2 md:hidden"
-            aria-label="Dashboard"
+        <div className="dash-shell-body relative z-0 flex min-h-0 flex-1">
+          <aside
+            className={cn(
+              "relative z-10 hidden shrink-0 flex-col overflow-y-auto border-r border-[var(--dash-border,#d8dee6)] bg-white transition-[width] duration-200 md:flex",
+              sidebarCollapsed ? "w-[76px]" : "w-[var(--dash-rail,260px)]",
+            )}
           >
-            {visible.map((link) => {
-              const Icon = link.icon;
-              const active = isActive(pathname, link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors duration-150",
-                    navFocusClass,
-                    active
-                      ? "bg-brand-50 text-ieee-blue shadow-[inset_0_-2px_0_0_var(--color-ieee-cyan,#00B5E2)]"
-                      : "text-slate-600 hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy",
-                  )}
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden />
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="px-5 py-6 sm:px-8 sm:py-8">{children}</div>
+            <div className={cn("flex border-b border-[var(--dash-border,#d8dee6)] p-3", sidebarCollapsed ? "justify-center" : "justify-end")}>
+              <button
+                type="button"
+                aria-expanded={!sidebarCollapsed}
+                aria-controls="dashboard-desktop-navigation"
+                aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-[var(--dash-muted,#eef2f6)] hover:text-ieee-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan"
+              >
+                {sidebarCollapsed ? (
+                  <PanelLeftOpen className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <PanelLeftClose className="h-5 w-5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            <nav id="dashboard-desktop-navigation" className="flex flex-col gap-6 p-3" aria-label="Dashboard">
+              {overview.length > 0 && (
+                <div className="space-y-1">
+                  {!sidebarCollapsed ? (
+                    <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-600">
+                      Overview
+                    </p>
+                  ) : null}
+                  {overview.map((link) => (
+                    <NavLink
+                      key={link.href}
+                      href={link.href}
+                      label={link.label}
+                      icon={link.icon}
+                      active={isActive(pathname, link.href)}
+                      compact={sidebarCollapsed}
+                    />
+                  ))}
+                </div>
+              )}
+              {content.length > 0 && (
+                <div className="space-y-1">
+                  {!sidebarCollapsed ? (
+                    <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-600">
+                      Content
+                    </p>
+                  ) : null}
+                  {content.map((link) => (
+                    <NavLink
+                      key={link.href}
+                      href={link.href}
+                      label={link.label}
+                      icon={link.icon}
+                      active={isActive(pathname, link.href)}
+                      compact={sidebarCollapsed}
+                    />
+                  ))}
+                </div>
+              )}
+              {manage.length > 0 && (
+                <div className="space-y-1">
+                  {!sidebarCollapsed ? (
+                    <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-600">
+                      Manage
+                    </p>
+                  ) : null}
+                  {manage.map((link) => (
+                    <NavLink
+                      key={link.href}
+                      href={link.href}
+                      label={link.label}
+                      icon={link.icon}
+                      active={isActive(pathname, link.href)}
+                      compact={sidebarCollapsed}
+                    />
+                  ))}
+                </div>
+              )}
+            </nav>
+          </aside>
+
+          <main className="relative z-0 min-h-0 min-w-0 flex-1 overflow-y-auto bg-[var(--dash-bg,#f4f6f8)]">
+            <div className="px-4 py-5 sm:px-8 sm:py-8">{children}</div>
+          </main>
         </div>
       </div>
-    </div>
+    </DashboardFeedbackProvider>
   );
 }
 

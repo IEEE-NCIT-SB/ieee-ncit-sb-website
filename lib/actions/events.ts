@@ -7,7 +7,6 @@ import { insertEventSchema } from "@/lib/validators";
 import { canAccessDashboard } from "@/lib/rbac";
 import { uploadImage } from "@/lib/rustfs";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 
 function slugify(text: string): string {
@@ -89,7 +88,6 @@ export async function saveEvent(formData: FormData) {
   revalidatePath("/dashboard/events");
   revalidatePath("/gallery");
   revalidatePath("/events");
-  redirect("/dashboard/events");
 }
 
 export async function getEvent(id: number) {

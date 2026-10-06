@@ -1,21 +1,57 @@
 import { listHomepageSections, saveHomepageSection } from "@/lib/actions/menus";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { db } from "@/lib/db";
 import { homepageSections } from "@/lib/db/schema";
-import { PageHeader, Panel } from "@/components/dashboard";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { DashboardActionForm, DashboardSubmitButton, PageHeader, Panel } from "@/components/dashboard";
+import { HomepageSectionFields } from "@/components/dashboard/homepage-section-fields";
 import { ui } from "@/lib/design";
 
 export const dynamic = "force-dynamic";
 
-const { fieldLabel } = ui;
-/** JSON editor keeps mono + smaller type; padding from central control tokens */
-const sectionTitle = cn(ui.sectionTitle, "capitalize");
-const fieldControl = cn(
-  ui.fieldControl,
-  "min-h-40 font-mono text-xs",
-);
+type HomepageSectionType = typeof homepageSections.$inferSelect["type"];
+
+const sectionGuides: Record<HomepageSectionType, { label: string; location: string; description: string }> = {
+  hero: {
+    label: "Opening section",
+    location: "Top of homepage",
+    description: "The first headline, supporting message, and two buttons visitors see.",
+  },
+  announcements: {
+    label: "Announcements & banners",
+    location: "Directly below the opening section",
+    description: "Publish short notices or a larger campaign banner for a special occasion, event, or membership drive.",
+  },
+  events_preview: {
+    label: "Upcoming events",
+    location: "Events area",
+    description: "Automatically shows published events whose dates are still ahead.",
+  },
+  posts_preview: {
+    label: "Latest articles",
+    location: "Blog area",
+    description: "Automatically shows the latest published blog posts.",
+  },
+  stats: {
+    label: "Branch facts",
+    location: "Near the bottom of the homepage",
+    description: "A short proof strip for figures such as members, events, awards, or years active.",
+  },
+  cta: {
+    label: "Membership invitation",
+    location: "Bottom of homepage",
+    description: "The closing invitation and button that point visitors to membership information.",
+  },
+};
+
+const homepageOrder: HomepageSectionType[] = [
+  "hero",
+  "announcements",
+  "events_preview",
+  "posts_preview",
+  "stats",
+  "cta",
+];
 
 async function ensureDefaultSections() {
   const existing = await listHomepageSections();
@@ -93,51 +129,81 @@ async function ensureDefaultSections() {
 
 export default async function HomepageAdminPage() {
   const sections = await ensureDefaultSections();
+  const orderedSections = [...sections].sort(
+    (a, b) => homepageOrder.indexOf(a.type) - homepageOrder.indexOf(b.type),
+  );
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Homepage Sections"
-        description="Typed sections only — enable, reorder, and edit JSON content (not a freeform builder)."
+        title="Homepage content"
+        description="Choose what visitors see, edit each section in plain fields, and schedule notices or seasonal banners. Changes appear on the public homepage after saving."
+        actions={
+          <Button href="/" variant="outline" className="w-full sm:w-auto">
+            View public homepage
+          </Button>
+        }
       />
 
-      {sections.map((section) => (
-        <Panel key={section.id} padding="md">
-          <form action={saveHomepageSection} className="space-y-6">
-            <input type="hidden" name="id" value={section.id} />
+      <div className="space-y-4" aria-label="Homepage sections in display order">
+      {orderedSections.map((section, index) => {
+        const guide = sectionGuides[section.type];
+        const hasPublicHeading = section.type === "events_preview" || section.type === "posts_preview";
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className={sectionTitle}>{section.type.replace("_", " ")}</h2>
-              <label className="flex cursor-pointer items-center gap-2 text-sm text-ieee-navy">
+        return (
+        <Panel key={section.id} padding="md">
+          <DashboardActionForm
+            action={saveHomepageSection}
+            successTitle="Homepage updated"
+            successMessage={`${guide.label} settings have been saved.`}
+            errorMessage="Review the section fields and any required banner date range, then try again."
+            className="space-y-6"
+          >
+            <input type="hidden" name="id" value={section.id} />
+            <input type="hidden" name="displayOrder" value={section.displayOrder} />
+            {!hasPublicHeading ? <input type="hidden" name="title" value={section.title ?? ""} /> : null}
+
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-ieee-blue">
+                  {String(index + 1).padStart(2, "0")} · {guide.location}
+                </p>
+                <h2 className={`${ui.sectionTitle} mt-1`}>{guide.label}</h2>
+                <p className="mt-1 max-w-3xl text-sm text-slate-600">{guide.description}</p>
+              </div>
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--dash-border)] bg-white px-3 py-2.5 text-sm font-semibold text-ieee-navy focus-within:ring-2 focus-within:ring-ieee-cyan/60">
                 <input
                   type="checkbox"
                   name="enabled"
                   value="true"
                   defaultChecked={section.enabled}
-                  className="cursor-pointer rounded border-[var(--dash-border)] text-ieee-blue focus:ring-ieee-cyan"
+                  className="h-5 w-5 cursor-pointer rounded border-[var(--dash-border)] text-ieee-blue focus:ring-ieee-cyan"
                 />
-                Enabled
+                Show on homepage
               </label>
             </div>
 
-            <Input name="title" defaultValue={section.title ?? ""} label="Title" />
-            <Input name="displayOrder" type="number" defaultValue={section.displayOrder} label="Order" />
-
-            <div>
-              <label className={fieldLabel}>Content (JSON)</label>
-              <textarea
-                name="content"
-                defaultValue={JSON.stringify(section.content ?? {}, null, 2)}
-                className={fieldControl}
+            {hasPublicHeading ? (
+              <Input
+                name="title"
+                defaultValue={section.title ?? ""}
+                label="Heading shown on the homepage"
               />
-            </div>
+            ) : null}
+
+            <HomepageSectionFields
+              sectionType={section.type}
+              initialContent={section.content ?? {}}
+            />
 
             <div className="flex justify-end">
-              <Button type="submit">Save Section</Button>
+              <DashboardSubmitButton pendingLabel="Saving…">Save changes</DashboardSubmitButton>
             </div>
-          </form>
+          </DashboardActionForm>
         </Panel>
-      ))}
+        );
+      })}
+      </div>
     </div>
   );
 }

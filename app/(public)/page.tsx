@@ -4,6 +4,7 @@ import { clubConfig } from "@/config/club.config";
 import { eq, desc, gte, and, asc } from "drizzle-orm";
 import { HeroMotion } from "@/components/marketing/hero-motion";
 import {
+  HomeCampaignBanner,
   HomeAnnouncementsStrip,
   HomeEventsSection,
   HomePostsSection,
@@ -16,7 +17,80 @@ export const dynamic = "force-dynamic";
 type Section = typeof homepageSections.$inferSelect;
 
 function getSection(sections: Section[], type: Section["type"]) {
-  return sections.find((s) => s.type === type && s.enabled);
+  return sections.find((s) => s.type === type);
+}
+
+type HomepageAnnouncement = {
+  kind: "notice" | "banner";
+  title: string;
+  text: string;
+  link?: string;
+  linkLabel?: string;
+  enabled: boolean;
+  schedule: "always" | "once" | "yearly";
+  startDate?: string;
+  endDate?: string;
+};
+
+function localDateParts(date: Date) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kathmandu",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return {
+    date: `${values.year}-${values.month}-${values.day}`,
+    monthDay: `${values.month}-${values.day}`,
+  };
+}
+
+function readActiveAnnouncements(value: unknown, now: Date): HomepageAnnouncement[] {
+  if (!Array.isArray(value)) return [];
+  const today = localDateParts(now);
+
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+    const raw = item as Record<string, unknown>;
+    const text = typeof raw.text === "string" ? raw.text.trim() :
+      typeof raw.message === "string" ? raw.message.trim() : "";
+    if (!text || raw.enabled === false) return [];
+
+    const schedule = raw.schedule === "once" || raw.schedule === "yearly"
+      ? raw.schedule
+      : raw.startDate || raw.endDate
+        ? "once"
+        : "always";
+    const startDate = typeof raw.startDate === "string" ? raw.startDate : "";
+    const endDate = typeof raw.endDate === "string" ? raw.endDate : "";
+
+    if (schedule === "once") {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) return [];
+      if (today.date < startDate || today.date > endDate) return [];
+    }
+    if (schedule === "yearly") {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) return [];
+      const start = startDate.slice(5);
+      const end = endDate.slice(5);
+      const inWindow = start <= end
+        ? today.monthDay >= start && today.monthDay <= end
+        : today.monthDay >= start || today.monthDay <= end;
+      if (!inWindow) return [];
+    }
+
+    return [{
+      kind: raw.kind === "banner" ? "banner" : "notice",
+      title: typeof raw.title === "string" ? raw.title.trim() : "",
+      text,
+      link: typeof raw.link === "string" ? raw.link.trim() : "",
+      linkLabel: typeof raw.linkLabel === "string" ? raw.linkLabel.trim() : "",
+      enabled: true,
+      schedule,
+      startDate,
+      endDate,
+    }];
+  });
 }
 
 export default async function HomePage() {
@@ -67,8 +141,14 @@ export default async function HomePage() {
     secondaryCta?: { label: string; href: string };
   };
 
-  const announcementsItems =
-    ((announcements?.content as { items?: { text: string; link?: string }[] })?.items) || [];
+  const announcementsContent = (announcements?.content ?? {}) as { items?: unknown };
+  const activeAnnouncements = announcements?.enabled
+    ? readActiveAnnouncements(announcementsContent.items, now)
+    : [];
+  const campaignBanners = activeAnnouncements.filter((item) => item.kind === "banner");
+  const announcementsItems = activeAnnouncements
+    .filter((item) => item.kind === "notice")
+    .map(({ text, link }) => ({ text, link }));
 
   const statsItems =
     ((stats?.content as { items?: { label: string; value: string }[] })?.items) ||
@@ -88,7 +168,7 @@ export default async function HomePage() {
   return (
     <div className="w-full">
       {/* 1. Brand-led hero — one composition */}
-      <HeroMotion
+      {(!hero || hero.enabled) ? <HeroMotion
         headline={heroContent.headline || "Build skills. Lead projects. Join IEEE."}
         subheadline={
           heroContent.subheadline ||
@@ -96,9 +176,18 @@ export default async function HomePage() {
         }
         primaryCta={heroContent.primaryCta || { label: "Join the branch", href: "/membership" }}
         secondaryCta={heroContent.secondaryCta || { label: "See events", href: "/events" }}
-      />
+      /> : null}
 
-      {/* 1b. Announcements ticker strip */}
+      {/* 1b. Active notices and scheduled campaign banners */}
+      {campaignBanners.map((banner, index) => (
+        <HomeCampaignBanner
+          key={`${banner.title}-${banner.startDate}-${index}`}
+          title={banner.title || "A special announcement"}
+          text={banner.text}
+          link={banner.link}
+          linkLabel={banner.linkLabel}
+        />
+      ))}
       {announcementsItems.length > 0 && (
         <HomeAnnouncementsStrip items={announcementsItems} />
       )}
@@ -140,14 +229,14 @@ export default async function HomePage() {
       {(!stats || stats.enabled) && <HomeProofStrip items={statsItems} />}
 
       {/* 6. Membership */}
-      <HomeJoinSection
+      {(!cta || cta.enabled) ? <HomeJoinSection
         headline={ctaContent.headline || `Ready to join ${clubConfig.shortName}?`}
         body={
           ctaContent.body ||
           "Membership opens workshops, mentorship, competitions, and IEEE’s global community."
         }
         cta={ctaContent.cta || { label: "Membership guide", href: "/membership" }}
-      />
+      /> : null}
     </div>
   );
 }

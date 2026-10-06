@@ -29,6 +29,7 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   variant?: LegacyVariant;
   size?: LegacySize;
   loading?: boolean;
+  loadingLabel?: string;
   children?: ReactNode;
   href?: string;
 }
@@ -41,6 +42,7 @@ export function Button({
   variant = "primary",
   size = "md",
   loading,
+  loadingLabel = "Loading…",
   disabled,
   children,
   className,
@@ -59,7 +61,7 @@ export function Button({
   if (href) {
     return (
       <Link href={href} className={classes} aria-disabled={disabled || loading}>
-        {loading ? "Loading…" : children}
+        {loading ? loadingLabel : children}
       </Link>
     );
   }
@@ -72,7 +74,7 @@ export function Button({
       onClick={onClick}
       {...rest}
     >
-      {loading ? "Loading…" : children}
+      {loading ? loadingLabel : children}
     </button>
   );
 }

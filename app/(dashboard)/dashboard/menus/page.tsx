@@ -1,7 +1,6 @@
 import { getMenusWithItems, saveMenuItem, deleteMenuItem } from "@/lib/actions/menus";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PageHeader, Panel, EmptyState } from "@/components/dashboard";
+import { DashboardActionButton, DashboardActionForm, DashboardSubmitButton, PageHeader, Panel, EmptyState } from "@/components/dashboard";
 import { ui } from "@/lib/design";
 
 export const dynamic = "force-dynamic";
@@ -51,28 +50,35 @@ export default async function MenusPage() {
                         <span className="font-medium text-ieee-navy">{item.label}</span>
                         <span className="ml-2 font-mono text-xs text-slate-500">{item.href}</span>
                       </div>
-                      <form
-                        action={async () => {
-                          "use server";
-                          await deleteMenuItem(item.id);
-                        }}
+                      <DashboardActionButton
+                        action={deleteMenuItem.bind(null, item.id)}
+                        successTitle="Menu item removed"
+                        successMessage={`“${item.label}” has been removed from ${menu.name}.`}
+                        errorMessage="The menu item could not be removed. Refresh and try again."
+                        confirmationMessage={`Remove “${item.label}” from ${menu.name}?`}
+                        variant="ghost"
+                        size="sm"
                       >
-                        <Button type="submit" variant="ghost" size="sm">
-                          Remove
-                        </Button>
-                      </form>
+                        Remove
+                      </DashboardActionButton>
                     </li>
                   ))}
                 </ul>
               )}
 
-              <form action={saveMenuItem} className="grid gap-3 sm:grid-cols-4">
+              <DashboardActionForm
+                action={saveMenuItem}
+                successTitle="Menu item saved"
+                successMessage="The navigation menu has been updated."
+                errorMessage="The menu item could not be saved. Check the label and path, then try again."
+                className="grid gap-3 sm:grid-cols-4"
+              >
                 <input type="hidden" name="menuId" value={menu.id} />
                 <Input name="label" placeholder="Label" required />
                 <Input name="href" placeholder="/path" required />
                 <Input name="displayOrder" type="number" defaultValue={menu.items.length} />
-                <Button type="submit">Add Item</Button>
-              </form>
+                <DashboardSubmitButton pendingLabel="Adding…">Add Item</DashboardSubmitButton>
+              </DashboardActionForm>
             </div>
           </Panel>
         ))

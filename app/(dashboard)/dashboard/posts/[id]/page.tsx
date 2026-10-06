@@ -9,7 +9,7 @@ import { savePost, getPost } from "@/lib/actions/posts";
 import { RichTextEditor } from "@/components/editor/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PageHeader, Panel } from "@/components/dashboard";
+import { FeedbackAlert, PageHeader, Panel, useDashboardFeedback } from "@/components/dashboard";
 import { ui } from "@/lib/design";
 import type { z } from "zod";
 
@@ -22,8 +22,10 @@ export default function PostFormPage() {
   const router = useRouter();
   const id = params.id as string;
   const isNew = id === "new";
+  const { notify } = useDashboardFeedback();
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
   const [tagsInput, setTagsInput] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -60,22 +62,26 @@ export default function PostFormPage() {
     if (!isNew) {
       getPost(Number(id))
         .then((data) => {
-          if (data) {
-            reset({
-              title: data.title,
-              slug: data.slug,
-              content: data.content,
-              excerpt: data.excerpt || "",
-              coverImage: data.coverImage || null,
-              status: data.status,
-            });
-            if (data.tags) {
-              setTagsInput(data.tags.map((t: { name: string }) => t.name).join(", "));
-            }
+          if (!data) {
+            setLoadError("This post could not be found. It may have been removed.");
+            return;
           }
-          setLoading(false);
+          reset({
+            title: data.title,
+            slug: data.slug,
+            content: data.content,
+            excerpt: data.excerpt || "",
+            coverImage: data.coverImage || null,
+            status: data.status,
+          });
+          if (data.tags) {
+            setTagsInput(data.tags.map((t: { name: string }) => t.name).join(", "));
+          }
         })
-        .catch(() => setLoading(false));
+        .catch(() => {
+          setLoadError("We couldn’t load this post. Check your connection and try again.");
+        })
+        .finally(() => setLoading(false));
     } else {
       setLoading(false);
     }
@@ -104,9 +110,14 @@ export default function PostFormPage() {
       formData.append("tags", tagsInput);
 
       await savePost(formData);
+      notify({
+        variant: "success",
+        title: isNew ? "Post created" : "Post updated",
+        message: isNew ? "Your post is ready to edit or publish." : "Your post changes have been saved.",
+      });
       router.push("/dashboard/posts");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to save post");
+    } catch {
+      setError("We couldn’t save this post. Your changes are still here; check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -114,8 +125,30 @@ export default function PostFormPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <p className="text-slate-500">Loading...</p>
+      <div className="mx-auto max-w-3xl space-y-6" aria-busy="true" aria-live="polite">
+        <span className="sr-only">Loading post form</span>
+        <div className="space-y-3">
+          <div className="h-9 w-56 animate-pulse rounded-lg bg-slate-200" />
+          <div className="h-5 w-full max-w-lg animate-pulse rounded bg-slate-200" />
+        </div>
+        <Panel padding="md">
+          <div className="space-y-5">
+            <div className="h-6 w-48 animate-pulse rounded bg-slate-200" />
+            <div className="h-12 animate-pulse rounded-lg bg-slate-100" />
+            <div className="h-12 animate-pulse rounded-lg bg-slate-100" />
+            <div className="h-40 animate-pulse rounded-lg bg-slate-100" />
+          </div>
+        </Panel>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-6">
+        <PageHeader title="Post unavailable" description="This post could not be opened." />
+        <FeedbackAlert variant="error" title="We couldn’t load this post" message={loadError} />
+        <Button href="/dashboard/posts" variant="outline">Back to Blog Posts</Button>
       </div>
     );
   }
@@ -132,11 +165,7 @@ export default function PostFormPage() {
         }
       />
 
-      {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {error}
-        </div>
-      )}
+      {error ? <FeedbackAlert variant="error" title="Post not saved" message={error} /> : null}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Panel padding="md">
@@ -221,7 +250,11 @@ export default function PostFormPage() {
           <Button href="/dashboard/posts" variant="outline">
             Cancel
           </Button>
-          <Button type="submit" loading={submitting}>
+          <Button
+            type="submit"
+            loading={submitting}
+            loadingLabel={isNew ? "Creating post…" : "Saving post…"}
+          >
             {isNew ? "Create Post" : "Update Post"}
           </Button>
         </div>

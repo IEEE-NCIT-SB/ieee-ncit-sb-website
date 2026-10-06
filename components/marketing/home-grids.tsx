@@ -344,3 +344,39 @@ export function HomeAnnouncementsStrip({
   );
 }
 
+export function HomeCampaignBanner({
+  title,
+  text,
+  link,
+  linkLabel,
+}: {
+  title: string;
+  text: string;
+  link?: string;
+  linkLabel?: string;
+}) {
+  return (
+    <aside aria-label={title} className="border-y border-brand-100 bg-brand-50/70">
+      <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-7 sm:px-6 sm:py-9 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+        <div className="flex min-w-0 items-start gap-4">
+          <span className="mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-ieee-blue ring-1 ring-brand-100">
+            <Bell className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-ieee-blue">Featured announcement</p>
+            <h2 className="mt-1 break-words font-display text-2xl font-bold leading-tight text-ieee-navy sm:text-3xl">
+              {title}
+            </h2>
+            <p className="mt-2 break-words text-base leading-relaxed text-slate-700">{text}</p>
+          </div>
+        </div>
+        {link ? (
+          <Button href={link} variant="primary" size="md" className="w-full shrink-0 sm:w-auto lg:ml-8">
+            {linkLabel || "Learn more"}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        ) : null}
+      </div>
+    </aside>
+  );
+}

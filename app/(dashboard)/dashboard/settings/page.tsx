@@ -4,10 +4,9 @@ import { siteSettings } from "@/lib/db/schema";
 import { canManageRoles } from "@/lib/rbac";
 import { redirect } from "next/navigation";
 import { asc } from "drizzle-orm";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { updateSetting, deleteSetting } from "@/lib/actions/settings";
-import { PageHeader, Panel, EmptyState } from "@/components/dashboard";
+import { DashboardActionButton, DashboardActionForm, DashboardSubmitButton, PageHeader, Panel, EmptyState } from "@/components/dashboard";
 import { ui } from "@/lib/design";
 
 const { fieldLabel, fieldControl, sectionTitle } = ui;
@@ -45,7 +44,13 @@ export default async function SettingsPage() {
                   key={setting.id}
                   className="flex flex-wrap items-end gap-3 py-4 first:pt-0 last:pb-0"
                 >
-                  <form action={updateSetting} className="flex min-w-0 flex-1 flex-wrap items-end gap-3">
+                  <DashboardActionForm
+                    action={updateSetting}
+                    successTitle="Setting saved"
+                    successMessage={`“${setting.key}” was updated.`}
+                    errorMessage="The setting could not be saved. Your changes are still here; try again."
+                    className="flex min-w-0 flex-1 flex-wrap items-end gap-3"
+                  >
                     <div className="min-w-0 flex-1">
                       <label className={fieldLabel}>{setting.key}</label>
                       <input type="hidden" name="key" value={setting.key} />
@@ -56,15 +61,20 @@ export default async function SettingsPage() {
                         className={fieldControl}
                       />
                     </div>
-                    <Button type="submit" size="sm">
+                    <DashboardSubmitButton size="sm" pendingLabel="Saving…">
                       Save
-                    </Button>
-                  </form>
-                  <form action={deleteSetting.bind(null, setting.id)}>
-                    <Button type="submit" variant="danger" size="sm">
-                      Delete
-                    </Button>
-                  </form>
+                    </DashboardSubmitButton>
+                  </DashboardActionForm>
+                  <DashboardActionButton
+                    action={deleteSetting.bind(null, setting.id)}
+                    successTitle="Setting deleted"
+                    successMessage={`“${setting.key}” has been removed.`}
+                    errorMessage="The setting could not be deleted. Refresh and try again."
+                    confirmationMessage={`Delete the “${setting.key}” setting?`}
+                    variant="danger"
+                  >
+                    Delete
+                  </DashboardActionButton>
                 </div>
               ))}
             </div>
@@ -78,17 +88,23 @@ export default async function SettingsPage() {
             <h2 className={sectionTitle}>Add new setting</h2>
             <p className="mt-1 text-sm text-slate-500">Create a new key-value pair.</p>
           </div>
-          <form action={updateSetting} className="flex flex-wrap items-end gap-3">
+          <DashboardActionForm
+            action={updateSetting}
+            successTitle="Setting added"
+            successMessage="The setting is ready to use across the site."
+            errorMessage="The setting could not be added. Check the key and try again."
+            className="flex flex-wrap items-end gap-3"
+          >
             <div className="min-w-[140px] flex-1">
               <Input name="key" label="Key" placeholder="setting_key" required />
             </div>
             <div className="min-w-[140px] flex-1">
               <Input name="value" label="Value" placeholder="Setting value" />
             </div>
-            <Button type="submit" size="sm">
+            <DashboardSubmitButton size="sm" pendingLabel="Adding…">
               Add
-            </Button>
-          </form>
+            </DashboardSubmitButton>
+          </DashboardActionForm>
         </div>
       </Panel>
     </div>

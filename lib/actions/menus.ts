@@ -74,6 +74,14 @@ export async function saveHomepageSection(formData: FormData) {
 
   const { homepageSections } = await import("@/lib/db/schema");
   const id = Number(formData.get("id"));
+  if (!Number.isInteger(id) || id < 1) throw new Error("Choose a valid homepage section.");
+  const [section] = await db
+    .select({ type: homepageSections.type })
+    .from(homepageSections)
+    .where(eq(homepageSections.id, id))
+    .limit(1);
+  if (!section) throw new Error("That homepage section no longer exists.");
+
   const title = (formData.get("title") as string) || null;
   const enabled = formData.get("enabled") === "on" || formData.get("enabled") === "true";
   const displayOrder = Number(formData.get("displayOrder") || 0);
@@ -81,7 +89,71 @@ export async function saveHomepageSection(formData: FormData) {
   try {
     content = JSON.parse((formData.get("content") as string) || "{}");
   } catch {
-    content = {};
+    throw new Error("Homepage section content could not be saved.");
+  }
+
+  if (section.type === "announcements") {
+    const rawItems = content.items;
+    if (!Array.isArray(rawItems)) throw new Error("Add at least one valid announcement item.");
+
+    const isDateOnly = (value: string) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      const parsed = new Date(`${value}T00:00:00.000Z`);
+      return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+    };
+    const isSafeLink = (value: string) =>
+      !value ||
+      (/^\/(?![\\/])/.test(value) && !/[\u0000-\u001f]/.test(value)) ||
+      /^https:\/\//i.test(value) ||
+      /^mailto:[^\s@]+@[^\s@]+$/i.test(value);
+
+    content = {
+      ...content,
+      items: rawItems.map((rawItem) => {
+        if (!rawItem || typeof rawItem !== "object" || Array.isArray(rawItem)) {
+          throw new Error("Review the announcement fields and try again.");
+        }
+
+        const item = rawItem as Record<string, unknown>;
+        const kind = item.kind === "banner" ? "banner" : "notice";
+        const text = typeof item.text === "string" ? item.text.trim() : "";
+        const itemTitle = typeof item.title === "string" ? item.title.trim() : "";
+        const link = typeof item.link === "string" ? item.link.trim() : "";
+        const linkLabel = typeof item.linkLabel === "string" ? item.linkLabel.trim() : "";
+        const enabled = item.enabled !== false;
+        const schedule = item.schedule === "yearly"
+          ? "yearly"
+          : item.schedule === "once"
+            ? "once"
+            : "always";
+        const startDate = typeof item.startDate === "string" ? item.startDate : "";
+        const endDate = typeof item.endDate === "string" ? item.endDate : "";
+
+        if (enabled && !text) throw new Error("Every visible notice needs a message.");
+        if (enabled && kind === "banner" && !itemTitle) {
+          throw new Error("Every visible campaign banner needs a heading.");
+        }
+        if (!isSafeLink(link)) throw new Error("Use a site path, HTTPS link, or email link for destinations.");
+        if (schedule !== "always" && (!isDateOnly(startDate) || !isDateOnly(endDate))) {
+          throw new Error("Scheduled notices need both a valid start date and end date.");
+        }
+        if (schedule === "once" && endDate < startDate) {
+          throw new Error("The end date must be on or after the start date.");
+        }
+
+        return {
+          kind,
+          title: itemTitle,
+          text,
+          link,
+          linkLabel: linkLabel || (kind === "banner" ? "Learn more" : ""),
+          enabled,
+          schedule,
+          startDate: schedule === "always" ? "" : startDate,
+          endDate: schedule === "always" ? "" : endDate,
+        };
+      }),
+    };
   }
 
   await db

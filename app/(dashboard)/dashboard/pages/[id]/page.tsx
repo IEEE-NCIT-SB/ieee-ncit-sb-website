@@ -3,7 +3,7 @@ import { getPage, savePage, deletePage } from "@/lib/actions/pages";
 import { FormRichTextEditor } from "@/components/editor/form-rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PageHeader, Panel } from "@/components/dashboard";
+import { DashboardActionButton, PageHeader, Panel } from "@/components/dashboard";
 import { ui } from "@/lib/design";
 
 export const dynamic = "force-dynamic";
@@ -108,16 +108,18 @@ export default async function EditPagePage({ params }: Props) {
               <h2 className={sectionTitle}>Danger zone</h2>
               <p className="mt-1 text-sm text-slate-500">Permanently remove this page.</p>
             </div>
-            <form
-              action={async () => {
-                "use server";
-                await deletePage(page!.id);
-              }}
+            <DashboardActionButton
+              action={deletePage.bind(null, page!.id)}
+              successTitle="Page deleted"
+              successMessage={`“${page!.title}” has been removed.`}
+              errorMessage="The page could not be deleted. Refresh and try again."
+              confirmationMessage={`Delete “${page!.title}”? This cannot be undone.`}
+              successHref="/dashboard/pages"
+              size="md"
+              variant="danger"
             >
-              <Button type="submit" variant="danger">
-                Delete Page
-              </Button>
-            </form>
+              Delete Page
+            </DashboardActionButton>
           </div>
         </Panel>
       )}

@@ -10,7 +10,7 @@ import { sql } from "drizzle-orm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
+import { DashboardActionButton, PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
 import { ui } from "@/lib/design";
 
 export const dynamic = "force-dynamic";
@@ -190,17 +190,18 @@ export default async function TeamRolesPage({
                         <Button href={`/dashboard/team/roles?edit=${role.id}`} variant="outline" size="sm">
                           Edit
                         </Button>
-                        <form action={deleteTeamRole.bind(null, role.id)}>
-                          <Button
-                            type="submit"
-                            size="sm"
-                            variant="danger"
-                            disabled={count > 0}
-                            title={count > 0 ? "Reassign members before deleting this role" : undefined}
-                          >
-                            Delete
-                          </Button>
-                        </form>
+                        <DashboardActionButton
+                          action={deleteTeamRole.bind(null, role.id)}
+                          successTitle="Role deleted"
+                          successMessage={`“${role.title}” has been removed.`}
+                          errorMessage="The role could not be deleted. Refresh and try again."
+                          confirmationMessage={`Delete the “${role.title}” role?`}
+                          disabled={count > 0}
+                          title={count > 0 ? "Reassign members before deleting this role" : undefined}
+                          variant="danger"
+                        >
+                          Delete
+                        </DashboardActionButton>
                       </div>
                     </td>
                   </tr>

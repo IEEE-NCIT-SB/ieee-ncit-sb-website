@@ -4,7 +4,7 @@ import { teamMembers } from "@/lib/db/schema";
 import { asc, eq, sql } from "drizzle-orm";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
+import { DashboardActionButton, PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
 import { deleteTeamMember } from "@/lib/actions/team";
 import { getCurrentTeamBody, listTeamBodies } from "@/lib/actions/team-bodies";
 import { cn } from "@/lib/utils";
@@ -168,11 +168,16 @@ export default async function DashboardTeamPage({
                       <Button href={`/dashboard/team/${m.id}`} variant="outline" size="sm">
                         Edit
                       </Button>
-                      <form action={deleteTeamMember.bind(null, m.id)}>
-                        <Button variant="danger" size="sm" type="submit">
-                          Delete
-                        </Button>
-                      </form>
+                      <DashboardActionButton
+                        action={deleteTeamMember.bind(null, m.id)}
+                        successTitle="Team member removed"
+                        successMessage={`${m.name} has been removed from this body.`}
+                        errorMessage="The team member could not be removed. Refresh and try again."
+                        confirmationMessage={`Remove ${m.name} from this team body?`}
+                        variant="danger"
+                      >
+                        Delete
+                      </DashboardActionButton>
                     </div>
                   </td>
                 </tr>

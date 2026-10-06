@@ -12,7 +12,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
+import { DashboardActionButton, PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
 import { ui } from "@/lib/design";
 
 export const dynamic = "force-dynamic";
@@ -199,20 +199,28 @@ export default async function TeamBodiesPage({
                           View
                         </Button>
                         {!body.isCurrent ? (
-                          <form action={setCurrentTeamBody.bind(null, body.id)}>
-                            <Button type="submit" size="sm" variant="outline">
-                              Set Current
-                            </Button>
-                          </form>
+                          <DashboardActionButton
+                            action={setCurrentTeamBody.bind(null, body.id)}
+                            successTitle="Current team updated"
+                            successMessage={`${body.label} is now the current team body.`}
+                            errorMessage="The current team body could not be changed. Refresh and try again."
+                          >
+                            Set Current
+                          </DashboardActionButton>
                         ) : null}
                         <Button href={`/dashboard/team/bodies?edit=${body.id}`} variant="outline" size="sm">
                           Edit
                         </Button>
-                        <form action={deleteTeamBody.bind(null, body.id)}>
-                          <Button type="submit" size="sm" variant="danger">
-                            Delete
-                          </Button>
-                        </form>
+                        <DashboardActionButton
+                          action={deleteTeamBody.bind(null, body.id)}
+                          successTitle="Team body deleted"
+                          successMessage={`${body.label} has been removed.`}
+                          errorMessage="This team body could not be deleted. Refresh and try again."
+                          confirmationMessage={`Delete the ${body.label} team body?`}
+                          variant="danger"
+                        >
+                          Delete
+                        </DashboardActionButton>
                       </div>
                     </td>
                   </tr>

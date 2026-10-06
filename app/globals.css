@@ -57,6 +57,7 @@
   --color-ieee-blue: #00629B;
   --color-ieee-navy: #002855;
   --color-ieee-cyan: #00B5E2;
+  --color-ieee-orange: var(--ieee-orange);
   --color-ieee-gold: #C5A059;
 
   --color-brand-50: #E6F2F8;

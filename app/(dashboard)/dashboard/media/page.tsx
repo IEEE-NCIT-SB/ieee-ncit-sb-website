@@ -1,7 +1,7 @@
 import { listMedia, uploadMedia, deleteMedia } from "@/lib/actions/media";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PageHeader, Panel, EmptyState } from "@/components/dashboard";
+import { DashboardActionButton, DashboardActionForm, DashboardSubmitButton, PageHeader, Panel, EmptyState } from "@/components/dashboard";
 import { CopyMediaLink } from "@/components/dashboard/copy-media-link";
 import { ui } from "@/lib/design";
 
@@ -69,11 +69,11 @@ export default async function MediaLibraryPage({
       />
 
       <Panel padding="md">
-        <form
-          action={async (fd) => {
-            "use server";
-            await uploadMedia(fd);
-          }}
+        <DashboardActionForm
+          action={uploadMedia}
+          successTitle="Image uploaded"
+          successMessage="The image is now available in your library."
+          errorMessage="The image could not be uploaded. Check the file and try again."
           className="space-y-6"
         >
           <h2 className={sectionTitle}>Upload image</h2>
@@ -90,9 +90,9 @@ export default async function MediaLibraryPage({
               <label className={fieldLabel}>Folder</label>
               <Input name="folder" defaultValue="general" />
             </div>
-            <Button type="submit">Upload</Button>
+            <DashboardSubmitButton pendingLabel="Uploading…">Upload</DashboardSubmitButton>
           </div>
-        </form>
+        </DashboardActionForm>
       </Panel>
 
       <Panel padding="md">
@@ -151,16 +151,16 @@ export default async function MediaLibraryPage({
                         ) : null}
                         <div className="flex flex-wrap items-center gap-2">
                           <CopyMediaLink url={item.url} />
-                          <form
-                            action={async () => {
-                              "use server";
-                              await deleteMedia(item.id);
-                            }}
+                          <DashboardActionButton
+                            action={deleteMedia.bind(null, item.id)}
+                            successTitle="Image deleted"
+                            successMessage="The image has been removed from your library."
+                            errorMessage="The image could not be deleted. Refresh and try again."
+                            confirmationMessage={`Delete ${title || "this image"}?`}
+                            variant="danger"
                           >
-                            <Button type="submit" variant="danger" size="sm">
-                              Delete
-                            </Button>
-                          </form>
+                            Delete
+                          </DashboardActionButton>
                         </div>
                       </div>
                     </div>

@@ -7,7 +7,6 @@ import { insertPostSchema } from "@/lib/validators";
 import { canAccessDashboard } from "@/lib/rbac";
 import { uploadImage } from "@/lib/rustfs";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { eq, and } from "drizzle-orm";
 
 function slugify(text: string): string {
@@ -108,7 +107,6 @@ export async function savePost(formData: FormData) {
   }
 
   revalidatePath("/dashboard/posts");
-  redirect("/dashboard/posts");
 }
 
 export async function getPost(id: number) {

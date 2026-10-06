@@ -1,7 +1,6 @@
 import { listMessages, markMessageRead, archiveMessage } from "@/lib/actions/messages";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { PageHeader, Panel, EmptyState } from "@/components/dashboard";
+import { DashboardActionButton, PageHeader, Panel, EmptyState } from "@/components/dashboard";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
 
@@ -65,27 +64,28 @@ export default async function MessagesPage() {
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
                   {!msg.read ? (
-                    <form
-                      action={async () => {
-                        "use server";
-                        await markMessageRead(msg.id);
-                      }}
+                    <DashboardActionButton
+                      action={markMessageRead.bind(null, msg.id)}
+                      successTitle="Message marked as read"
+                      successMessage="The inbox has been updated."
+                      errorMessage="The message could not be updated. Refresh and try again."
+                      size="sm"
+                      variant="outline"
                     >
-                      <Button type="submit" size="sm" variant="outline">
-                        Mark read
-                      </Button>
-                    </form>
+                      Mark read
+                    </DashboardActionButton>
                   ) : null}
-                  <form
-                    action={async () => {
-                      "use server";
-                      await archiveMessage(msg.id);
-                    }}
+                  <DashboardActionButton
+                    action={archiveMessage.bind(null, msg.id)}
+                    successTitle="Message archived"
+                    successMessage="The message has been moved out of the inbox."
+                    errorMessage="The message could not be archived. Refresh and try again."
+                    confirmationMessage="Archive this message?"
+                    size="sm"
+                    variant="ghost"
                   >
-                    <Button type="submit" size="sm" variant="ghost">
-                      Archive
-                    </Button>
-                  </form>
+                    Archive
+                  </DashboardActionButton>
                 </div>
               </div>
               <p className="mt-3 whitespace-pre-wrap border-t border-[var(--dash-border)] pt-3 text-sm leading-relaxed text-slate-700">

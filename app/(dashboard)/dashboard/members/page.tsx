@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { asc, desc, ilike, or, sql } from "drizzle-orm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
+import { DashboardActionForm, DashboardSubmitButton, PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
 import { updateMemberRole } from "@/lib/actions/members";
 import { ui } from "@/lib/design";
 import { cn } from "@/lib/utils";
@@ -119,7 +119,13 @@ export default async function MembersPage({
                       {member.id === session.user.id ? (
                         <span className="text-sm text-slate-500">You</span>
                       ) : (
-                        <form action={updateMemberRole} className="flex items-center justify-end gap-2">
+                        <DashboardActionForm
+                          action={updateMemberRole}
+                          successTitle="Member role updated"
+                          successMessage={`${member.name ?? "The member"}’s access has been updated.`}
+                          errorMessage="The member’s role could not be changed. Refresh and try again."
+                          className="flex items-center justify-end gap-2"
+                        >
                           <input type="hidden" name="userId" value={member.id} />
                           <select
                             name="role"
@@ -130,8 +136,8 @@ export default async function MembersPage({
                             <option value="officer">Officer</option>
                             <option value="admin">Admin</option>
                           </select>
-                          <Button type="submit" size="sm" variant="outline">Save</Button>
-                        </form>
+                          <DashboardSubmitButton size="sm" variant="outline" pendingLabel="Saving…">Save</DashboardSubmitButton>
+                        </DashboardActionForm>
                       )}
                     </td>
                   ) : null}
