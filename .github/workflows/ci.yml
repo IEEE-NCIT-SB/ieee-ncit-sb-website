@@ -26,8 +26,29 @@ jobs:
       - run: pnpm run test --reporter=dot
       - run: pnpm run typecheck
 
-  build-and-push:
+  deployment-readiness:
     needs: lint-and-typecheck
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate VPS deployment secrets
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          missing=()
+          [ -n "$VPS_HOST" ] || missing+=(VPS_HOST)
+          [ -n "$VPS_USER" ] || missing+=(VPS_USER)
+          [ -n "$VPS_SSH_KEY" ] || missing+=(VPS_SSH_KEY)
+
+          if ((${#missing[@]})); then
+            printf '::error::Missing GitHub Actions secrets: %s. Add them under Settings > Secrets and variables > Actions.\n' "${missing[*]}"
+            exit 1
+          fi
+
+  build-and-push:
+    needs: [lint-and-typecheck, deployment-readiness]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
