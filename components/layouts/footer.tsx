@@ -22,7 +22,10 @@ type FooterItem = { label: string; href: string };
 const IEEE_FOOTER_LINKS = [
   { label: "Home", href: "https://www.ieee.org/" },
   { label: "Sitemap", href: "https://www.ieee.org/sitemap.html" },
-  { label: "Accessibility", href: "https://www.ieee.org/accessibility-statement.html" },
+  {
+    label: "Accessibility",
+    href: "https://www.ieee.org/accessibility-statement.html",
+  },
   {
     label: "Nondiscrimination Policy",
     href: "https://www.ieee.org/about/corporate/governance/p9-26.html",
@@ -43,10 +46,26 @@ const IEEE_FOOTER_LINKS = [
 
 const IEEE_SOCIAL = [
   { label: "Twitter", href: "https://twitter.com/IEEEorg", Icon: Twitter },
-  { label: "Facebook", href: "https://www.facebook.com/IEEE.org/", Icon: Facebook },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/ieee", Icon: Linkedin },
-  { label: "YouTube", href: "https://www.youtube.com/user/IEEEorg", Icon: Youtube },
-  { label: "Instagram", href: "https://www.instagram.com/ieeeorg/", Icon: Instagram },
+  {
+    label: "Facebook",
+    href: "https://www.facebook.com/IEEE.org/",
+    Icon: Facebook,
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/company/ieee",
+    Icon: Linkedin,
+  },
+  {
+    label: "YouTube",
+    href: "https://www.youtube.com/user/IEEEorg",
+    Icon: Youtube,
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/ieeeorg/",
+    Icon: Instagram,
+  },
 ] as const;
 
 export function Footer(props: {
@@ -69,10 +88,10 @@ export function Footer(props: {
     <footer className="w-full">
       {/* 1. IEEE NCIT Student Branch Primary Footer */}
       <div className="border-t border-white/15 bg-ieee-navy text-white/80">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-12 lg:grid-cols-12">
             {/* Branch Identity */}
-            <div className="space-y-5 lg:col-span-4">
+            <div className="col-span-2 space-y-5 lg:col-span-4">
               <Link href="/" className="inline-flex items-center gap-3">
                 <BranchLogo className="h-12 w-12 shrink-0 rounded-full bg-white p-1" />
                 <div>
@@ -86,7 +105,8 @@ export function Footer(props: {
               </Link>
 
               <p className="text-base leading-relaxed text-white/80">
-                A student community at NCIT for learning, building, and sharing technology.
+                A student community at NCIT for learning, building, and sharing
+                technology.
               </p>
 
               <div className="flex flex-wrap gap-2 text-xs">
@@ -162,7 +182,7 @@ export function Footer(props: {
             </div>
 
             {/* Campus Coordinates */}
-            <div className="space-y-4 lg:col-span-3">
+            <div className="col-span-2 space-y-4 lg:col-span-3">
               <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
                 Contact
               </h3>
@@ -182,17 +202,22 @@ export function Footer(props: {
                   <Mail className="h-4 w-4 shrink-0 text-ieee-cyan" />
                   <a
                     href={`mailto:${clubConfig.contact.email}`}
-                    className="font-medium text-white transition-colors hover:text-ieee-cyan hover:underline"
+                    className="break-all font-medium text-white transition-colors hover:text-ieee-cyan hover:underline"
                   >
                     {clubConfig.contact.email}
                   </a>
                 </div>
-                <div className="flex items-center gap-2.5">
-                  <Phone className="h-4 w-4 shrink-0 text-ieee-cyan" />
-                  <span className="text-white/80">Campus telephone:</span>
-                  <a href={`tel:${clubConfig.contact.phone}`} className="font-medium text-white transition-colors hover:text-ieee-cyan hover:underline">
-                    {clubConfig.contact.phone}
-                  </a>
+                <div className="flex items-start gap-2.5">
+                  <Phone className="mt-1 h-4 w-4 shrink-0 text-ieee-cyan" />
+                  <div className="min-w-0">
+                    <p className="text-xs text-white/75">Campus telephone</p>
+                    <a
+                      href={`tel:${clubConfig.contact.phone}`}
+                      className="font-medium text-white transition-colors hover:text-ieee-cyan hover:underline"
+                    >
+                      {clubConfig.contact.phone}
+                    </a>
+                  </div>
                 </div>
               </div>
 
@@ -278,25 +303,27 @@ export function Footer(props: {
           backgroundPosition: "100% center",
         }}
       >
-        <div className="relative mx-auto max-w-7xl px-4 pb-5 pt-10 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-7xl px-4 pb-5 pt-8 sm:px-6 sm:pt-10 lg:px-8">
           <nav aria-label="IEEE site links">
-            <ul className="m-0 mb-8 flex list-none flex-wrap items-center p-0">
+            <ul className="m-0 mb-6 flex list-none flex-wrap items-center gap-x-4 gap-y-2 p-0 sm:mb-8 sm:gap-x-3">
               {IEEE_FOOTER_LINKS.map((link, i) => (
-                <li key={link.href} className="inline-block">
+                <li key={link.href} className="flex items-center gap-x-3">
                   <a
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-block px-4 font-sans text-xs font-bold uppercase leading-tight tracking-wide text-white hover:underline"
-                    style={{
-                      borderRight:
-                        i < IEEE_FOOTER_LINKS.length - 1 ? "1px solid currentColor" : undefined,
-                      paddingLeft: i === 0 ? 0 : undefined,
-                      paddingRight: i === IEEE_FOOTER_LINKS.length - 1 ? 0 : undefined,
-                    }}
+                    className="inline-flex min-h-10 items-center font-sans text-xs font-bold uppercase leading-tight tracking-wide text-white hover:underline sm:px-0 sm:min-h-0"
                   >
                     {link.label}
                   </a>
+                  {i < IEEE_FOOTER_LINKS.length - 1 ? (
+                    <span
+                      aria-hidden="true"
+                      className="hidden text-white/70 sm:inline"
+                    >
+                      |
+                    </span>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -309,16 +336,19 @@ export function Footer(props: {
                   otherwise override the inherited white and drop this line to
                   2.34:1 on the IEEE Blue bar. */}
               <p className="m-0 text-white">
-                © Copyright {year} IEEE – All rights reserved. Use of this website
-                signifies your agreement to the IEEE Terms and Conditions.
-                <br />
-                A public charity, IEEE is the world&apos;s largest technical
-                professional organization dedicated to advancing technology for
-                the benefit of humanity.
+                © Copyright {year} IEEE – All rights reserved. Use of this
+                website signifies your agreement to the IEEE Terms and
+                Conditions.
+                <br />A public charity, IEEE is the world&apos;s largest
+                technical professional organization dedicated to advancing
+                technology for the benefit of humanity.
               </p>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 sm:justify-end">
+            <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-3 sm:justify-end sm:gap-x-6">
+              <span className="w-full text-xs font-semibold uppercase tracking-wide sm:w-auto">
+                Follow IEEE
+              </span>
               <a
                 href="https://ieee-collabratec.ieee.org/"
                 target="_blank"
@@ -328,18 +358,20 @@ export function Footer(props: {
               >
                 Collabratec
               </a>
-              {IEEE_SOCIAL.map(({ label, href, Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="text-white hover:opacity-80"
-                >
-                  <Icon className="h-5 w-5" strokeWidth={1.75} />
-                </a>
-              ))}
+              <div className="flex items-center gap-1 sm:gap-2">
+                {IEEE_SOCIAL.map(({ label, href, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="inline-flex h-9 w-9 items-center justify-center text-white hover:opacity-80"
+                  >
+                    <Icon className="h-5 w-5" strokeWidth={1.75} />
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </div>

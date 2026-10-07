@@ -16,7 +16,11 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-ieee_ncit} -d ${DB_NAME:-ieee_ncit}"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${DB_USER:-ieee_ncit} -d ${DB_NAME:-ieee_ncit}",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -99,6 +103,7 @@ services:
     restart: "no"
 
   app:
+    image: ghcr.io/ieee-ncit-sb/ieee-ncit-sb-website:main
     build:
       context: .
       dockerfile: Dockerfile
