@@ -11,7 +11,8 @@ Get a working copy of the IEEE NCIT portal on your machine.
 
 ```bash
 cp .env.example .env
-# Set AUTH_SECRET to a long random string
+# Generate DB_PASS, AUTH_SECRET, and RUSTFS_SECRET_KEY with: openssl rand -hex 32
+# Generate RUSTFS_ACCESS_KEY with: openssl rand -hex 12 | tr '[:lower:]' '[:upper:]'
 docker compose up -d --build
 ```
 
@@ -22,7 +23,7 @@ App: [http://localhost:3000](http://localhost:3000)
 ```bash
 pnpm install
 cp .env.example .env
-docker compose up -d postgres rustfs rustfs-init
+docker compose up -d postgres rustfs-next rustfs-next-init
 pnpm db:migrate
 pnpm db:seed
 pnpm dev
@@ -30,17 +31,18 @@ pnpm dev
 
 ## First admin
 
-1. Sign in at `/login` with an allowed college email (see [email sign-in](./email-sign-in.md)).
+1. Sign in at `/login` with an account provisioned by an administrator (see [account sign-in](./email-sign-in.md)).
 2. Promote the user in Postgres:
 
 ```sql
 UPDATE users SET role = 'admin' WHERE email = 'you@ncit.edu.np';
 ```
 
-Seed creates a placeholder admin (`admin@ncit.edu.np`) — prefer promoting your own account.
+The demo seed creates a placeholder admin (`admin@ncit.edu.np`) for local development only. Production accounts must be provisioned individually; the demo seed exits in production.
 
 ## Next
 
-- [Email sign-in](./email-sign-in.md)
+- [Account sign-in](./email-sign-in.md)
 - [Environment reference](../reference/environment.md)
+- [MinIO to RustFS migration](./storage-migration.md)
 - [FORKING.md](../../FORKING.md) for rebranding

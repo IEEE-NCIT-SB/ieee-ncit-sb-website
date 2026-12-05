@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
-import { clubConfig } from "@/config/club.config";
+import { resolveSite } from "@/lib/tenant/resolve";
 import { ContactForm } from "./contact-form";
+import { JsonLdScript } from "@/components/seo/json-ld";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { absoluteSiteUrl } from "@/lib/site-url";
 import {
   Mail,
   MapPin,
@@ -14,45 +17,52 @@ import {
 import { redirect } from "next/navigation";
 import { PageIntro } from "@/components/marketing/page-intro";
 
+const site = resolveSite();
+
 export const metadata: Metadata = {
   title: "Contact the branch",
-  description:
-    "Get in touch with the IEEE NCIT Student Branch leadership, committee chairs, or counselors.",
+  description: `Get in touch with the ${site.identity.name} leadership, committee chairs, or counselors.`,
 };
 
 export default function ContactPage() {
-  if (!clubConfig.features.enableContactForm) {
+  if (!site.features.enableContactForm) {
     redirect("/");
   }
 
   const socials = [
     {
       icon: Instagram,
-      link: clubConfig.social.instagram,
+      link: site.identity.social.instagram,
       label: "Instagram",
     },
     {
       icon: Linkedin,
-      link: clubConfig.social.linkedin,
+      link: site.identity.social.linkedin,
       label: "LinkedIn",
     },
     {
       icon: Twitter,
-      link: clubConfig.social.twitter,
+      link: site.identity.social.twitter,
       label: "Twitter / X",
     },
     {
       icon: Github,
-      link: clubConfig.social.github,
+      link: site.identity.social.github,
       label: "GitHub",
     },
   ];
   const campusMapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${clubConfig.college.fullName}, ${clubConfig.college.location}`,
+    `${site.identity.college.fullName}, ${site.identity.college.location}`,
   )}`;
+
+  const breadcrumbLd = breadcrumbJsonLd([
+    { name: "Home", url: absoluteSiteUrl("") },
+    { name: "Contact", url: absoluteSiteUrl("contact") },
+  ]);
 
   return (
     <div className="w-full bg-body min-h-screen">
+      <JsonLdScript data={breadcrumbLd} />
       <PageIntro
         eyebrow="Get in touch"
         title="Contact the branch"
@@ -81,9 +91,9 @@ export default function ContactPage() {
                         Campus
                       </h3>
                       <p className="mt-1 text-base font-medium leading-snug text-site-ink">
-                        {clubConfig.college.fullName}
+                        {site.identity.college.fullName}
                       </p>
-                      <p className="text-sm text-site-muted">{clubConfig.contact.address}</p>
+                      <p className="text-sm text-site-muted">{site.identity.contact.address}</p>
                     </div>
                   </div>
 
@@ -97,10 +107,10 @@ export default function ContactPage() {
                         Email
                       </h3>
                       <a
-                        href={`mailto:${clubConfig.contact.email}`}
+                        href={`mailto:${site.identity.contact.email}`}
                         className="mt-1 block text-base font-semibold text-ieee-blue hover:underline"
                       >
-                        {clubConfig.contact.email}
+                        {site.identity.contact.email}
                       </a>
                     </div>
                   </div>
@@ -115,10 +125,10 @@ export default function ContactPage() {
                         Campus telephone
                       </h3>
                       <a
-                        href={`tel:${clubConfig.contact.phone}`}
+                        href={`tel:${site.identity.contact.phone}`}
                         className="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-ieee-blue hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent"
                       >
-                        {clubConfig.contact.phone}
+                        {site.identity.contact.phone}
                       </a>
                     </div>
                   </div>
@@ -158,7 +168,7 @@ export default function ContactPage() {
                 className="inline-flex items-center gap-2 border-t border-site-line pt-5 text-sm font-semibold text-site-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-accent"
               >
                 <MapPin aria-hidden="true" className="h-4 w-4" />
-                Open {clubConfig.college.name} in Google Maps
+                Open {site.identity.college.name} in Google Maps
                 <ExternalLink aria-hidden="true" className="h-4 w-4" />
               </a>
             </div>

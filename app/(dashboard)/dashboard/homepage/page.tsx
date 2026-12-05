@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { db } from "@/lib/db";
 import { homepageSections } from "@/lib/db/schema";
 import { Button } from "@/components/ui/button";
+import { resolveSite } from "@/lib/tenant/resolve";
 import { DashboardActionForm, DashboardSubmitButton, PageHeader, Panel } from "@/components/dashboard";
 import { HomepageSectionFields } from "@/components/dashboard/homepage-section-fields";
 import { ui } from "@/lib/design";
@@ -58,6 +59,8 @@ async function ensureDefaultSections() {
   const existing = await listHomepageSections();
   if (existing.length > 0) return existing;
 
+  const site = resolveSite();
+
   await db.insert(homepageSections).values([
     {
       type: "hero",
@@ -67,7 +70,7 @@ async function ensureDefaultSections() {
       content: {
         headline: "Fostering Technical Innovation & Leadership",
         subheadline:
-          "Activities, projects, and student membership resources from the IEEE Student Branch at Nepal College of Information Technology.",
+          `Activities, projects, and student membership resources from the IEEE Student Branch at ${site.identity.college.fullName}.`,
         primaryCta: { label: "Join Student Branch", href: "/membership" },
         secondaryCta: { label: "Explore Events", href: "/events" },
       },
@@ -99,7 +102,7 @@ async function ensureDefaultSections() {
       enabled: true,
       displayOrder: 5,
       content: {
-        headline: "Ready to join IEEE NCIT?",
+        headline: `Ready to join ${site.identity.shortName}?`,
         body: "Become a member and access workshops, mentorship, and a global professional network.",
         cta: { label: "Membership Guide", href: "/membership" },
       },

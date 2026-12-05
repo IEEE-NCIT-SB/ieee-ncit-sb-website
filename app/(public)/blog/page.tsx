@@ -4,14 +4,18 @@ import { db } from "@/lib/db";
 import { posts, users, tags, postTags } from "@/lib/db/schema";
 import { eq, desc, and, inArray } from "drizzle-orm";
 import { Calendar, BookOpen, ArrowRight, User } from "lucide-react";
-import { clubConfig } from "@/config/club.config";
+import { resolveSite } from "@/lib/tenant/resolve";
 import { redirect } from "next/navigation";
 import { PageIntro } from "@/components/marketing/page-intro";
+import { JsonLdScript } from "@/components/seo/json-ld";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { absoluteSiteUrl } from "@/lib/site-url";
+
+const site = resolveSite();
 
 export const metadata: Metadata = {
   title: "Articles and news",
-  description:
-    "Technical articles and updates from the IEEE NCIT Student Branch.",
+  description: `Technical articles and updates from the ${site.identity.name}.`,
 };
 
 export const dynamic = "force-dynamic";
@@ -21,7 +25,7 @@ export default async function BlogPage({
 }: {
   searchParams: Promise<{ tag?: string; query?: string }>;
 }) {
-  if (!clubConfig.features.enableBlog) redirect("/");
+  if (!site.features.enableBlog) redirect("/");
 
   const params = await searchParams;
   const tagFilter = params.tag;
@@ -85,10 +89,16 @@ export default async function BlogPage({
     authors.filter(Boolean).map((a) => [a!.id, a])
   );
 
+  const breadcrumbLd = breadcrumbJsonLd([
+    { name: "Home", url: absoluteSiteUrl("") },
+    { name: "Blog", url: absoluteSiteUrl("blog") },
+  ]);
+
   return (
     <div className="min-h-screen w-full bg-site-canvas">
+      <JsonLdScript data={breadcrumbLd} />
       <PageIntro
-        eyebrow="Articles from IEEE NCIT members"
+        eyebrow={`Articles from ${site.identity.shortName} members`}
         title="Articles and updates"
         description="Technical articles, event reports, and branch news from students and officers."
       />
@@ -180,7 +190,7 @@ export default async function BlogPage({
                               : "Recently published"}
                           </time>
                           <span aria-hidden="true">·</span>
-                          <span>By {author?.name.split(" ")[0] || "IEEE NCIT member"}</span>
+                          <span>By {author?.name.split(" ")[0] || `${site.identity.shortName} member`}</span>
                         </p>
                         <h2 className="mt-2 font-display text-heading font-bold leading-tight text-site-ink">
                           <Link href={`/blog/${post.slug}`} className="hover:text-site-brand">

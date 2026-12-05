@@ -12,8 +12,8 @@ See **[AGENTS.md](./AGENTS.md)** for IEEE Brand Experience digital rules (color 
 - **Astryx** design system + IEEE brand tokens (`#00629B`, `#00B5E2`, `#002855`)
 - **Framer Motion** / Skiper-style marketing accents
 - **PostgreSQL** + Drizzle ORM
-- **Auth.js** (email magic link via Resend, college domain allowlist)
-- **RustFS** (S3-compatible media)
+- **Auth.js** (email and password with scrypt hashes; operator-provisioned accounts)
+- **RustFS** (S3-compatible media storage)
 - **Resend** (email)
 - Docker + GitHub Actions deploy
 
@@ -39,13 +39,15 @@ See **[AGENTS.md](./AGENTS.md)** for IEEE Brand Experience digital rules (color 
 
 ```bash
 pnpm install
-cp .env.example .env   # fill DATABASE_URL, AUTH_SECRET, RustFS, optional Resend
+cp .env.example .env
+# Generate DB_PASS, AUTH_SECRET, and RUSTFS_SECRET_KEY with: openssl rand -hex 32
+# Generate RUSTFS_ACCESS_KEY with: openssl rand -hex 12 | tr '[:lower:]' '[:upper:]'
 pnpm db:migrate        # drizzle-kit push
-pnpm db:seed
+pnpm db:seed           # local development data only; disabled in production
 pnpm dev
 ```
 
-Sign in at `/login` with an `@ncit.edu.np` email. Without Resend, the magic link is printed in the server console.
+Sign in at `/login` with an existing account. Authentication currently uses email and password; production accounts should be provisioned individually.
 
 ## Documentation
 

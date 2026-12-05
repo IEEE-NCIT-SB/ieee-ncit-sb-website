@@ -1,7 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { FeedbackAlert, PageHeader } from "@/components/dashboard";
+import { useTrack } from "@/lib/analytics";
 
 export default function DashboardError({
   error,
@@ -10,6 +13,15 @@ export default function DashboardError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const track = useTrack();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const path = pathname || "unknown";
+    track({ name: "not_found", props: { path } });
+    track({ name: "og_missing", props: { path } });
+  }, [track, pathname]);
+
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader

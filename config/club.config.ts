@@ -19,11 +19,13 @@ export const clubConfig = {
 
   branding: {
     primaryColor: "#00629B",
+    navyColor: "#002855",
     secondaryColor: "#00B5E2",
     accentColor: "#C5A059",
     logo: "/images/logo-ieee-ncit.svg",
     ieeeWordmark: "/images/logo-ieee.svg",
     favicon: "/images/logo-ieee-ncit.svg",
+    footerBackground: "/images/ieee/footer-bkg.png",
   },
 
   contact: {
@@ -66,6 +68,60 @@ export const clubConfig = {
   auth: {
     allowedDomains: ["ncit.edu.np"],
     enableGuestRegistration: true,
+  },
+
+  /**
+   * Tenant copy — every user-facing string that must not be hardcoded in a
+   * shared component. Components read these via `resolveSite().strings`.
+   */
+  strings: {
+    branchTitle: "IEEE Nepal College of Information Technology Student Branch",
+    branchTitleSuffix: "Student Branch",
+    heroEyebrow: "IEEE NCIT Student Branch",
+    footerTagline:
+      "A student community at NCIT for learning, building, and sharing technology.",
+    searchLabel: "Search IEEE NCIT",
+    organizerLine: "Organized by IEEE NCIT Student Branch",
+    locationLine: "Balkumari, Lalitpur, Nepal",
+    campusName: "NCIT Campus",
+    affiliationLine: "Region 10 (Asia-Pacific) · Nepal Section",
+  },
+
+  /**
+   * IEEE corporate chrome — IEEE-fixed global page elements. Centralized here
+   * (rather than inlined in components) so a fork can override them if it is not
+   * an IEEE entity. `icon` keys map to a registry in the footer component.
+   */
+  ieeeChrome: {
+    utility: [
+      { label: "IEEE.org", href: "https://www.ieee.org" },
+      { label: "IEEE Xplore Digital Library", href: "https://ieeexplore.ieee.org" },
+      { label: "IEEE Standards", href: "https://standards.ieee.org" },
+      { label: "IEEE Spectrum", href: "https://spectrum.ieee.org" },
+      { label: "More Sites", href: "https://www.ieee.org/sitemap.html" },
+    ],
+    corporate: [
+      { label: "Home", href: "https://www.ieee.org/" },
+      { label: "Sitemap", href: "https://www.ieee.org/sitemap.html" },
+      { label: "Accessibility", href: "https://www.ieee.org/accessibility-statement.html" },
+      {
+        label: "Nondiscrimination Policy",
+        href: "https://www.ieee.org/about/corporate/governance/p9-26.html",
+      },
+      {
+        label: "IEEE Ethics Reporting",
+        href: "https://secure.ethicspoint.com/domain/media/en/gui/20410/index.html",
+      },
+      { label: "IEEE Privacy Policy", href: "https://www.ieee.org/security-privacy.html" },
+      { label: "Terms", href: "https://www.ieee.org/about/help/site-terms-conditions.html" },
+    ],
+    socials: [
+      { label: "Twitter", href: "https://twitter.com/IEEEorg", icon: "twitter" },
+      { label: "Facebook", href: "https://www.facebook.com/IEEE.org/", icon: "facebook" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/company/ieee", icon: "linkedin" },
+      { label: "YouTube", href: "https://www.youtube.com/user/IEEEorg", icon: "youtube" },
+      { label: "Instagram", href: "https://www.instagram.com/ieeeorg/", icon: "instagram" },
+    ],
   },
 
   navigation: {

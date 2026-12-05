@@ -1,10 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Bell, Calendar, Mail, MapPin, Users } from "lucide-react";
+import { ArrowRight, Bell, Building2, Calendar, Mail, MapPin, Ticket, Users, Video } from "lucide-react";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { Button } from "@/components/ui/button";
-import { clubConfig } from "@/config/club.config";
+import { useTrack } from "@/lib/analytics";
+import { resolveSite } from "@/lib/tenant/resolve";
+import {
+  deriveRegistrationState,
+  resolveEventMode,
+  type EventRegistrationStatus,
+} from "@/lib/events/registration-policy";
 
 type EventItem = {
   id: number;
@@ -16,6 +22,12 @@ type EventItem = {
   isOnline: boolean;
   coverImage: string | null;
   registrationOpen: boolean;
+  status?: string;
+  mode?: "in_person" | "online" | "hybrid" | null;
+  fee?: string | null;
+  registrationStatus?: EventRegistrationStatus | null;
+  registrationDeadline?: string | Date | null;
+  maxAttendees?: number | null;
 };
 
 type PostItem = {
@@ -54,6 +66,29 @@ export function HomeEventsSection({
   title: string;
 }) {
   const [featured, ...rest] = events;
+  const site = resolveSite();
+  const track = useTrack();
+
+  const featuredMode = featured ? resolveEventMode(featured) : "in_person";
+  const featuredState = featured
+    ? deriveRegistrationState(
+        {
+          status: featured.status ?? "published",
+          registrationOpen: featured.registrationOpen,
+          startDate: new Date(featured.startDate),
+          registrationStatus: featured.registrationStatus ?? null,
+          registrationDeadline: featured.registrationDeadline
+            ? new Date(featured.registrationDeadline)
+            : null,
+          maxAttendees: featured.maxAttendees ?? null,
+          isOnline: featured.isOnline,
+          venue: featured.venue,
+          mode: featured.mode ?? null,
+        },
+        new Date(),
+        site.features.enableEventRegistration,
+      )
+    : null;
 
   return (
     <Reveal>
@@ -119,16 +154,44 @@ export function HomeEventsSection({
                       {formatEventDate(featured.startDate)}
                     </span>
                     <span className="inline-flex items-center gap-2.5">
-                      <MapPin className="h-5 w-5 shrink-0 text-site-brand" />
-                      {featured.venue || (featured.isOnline ? "Online" : "Venue TBA")}
+                      {featuredMode === "in_person" ? (
+                        <Building2 className="h-5 w-5 shrink-0 text-site-brand" />
+                      ) : (
+                        <Video className="h-5 w-5 shrink-0 text-site-brand" />
+                      )}
+                      {featuredMode === "in_person"
+                        ? "In person"
+                        : featuredMode === "hybrid"
+                          ? "Hybrid"
+                          : "Online"}
                     </span>
+                    <span className="inline-flex items-center gap-2.5">
+                      <MapPin className="h-5 w-5 shrink-0 text-site-brand" />
+                      {featured.venue || (featuredMode === "in_person" ? "Venue TBA" : "Online")}
+                    </span>
+                    {featured.fee ? (
+                      <span className="inline-flex items-center gap-2.5">
+                        <Ticket className="h-5 w-5 shrink-0 text-site-brand" />
+                        {featured.fee}
+                      </span>
+                    ) : null}
                   </div>
                   <div className="mt-10 flex flex-wrap gap-3">
                     <Button href={`/events/${featured.slug}`} variant="primary" size="lg">
                       Event details
                     </Button>
-                    {featured.registrationOpen && clubConfig.features.enableEventRegistration && (
-                      <Button href={`/events/${featured.slug}/register`} variant="outline" size="lg">
+                    {featuredState?.canRegister && (
+                      <Button
+                        href={`/events/${featured.slug}/register`}
+                        variant="outline"
+                        size="lg"
+                        onClick={() =>
+                          track({
+                            name: "cta_click",
+                            props: { target: "get_involved", location: "home_featured_event" },
+                          })
+                        }
+                      >
                         Register
                       </Button>
                     )}
@@ -161,7 +224,7 @@ export function HomeEventsSection({
                             <p className="mt-1 truncate text-sm text-site-muted sm:text-base">
                               {event.category}
                               {" · "}
-                              {event.venue || (event.isOnline ? "Online" : "Venue TBA")}
+                              {event.venue || (resolveEventMode(event) === "in_person" ? "Venue TBA" : "Online")}
                             </p>
                           </div>
                           <ArrowRight className="h-5 w-5 shrink-0 text-site-muted/40 transition group-hover:translate-x-0.5 group-hover:text-site-brand" />
@@ -239,6 +302,7 @@ export function HomePostsSection({ posts, title }: { posts: PostItem[]; title: s
 }
 
 export function HomeWaysToTakePart() {
+  const track = useTrack();
   const paths = [
     {
       href: "/events",
@@ -275,6 +339,7 @@ export function HomeWaysToTakePart() {
               <Link
                 key={href}
                 href={href}
+                onClick={() => track({ name: "cta_click", props: { target: "get_involved", location: href } })}
                 className="group flex min-h-36 items-start gap-4 py-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-brand md:px-6 md:first:pl-0 md:last:pr-0"
               >
                 <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-ieee-blue">
@@ -305,6 +370,7 @@ export function HomeJoinSection({
   body: string;
   cta: { label: string; href: string };
 }) {
+  const track = useTrack();
   return (
     <Reveal>
       <section className="relative overflow-hidden border-b border-site-line bg-site-canvas py-20 sm:py-24">
@@ -315,7 +381,12 @@ export function HomeJoinSection({
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-site-muted sm:text-lg">{body}</p>
           <div className="mt-10 flex justify-center">
-            <Button href={cta.href} size="lg" variant="primary">
+            <Button
+              href={cta.href}
+              size="lg"
+              variant="primary"
+              onClick={() => track({ name: "cta_click", props: { target: "join", location: "home_membership" } })}
+            >
               {cta.label}
             </Button>
           </div>

@@ -20,7 +20,7 @@ Browser
 
 ## Auth model
 
-Authentication is **email magic link only** (Auth.js Resend provider).
+Authentication uses **email and password** (Auth.js Credentials provider) with scrypt password hashes. Public account registration is disabled.
 
 - Identity = college email on the allowlist.
 - Sessions are **database** sessions (Drizzle adapter).
@@ -45,5 +45,5 @@ Officers do not get a free-form page builder. Instead:
 ## Related
 
 - [Codebase layout](../reference/codebase-layout.md)
-- [Email sign-in](../how-to/email-sign-in.md)
+- [Account sign-in](../how-to/email-sign-in.md)
 - PlantUML sketches under [`diagrams/`](../diagrams/) (may still mention older OAuth flows — treat the guides above as source of truth)

@@ -2,19 +2,26 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { Menu, X, LogIn, LogOut, LayoutDashboard, User, Search } from "lucide-react";
 import { clubConfig } from "@/config/club.config";
+import { resolveSite } from "@/lib/tenant/resolve";
+import {
+  navigationConfig,
+  resolveNavigationGroups,
+  type NavGroup,
+} from "@/config/navigation.config";
+import { useTrack } from "@/lib/analytics";
 import BranchLogo from "@/components/branding/BranchLogo";
 import IEEELogo from "@/components/branding/IEEELogo";
 import { Button } from "@/components/ui/button";
+import { PrimaryNav } from "@/components/layouts/primary-nav";
+import { MobileNav } from "@/components/layouts/mobile-nav";
 
-type NavItem = { label: string; href: string };
-
-export function Header({ navItems }: { navItems?: NavItem[] }) {
+export function Header({ navGroups }: { navGroups?: NavGroup[] }) {
+  const site = resolveSite();
+  const track = useTrack();
   const { data: session } = useSession();
-  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -32,12 +39,12 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
   const userRole = session?.user?.role as "member" | "officer" | "admin" | undefined;
   const canAccessDashboard = userRole === "admin" || userRole === "officer";
 
-  const items: NavItem[] =
-    navItems && navItems.length > 0
-      ? navItems
-      : clubConfig.navigation.header.map((i) => ({ label: i.label, href: i.href }));
+  const groups: NavGroup[] =
+    navGroups && navGroups.length > 0
+      ? navGroups
+      : resolveNavigationGroups(navigationConfig, clubConfig.features);
 
-  const branchTitle = `${clubConfig.parentOrg.name} ${clubConfig.college.fullName} Student Branch`;
+  const branchTitle = site.strings.branchTitle;
 
   return (
     <header className="sticky top-0 z-50 w-full bg-surface shadow-sm">
@@ -45,25 +52,18 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
       <div className="hidden select-none border-b border-site-line bg-site-tint py-1.5 text-xs font-medium text-site-ink md:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">
-            <a href="https://www.ieee.org" className="hover:text-site-brand">
-              IEEE.org
-            </a>
-            <span className="text-site-brand/60">|</span>
-            <a href="https://ieeexplore.ieee.org" className="hover:text-site-brand">
-              IEEE Xplore Digital Library
-            </a>
-            <span className="text-site-brand/60">|</span>
-            <a href="https://standards.ieee.org" className="hover:text-site-brand">
-              IEEE Standards
-            </a>
-            <span className="text-site-brand/60">|</span>
-            <a href="https://spectrum.ieee.org" className="hover:text-site-brand">
-              IEEE Spectrum
-            </a>
-            <span className="text-site-brand/60">|</span>
-            <a href="https://www.ieee.org/sitemap.html" className="hover:text-site-brand">
-              More Sites
-            </a>
+            {site.chrome.utility.map((link, i) => (
+              <span key={link.href} className="flex items-center gap-2">
+                {i > 0 ? (
+                  <span aria-hidden="true" className="text-site-brand/60">
+                    |
+                  </span>
+                ) : null}
+                <a href={link.href} className="hover:text-site-brand">
+                  {link.label}
+                </a>
+              </span>
+            ))}
           </div>
           <Link
             href="/search"
@@ -81,7 +81,7 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
           <Link href="/" aria-label={branchTitle} className="flex min-w-0 items-center gap-3.5 sm:gap-4">
             <BranchLogo className="h-12 w-12 shrink-0 sm:h-14 sm:w-14" />
             <span aria-hidden="true" className="font-display text-base font-bold leading-snug tracking-tight text-site-ink sm:text-xl lg:leading-tight">
-              <span className="sm:hidden">{clubConfig.shortName}</span>
+              <span className="sm:hidden">{site.identity.shortName}</span>
               <span className="hidden sm:inline">{branchTitle}</span>
             </span>
           </Link>
@@ -90,8 +90,8 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
             <Link
               href="/search"
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-site-line text-site-muted transition-colors hover:border-site-brand hover:bg-site-tint hover:text-site-brand"
-              title="Search IEEE NCIT"
-              aria-label="Search IEEE NCIT"
+              title={site.strings.searchLabel}
+              aria-label={site.strings.searchLabel}
             >
               <Search className="h-4 w-4" />
             </Link>
@@ -114,7 +114,12 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
                 </Button>
               </div>
             ) : (
-              <Button href="/login" variant="primary" size="sm">
+              <Button
+                href="/login"
+                variant="primary"
+                size="sm"
+                onClick={() => track({ name: "cta_click", props: { target: "sign_in", location: "header" } })}
+              >
                 Sign In
               </Button>
             )}
@@ -159,33 +164,8 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
         </div>
       </div>
 
-      {/* Solid IEEE blue nav — full visual weight */}
-      <nav className="hidden bg-ieee-blue lg:block">
-        <div className="mx-auto flex max-w-7xl items-stretch justify-between px-2 sm:px-4 lg:px-6">
-          {items.map((item) => {
-            const isActive =
-              pathname === item.href ||
-              (item.href !== "/" && pathname.startsWith(item.href));
-            return (
-              <Link
-                key={item.href + item.label}
-                href={item.href}
-                className={`relative flex flex-1 items-center justify-center whitespace-nowrap px-2 py-3.5 text-center text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-white/10 xl:px-4 xl:py-4 xl:text-sm xl:tracking-[0.12em] ${
-                  isActive ? "bg-white/10" : ""
-                }`}
-              >
-                {item.label}
-                {isActive && (
-                  <span
-                    aria-hidden
-                    className="absolute inset-x-3 bottom-0 h-0.5 bg-ieee-cyan xl:inset-x-5"
-                  />
-                )}
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+      {/* Solid IEEE blue grouped nav — full visual weight */}
+      <PrimaryNav groups={groups} />
 
       <nav
         id="primary-mobile-navigation"
@@ -202,25 +182,9 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
             <Search className="h-4 w-4 text-site-brand" />
             <span>Search events, articles, team...</span>
           </Link>
-          {items.map((item) => {
-            const isActive =
-              pathname === item.href ||
-              (item.href !== "/" && pathname.startsWith(item.href));
-            return (
-              <Link
-                key={item.href + item.label}
-                href={item.href}
-                onClick={() => setIsOpen(false)}
-                className={`block min-h-11 w-full rounded-md px-4 py-3 text-left text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan ${
-                  isActive
-                    ? "border-l-4 border-site-brand bg-site-tint font-bold text-site-brand"
-                    : "text-site-muted hover:bg-site-tint hover:text-site-brand"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+
+          <MobileNav groups={groups} onNavigate={() => setIsOpen(false)} />
+
           <div className="my-2 border-t border-site-line pt-2">
             {session ? (
               <>
@@ -246,7 +210,10 @@ export function Header({ navItems }: { navItems?: NavItem[] }) {
             ) : (
               <Link
                 href="/login"
-                onClick={() => setIsOpen(false)}
+                onClick={() => {
+                  setIsOpen(false);
+                  track({ name: "cta_click", props: { target: "sign_in", location: "header_mobile" } });
+                }}
                 className="flex w-full items-center justify-center space-x-2 rounded-lg bg-ieee-blue px-4 py-3 text-sm font-semibold text-white hover:bg-ieee-navy"
               >
                 <LogIn className="h-4 w-4" />

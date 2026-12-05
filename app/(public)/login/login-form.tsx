@@ -8,8 +8,10 @@ import { ShieldAlert } from "lucide-react";
 import BranchLogo from "@/components/branding/BranchLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { resolveSite } from "@/lib/tenant/resolve";
 
 export function LoginForm() {
+  const site = resolveSite();
   const { status } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -71,7 +73,7 @@ export function LoginForm() {
         </div>
         <div className="space-y-1">
           <h1 className="font-display text-2xl font-bold tracking-tight text-ieee-navy sm:text-3xl">
-            IEEE NCIT portal sign-in
+            {site.identity.name} portal sign-in
           </h1>
           <p className="text-base text-site-muted">Sign in with your email and password</p>
         </div>
@@ -121,11 +123,20 @@ export function LoginForm() {
         </Button>
       </form>
 
-      <div className="border-t border-site-line pt-4 text-left">
+      <div className="border-t border-site-line pt-4 text-left space-y-2">
         <p className="text-sm leading-relaxed text-site-muted">
-          This is the IEEE NCIT branch portal. It is separate from your IEEE membership account and NCIT single sign-on.
+          This is the {site.identity.name} branch portal. It is separate from your IEEE membership account and {site.identity.college.name} single sign-on.
         </p>
-        <Link href="/contact" className="mt-3 inline-flex min-h-11 items-center font-semibold text-site-brand hover:underline">
+        <p className="text-sm text-site-muted">
+          If you need an account, contact{" "}
+          <a
+            href={`mailto:${site.identity.contact.email}`}
+            className="font-semibold text-site-brand hover:underline"
+          >
+            {site.identity.contact.email}
+          </a>
+        </p>
+        <Link href="/contact" className="inline-flex min-h-11 items-center font-semibold text-site-brand hover:underline">
           Ask the branch for portal access
         </Link>
       </div>

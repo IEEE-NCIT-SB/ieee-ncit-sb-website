@@ -8,8 +8,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SafeContent } from "@/components/content/safe-content";
 import { clubConfig } from "@/config/club.config";
-import { isEventRegistrationAvailable } from "@/lib/events/registration-policy";
+import { resolveSite } from "@/lib/tenant/resolve";
+import {
+  deriveRegistrationState,
+  resolveEventMode,
+  type EventRegistrationStatus,
+} from "@/lib/events/registration-policy";
+import { EventFacts } from "@/components/marketing/event-facts";
 import { ShareButtons } from "@/components/marketing/share-buttons";
+import { EventViewTracker } from "@/components/analytics/event-view-tracker";
+import { JsonLdScript } from "@/components/seo/json-ld";
+import { eventJsonLd, breadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { absoluteSiteUrl } from "@/lib/site-url";
 import {
   Calendar,
   Clock,
@@ -22,6 +32,9 @@ import {
   CheckCircle2,
   CalendarCheck,
   Building2,
+  Ban,
+  Footprints,
+  AlertTriangle,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -70,15 +83,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function getGoogleCalendarUrl(event: {
-  title: string;
-  description?: string | null;
-  shortDescription?: string | null;
-  startDate: Date;
-  endDate?: Date | null;
-  venue?: string | null;
-  isOnline?: boolean;
-}) {
+function getGoogleCalendarUrl(
+  event: {
+    title: string;
+    description?: string | null;
+    shortDescription?: string | null;
+    startDate: Date;
+    endDate?: Date | null;
+    venue?: string | null;
+    isOnline?: boolean;
+  },
+  organizerLine: string,
+  collegeName: string,
+  mode: "in_person" | "online" | "hybrid",
+) {
   const pad = (n: number) => String(n).padStart(2, "0");
   const formatUTC = (d: Date) => {
     return (
@@ -97,9 +115,9 @@ function getGoogleCalendarUrl(event: {
     ? formatUTC(new Date(event.endDate))
     : formatUTC(new Date(new Date(event.startDate).getTime() + 2 * 60 * 60 * 1000));
   const details = encodeURIComponent(
-    `${event.shortDescription || ""}\n\nOrganized by IEEE NCIT Student Branch (STB98471)\nNepal College of Information Technology`
+    `${event.shortDescription || ""}\n\n${organizerLine}\n${collegeName}`
   );
-  const location = encodeURIComponent(event.venue || (event.isOnline ? "Online event" : "Venue to be announced"));
+  const location = encodeURIComponent(event.venue || (mode === "in_person" ? "Venue to be announced" : "Online event"));
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
     event.title
   )}&dates=${start}/${end}&details=${details}&location=${location}`;
@@ -109,8 +127,79 @@ function isTeamPortraitUrl(image: string) {
   return /(?:^|\/)images\/team\//i.test(image.split(/[?#]/, 1)[0]);
 }
 
+/** Honest registration-status pill — never conflates closed with walk-in. */
+function RegistrationStatusPill({
+  status,
+  isPast,
+}: {
+  status: EventRegistrationStatus;
+  isPast: boolean;
+}) {
+  if (status === "cancelled") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-md border border-status-danger-line bg-status-danger-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-status-danger-strong">
+        <Ban className="h-3 w-3" />
+        Event cancelled
+      </span>
+    );
+  }
+  if (status === "full") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-md border border-status-warning-line bg-status-warning-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-status-warning-strong">
+        <Users className="h-3 w-3" />
+        Registration full
+      </span>
+    );
+  }
+  if (status === "walk_in") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-md border border-site-accent-line bg-site-accent-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-site-ink">
+        <Footprints className="h-3 w-3" />
+        Walk-in welcome
+      </span>
+    );
+  }
+  if (status === "open") {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-md border border-status-success-line bg-status-success-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-status-success-strong">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-status-success" />
+        Registration open
+      </span>
+    );
+  }
+  return isPast ? (
+    <span className="rounded-md bg-site-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-site-muted">
+      Completed event
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1 rounded-md border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-700">
+      <AlertTriangle className="h-3 w-3" />
+      Registration closed
+    </span>
+  );
+}
+
+/** Data-driven mode pill — resolved from `mode`, not a venue-string guess. */
+function EventModePill({ mode }: { mode: "in_person" | "online" | "hybrid" }) {
+  if (mode === "in_person") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-md border border-status-warning-line bg-status-warning-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-status-warning-strong">
+        <Building2 className="h-3 w-3" />
+        In person
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 rounded-md border border-site-accent-line bg-site-accent-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-site-ink">
+      <Video className="h-3 w-3" />
+      {mode === "hybrid" ? "Hybrid event" : "Online event"}
+    </span>
+  );
+}
+
 export default async function EventDetailPage({ params }: Props) {
   const { slug } = await params;
+  const site = resolveSite();
   const event = await db
     .select()
     .from(events)
@@ -141,14 +230,14 @@ export default async function EventDetailPage({ params }: Props) {
   const now = new Date();
   const eventStartDate = new Date(event.startDate);
   const eventEndDate = event.endDate ? new Date(event.endDate) : null;
-  const isPast = eventEndDate ? eventEndDate < now : eventStartDate < now;
-  const isHybrid = /hybrid/i.test(event.venue ?? "");
-  const eventGallery = (event.gallery ?? []).filter((image) => !isTeamPortraitUrl(image));
-  const registrationAvailable = isEventRegistrationAvailable(
-    event,
+  const regState = deriveRegistrationState(
+    { ...event, attendeeCount: attendeeResult },
     now,
     clubConfig.features.enableEventRegistration,
   );
+  const isPast = regState.isPast;
+  const mode = resolveEventMode(event);
+  const eventGallery = (event.gallery ?? []).filter((image) => !isTeamPortraitUrl(image));
 
   const dateOptions: Intl.DateTimeFormatOptions = {
     timeZone: "Asia/Kathmandu",
@@ -168,10 +257,19 @@ export default async function EventDetailPage({ params }: Props) {
   const formattedDate = eventStartDate.toLocaleDateString("en-US", dateOptions);
   const formattedStartTime = eventStartDate.toLocaleTimeString("en-US", timeOptions);
   const formattedEndTime = eventEndDate ? eventEndDate.toLocaleTimeString("en-US", timeOptions) : null;
-  const calUrl = getGoogleCalendarUrl(event);
+  const calUrl = getGoogleCalendarUrl(event, site.strings.organizerLine, site.identity.college.fullName, mode);
+
+  const eventLd = eventJsonLd(event, site, { url: absoluteSiteUrl(`events/${event.slug}`) });
+  const breadcrumbLd = breadcrumbJsonLd([
+    { name: "Home", url: absoluteSiteUrl("") },
+    { name: "Events", url: absoluteSiteUrl("events") },
+    { name: event.title, url: absoluteSiteUrl(`events/${event.slug}`) },
+  ]);
 
   return (
     <div className="w-full bg-body min-h-screen">
+      <JsonLdScript data={[eventLd, breadcrumbLd]} />
+      <EventViewTracker slug={event.slug} />
       {/* Sub-header Breadcrumb Bar */}
       <div className="border-b border-site-line/80 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
@@ -206,32 +304,8 @@ export default async function EventDetailPage({ params }: Props) {
                 {event.category}
               </span>
 
-              {isPast ? (
-                <span className="rounded-md bg-site-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-site-muted">
-                  Completed Event
-                </span>
-              ) : event.registrationOpen ? (
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-status-success-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-status-success-strong border border-status-success-line">
-                  <span className="h-2 w-2 rounded-full bg-status-success animate-pulse" />
-                  Registration Open
-                </span>
-              ) : (
-                <span className="rounded-md bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-700 border border-brand-200">
-                  Upcoming Event
-                </span>
-              )}
-
-              {event.isOnline || isHybrid ? (
-                <span className="inline-flex items-center gap-1 rounded-md bg-site-accent-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-site-ink border border-site-accent-line">
-                  <Video className="h-3 w-3" />
-                  {isHybrid && !event.isOnline ? "Hybrid Event" : "Online Event"}
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 rounded-md bg-status-warning-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-status-warning-strong border border-status-warning-line">
-                  <Building2 className="h-3 w-3" />
-                  In-Person
-                </span>
-              )}
+              <RegistrationStatusPill status={regState.status} isPast={isPast} />
+              <EventModePill mode={mode} />
             </div>
 
             {/* Event Title */}
@@ -264,7 +338,7 @@ export default async function EventDetailPage({ params }: Props) {
               <div className="flex items-center space-x-2">
                 <MapPin className="h-4 w-4 text-ieee-blue shrink-0" />
                 <span className="font-medium text-site-ink">
-                          {event.venue || (event.isOnline ? "Online event" : "Venue to be announced")}
+                          {event.venue || (mode === "in_person" ? "Venue to be announced" : "Online event")}
                 </span>
               </div>
 
@@ -287,6 +361,9 @@ export default async function EventDetailPage({ params }: Props) {
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             {/* Primary Column (8 cols) */}
             <div className="lg:col-span-8 space-y-10">
+              {/* Facts-first summary block */}
+              <EventFacts event={{ ...event, attendeeCount: attendeeResult }} />
+
               {/* Cover Banner */}
               {event.coverImage && (
                 <div className="relative overflow-hidden rounded-2xl border border-site-line bg-white shadow-sm">
@@ -296,7 +373,7 @@ export default async function EventDetailPage({ params }: Props) {
                     className="h-72 w-full object-cover sm:h-96"
                   />
                   <div className="absolute bottom-3 right-3 rounded-md bg-black/60 px-3 py-1 font-mono text-xs font-semibold text-white backdrop-blur">
-                    IEEE NCIT STB98471
+                    {site.identity.shortName} {site.identity.branch.code}
                   </div>
                 </div>
               )}
@@ -399,12 +476,12 @@ export default async function EventDetailPage({ params }: Props) {
                     </h3>
                   </div>
 
-                  {registrationAvailable ? (
+                  {regState.status === "open" && regState.canRegister ? (
                     <div className="space-y-4">
                       <div className="rounded-xl bg-status-success-tint/70 border border-status-success-line p-4">
                         <div className="flex items-center space-x-2 text-status-success-strong font-bold text-sm">
                           <CheckCircle2 className="h-4 w-4 text-status-success" />
-                          <span>Registration Currently Open</span>
+                          <span>Registration currently open</span>
                         </div>
                         <p className="mt-1 text-sm leading-relaxed text-status-success-strong">
                           Registration is open. Your place is recorded after the form is saved.
@@ -422,14 +499,47 @@ export default async function EventDetailPage({ params }: Props) {
                         variant="primary"
                         className="w-full text-base font-bold shadow-md hover:shadow-lg"
                       >
-                        <span>Register Now</span>
+                        <span>Register now</span>
                         <ArrowRight className="h-4 w-4" />
                       </Button>
+                    </div>
+                  ) : regState.status === "walk_in" ? (
+                    <div className="rounded-xl border border-site-accent-line bg-site-accent-tint p-4">
+                      <div className="flex items-center space-x-2 font-bold text-sm text-site-ink">
+                        <Footprints className="h-4 w-4" />
+                        <span>Walk-in welcome</span>
+                      </div>
+                      <p className="mt-1 text-sm leading-relaxed text-site-ink">
+                        No pre-registration is required for this event — you are welcome to walk in on the day.
+                      </p>
+                    </div>
+                  ) : regState.status === "full" ? (
+                    <div className="rounded-xl border border-status-warning-line bg-status-warning-tint p-4">
+                      <div className="flex items-center space-x-2 font-bold text-sm text-status-warning-strong">
+                        <Users className="h-4 w-4" />
+                        <span>Registration full</span>
+                      </div>
+                      <p className="mt-1 text-sm leading-relaxed text-status-warning-strong">
+                        This event has reached its capacity. Contact the branch to ask about a waiting list.
+                      </p>
+                      <Link href="/contact" className="mt-2 inline-flex min-h-11 items-center font-semibold text-site-brand hover:underline">
+                        Contact the branch
+                      </Link>
+                    </div>
+                  ) : regState.status === "cancelled" ? (
+                    <div className="rounded-xl border border-status-danger-line bg-status-danger-tint p-4">
+                      <div className="flex items-center space-x-2 font-bold text-sm text-status-danger-strong">
+                        <Ban className="h-4 w-4" />
+                        <span>Event cancelled</span>
+                      </div>
+                      <p className="mt-1 text-sm leading-relaxed text-status-danger-strong">
+                        This event has been cancelled. Please check the events page for alternatives.
+                      </p>
                     </div>
                   ) : isPast ? (
                     <div className="rounded-xl bg-site-tint p-4 text-center">
                       <p className="font-sans text-sm font-bold text-site-ink">
-                        Event Completed
+                        Event completed
                       </p>
                       <p className="mt-1 text-xs text-site-muted">
                         This session took place on {formattedDate}. View photo highlights on this page.
@@ -438,7 +548,7 @@ export default async function EventDetailPage({ params }: Props) {
                   ) : (
                     <div className="rounded-xl bg-site-canvas border border-site-line p-4 text-center">
                       <p className="font-sans text-sm font-bold text-site-ink">
-                        Registration Is Not Open
+                        Registration is not open
                       </p>
                       <p className="mt-1 text-sm leading-relaxed text-site-muted">
                         Contact the branch to ask whether registration or walk-in access is available.
@@ -466,10 +576,10 @@ export default async function EventDetailPage({ params }: Props) {
                       <MapPin className="h-4 w-4 text-ieee-blue mt-0.5 shrink-0" />
                       <div>
                         <div className="font-semibold text-site-ink">
-                          {event.venue || (event.isOnline ? "Virtual Platform" : "NCIT Campus")}
+                          {event.venue || (mode === "in_person" ? site.strings.campusName : "Virtual platform")}
                         </div>
                         <div className="text-xs text-site-muted">
-                          Balkumari, Lalitpur, Nepal
+                          {site.strings.locationLine}
                         </div>
                       </div>
                     </div>
@@ -491,10 +601,10 @@ export default async function EventDetailPage({ params }: Props) {
                   {/* Branch Unit Info */}
                   <div className="space-y-2 pt-3 border-t border-site-line text-xs text-site-muted">
                     <div className="font-semibold text-site-ink">
-                      Organized by IEEE NCIT Student Branch
+                      {site.strings.organizerLine}
                     </div>
-                    <div>Branch Code: <span className="font-mono text-site-ink">STB98471</span></div>
-                    <div>Region 10 (Asia-Pacific) · Nepal Section</div>
+                    <div>Branch Code: <span className="font-mono text-site-ink">{site.identity.branch.code}</span></div>
+                    <div>{site.strings.affiliationLine}</div>
                     {organizer && (
                       <div className="pt-1 text-site-muted">
                         Contact: {organizer.name} ({organizer.role})
@@ -505,7 +615,7 @@ export default async function EventDetailPage({ params }: Props) {
 
                 {/* Social Share Box */}
                 <div className="rounded-2xl border border-site-line bg-white p-6 shadow-sm">
-                  <ShareButtons title={`${event.title} - IEEE NCIT Student Branch`} />
+                  <ShareButtons title={`${event.title} - ${site.identity.name}`} />
                 </div>
               </div>
             </div>

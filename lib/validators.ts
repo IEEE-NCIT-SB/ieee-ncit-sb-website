@@ -8,6 +8,16 @@ export const insertEventSchema = createInsertSchema(events).omit({
   startDate: z.coerce.date(),
   endDate: z.coerce.date().optional(),
   gallery: z.array(z.string().min(1)).nullable().optional(),
+  // Event facts (W2.1) — all optional so existing rows / partial forms still parse.
+  fee: z.string().max(120).nullable().optional(),
+  eligibility: z.string().max(500).nullable().optional(),
+  registrationDeadline: z.coerce.date().nullable().optional(),
+  mode: z.enum(["in_person", "online", "hybrid"]).nullable().optional(),
+  skillLevel: z.enum(["beginner", "intermediate", "advanced", "all"]).nullable().optional(),
+  registrationStatus: z
+    .enum(["open", "closed", "full", "cancelled", "walk_in"])
+    .nullable()
+    .optional(),
 });
 
 export const selectEventSchema = createSelectSchema(events);

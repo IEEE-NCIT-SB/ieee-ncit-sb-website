@@ -3,13 +3,49 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { events, eventCategoryEnum } from "@/lib/db/schema";
 import { eq, desc, gte, lte, and, asc, sql } from "drizzle-orm";
-import { Calendar, MapPin, Info, ArrowRight, Filter } from "lucide-react";
+import { Calendar, Clock, MapPin, Info, ArrowRight, Filter, Ticket, TrendingUp, Video, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageIntro } from "@/components/marketing/page-intro";
+import { resolveSite } from "@/lib/tenant/resolve";
+import { clubConfig } from "@/config/club.config";
+import { JsonLdScript } from "@/components/seo/json-ld";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { absoluteSiteUrl } from "@/lib/site-url";
+import {
+  deriveRegistrationState,
+  resolveEventMode,
+  type EventRegistrationMode,
+} from "@/lib/events/registration-policy";
+
+const site = resolveSite();
+
+const SKILL_LABELS: Record<string, string> = {
+  beginner: "Beginner",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+  all: "All levels",
+};
+
+function ModeBadge({ mode }: { mode: EventRegistrationMode }) {
+  if (mode === "in_person") {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <Building2 className="h-4 w-4 shrink-0 text-site-brand" />
+        In person
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <Video className="h-4 w-4 shrink-0 text-site-brand" />
+      {mode === "hybrid" ? "Hybrid" : "Online"}
+    </span>
+  );
+}
 
 export const metadata: Metadata = {
   title: "Events & Activities Archive",
-  description: "Browse all workshops, seminars, and technical activities organized by IEEE NCIT Student Branch",
+  description: `Browse all workshops, seminars, and technical activities organized by ${site.identity.name}`,
 };
 
 export const dynamic = "force-dynamic";
@@ -74,10 +110,16 @@ export default async function EventsPage({
 
   const categories = eventCategoryEnum.enumValues;
 
+  const breadcrumbLd = breadcrumbJsonLd([
+    { name: "Home", url: absoluteSiteUrl("") },
+    { name: "Events", url: absoluteSiteUrl("events") },
+  ]);
+
   return (
     <div className="min-h-screen w-full bg-site-canvas">
+      <JsonLdScript data={breadcrumbLd} />
       <PageIntro
-        eyebrow="What’s happening at IEEE NCIT"
+        eyebrow={`What’s happening at ${site.identity.shortName}`}
         title="Events and activities"
         description="Find workshops, seminars, competitions, and branch gatherings. Each listing includes its date, venue, and registration details."
       />
@@ -162,7 +204,13 @@ export default async function EventsPage({
           ) : (
             <div className="divide-y divide-site-line border-y border-site-line">
               {allEvents.map((event) => {
-                const isUpcoming = new Date(event.startDate) >= now;
+                const regState = deriveRegistrationState(
+                  event,
+                  now,
+                  clubConfig.features.enableEventRegistration,
+                );
+                const isUpcoming = !regState.isPast;
+                const mode = resolveEventMode(event);
                 return (
                   <article key={event.id} className="py-6 sm:py-7">
                     <div className={`grid gap-x-5 gap-y-4 ${
@@ -202,9 +250,34 @@ export default async function EventsPage({
                             })}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
-                            <MapPin className="h-4 w-4 shrink-0 text-site-brand" />
-                            {event.venue || (event.isOnline ? "Online" : "Venue to be announced")}
+                            <Clock className="h-4 w-4 shrink-0 text-site-brand" />
+                            {new Date(event.startDate).toLocaleTimeString("en-US", {
+                              timeZone: "Asia/Kathmandu",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                              hour12: true,
+                            })}{" "}
+                            NPT
                           </span>
+                          <ModeBadge mode={mode} />
+                          {event.venue ? (
+                            <span className="inline-flex items-center gap-1.5">
+                              <MapPin className="h-4 w-4 shrink-0 text-site-brand" />
+                              {event.venue}
+                            </span>
+                          ) : null}
+                          {event.fee ? (
+                            <span className="inline-flex items-center gap-1.5">
+                              <Ticket className="h-4 w-4 shrink-0 text-site-brand" />
+                              {event.fee}
+                            </span>
+                          ) : null}
+                          {event.skillLevel ? (
+                            <span className="inline-flex items-center gap-1.5">
+                              <TrendingUp className="h-4 w-4 shrink-0 text-site-brand" />
+                              {SKILL_LABELS[event.skillLevel] ?? event.skillLevel}
+                            </span>
+                          ) : null}
                         </div>
                         {event.shortDescription || event.description ? (
                           <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-site-muted sm:text-base">
@@ -220,7 +293,7 @@ export default async function EventsPage({
                           <Info className="h-4 w-4" />
                           Details
                         </Link>
-                        {isUpcoming && event.registrationOpen ? (
+                        {regState.canRegister ? (
                           <Button href={`/events/${event.slug}/register`} size="sm" variant="primary">
                             Register <ArrowRight className="h-4 w-4" />
                           </Button>

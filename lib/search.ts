@@ -1,5 +1,7 @@
 import { db } from "@/lib/db";
 import { posts, events, teamMembers, teamBodies, teamRoles } from "@/lib/db/schema";
+import { resolveSite } from "@/lib/tenant/resolve";
+import { resolveEventMode } from "@/lib/events/registration-policy";
 import { sql, or, and, eq, count, asc, desc } from "drizzle-orm";
 
 export type SearchResult = {
@@ -21,42 +23,46 @@ type SearchParams = {
   offset?: number;
 };
 
-const publicPages = [
-  {
-    id: "membership",
-    title: "IEEE student membership",
-    description: "Eligibility, current dues, and how to associate your IEEE membership with the NCIT student branch.",
-    terms: "ieee student membership dues join eligibility register student grade branch code",
-  },
-  {
-    id: "about",
-    title: "About IEEE NCIT",
-    description: "Learn about the IEEE NCIT Student Branch and the activities available to students.",
-    terms: "about ieee ncit student branch region section college",
-  },
-  {
-    id: "contact",
-    title: "Contact the branch",
-    description: "Send a question about membership, events, projects, or portal access.",
-    terms: "contact email question help message branch portal account",
-  },
-  {
-    id: "team",
-    title: "Branch team",
-    description: "Find the current student officers and branch coordinators.",
-    terms: "team officers committee chair counselor coordinator people",
-  },
-  {
-    id: "gallery",
-    title: "Photo gallery",
-    description: "Browse photos published with IEEE NCIT event listings.",
-    terms: "gallery photo pictures images",
-  },
-];
+function buildPublicPages(shortName: string) {
+  return [
+    {
+      id: "membership",
+      title: "IEEE student membership",
+      description: `Eligibility, current dues, and how to associate your IEEE membership with the ${shortName} student branch.`,
+      terms: "ieee student membership dues join eligibility register student grade branch code",
+    },
+    {
+      id: "about",
+      title: `About ${shortName}`,
+      description: `Learn about the ${shortName} Student Branch and the activities available to students.`,
+      terms: "about ieee ncit student branch region section college",
+    },
+    {
+      id: "contact",
+      title: "Contact the branch",
+      description: "Send a question about membership, events, projects, or portal access.",
+      terms: "contact email question help message branch portal account",
+    },
+    {
+      id: "team",
+      title: "Branch team",
+      description: "Find the current student officers and branch coordinators.",
+      terms: "team officers committee chair counselor coordinator people",
+    },
+    {
+      id: "gallery",
+      title: "Photo gallery",
+      description: `Browse photos published with ${shortName} event listings.`,
+      terms: "gallery photo pictures images",
+    },
+  ];
+}
 
 const takeForPage = (limit: number, offset: number) => Math.min(limit + offset, 5_000);
 
 export async function searchContent(params: SearchParams): Promise<{ results: SearchResult[]; total: number }> {
+  const site = resolveSite();
+  const publicPages = buildPublicPages(site.identity.shortName);
   const q = params.q.trim().toLowerCase();
   const type = params.type ?? "all";
   const limit = Math.min(Math.max(params.limit ?? 10, 1), 50);
@@ -85,21 +91,25 @@ export async function searchContent(params: SearchParams): Promise<{ results: Se
         startDate: events.startDate,
         isOnline: events.isOnline,
         venue: events.venue,
+        mode: events.mode,
       }).from(events).where(matches).orderBy(asc(events.startDate)).limit(candidateLimit),
       db.select({ value: count() }).from(events).where(matches),
     ]);
     total += eventCount;
-    results.push(...rows.map((event) => ({
-      type: "event" as const,
-      id: event.id,
-      title: event.title,
-      description: event.description || event.title,
-      slug: event.slug,
-      url: `/events/${event.slug}`,
-      image: event.image,
-      date: event.startDate.toISOString(),
-      badge: event.isOnline ? "Online event" : /hybrid/i.test(event.venue ?? "") ? "Hybrid event" : "In-person event",
-    })));
+    results.push(...rows.map((event) => {
+      const mode = resolveEventMode({ mode: event.mode, isOnline: event.isOnline, venue: event.venue });
+      return {
+        type: "event" as const,
+        id: event.id,
+        title: event.title,
+        description: event.description || event.title,
+        slug: event.slug,
+        url: `/events/${event.slug}`,
+        image: event.image,
+        date: event.startDate.toISOString(),
+        badge: mode === "online" ? "Online event" : mode === "hybrid" ? "Hybrid event" : "In-person event",
+      };
+    }));
   }
 
   if (type === "all" || type === "posts") {
@@ -180,7 +190,7 @@ export async function searchContent(params: SearchParams): Promise<{ results: Se
         type: "member" as const,
         id: member.id,
         title: member.name,
-        description: `${member.role} · ${member.bio || "IEEE NCIT Student Branch"}`,
+        description: `${member.role} · ${member.bio || site.identity.name}`,
         url: anchor ? `/team#${anchor}` : "/team",
         image: member.photo,
         badge: member.role,

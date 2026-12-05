@@ -14,6 +14,8 @@ function roleFromToken(token: unknown): AppRole {
 /**
  * Edge-safe Auth.js config (no DB / adapter / Node-only modules).
  * Used by middleware so session checks don't hit Postgres on the Edge runtime.
+ * Authorization logic lives entirely in `middleware.ts` so it can append
+ * `callbackUrl` to the login redirect.
  */
 export const edgeAuthConfig = {
   providers: [],
@@ -32,15 +34,6 @@ export const edgeAuthConfig = {
         session.user.role = roleFromToken(token);
       }
       return session;
-    },
-    authorized({ auth, request }) {
-      const path = request.nextUrl.pathname;
-      if (path.startsWith("/dashboard")) {
-        const role = auth?.user?.role as AppRole | undefined;
-        // Officers + admins only — members with a session stay out of the CMS
-        return role === "officer" || role === "admin";
-      }
-      return true;
     },
   },
 } satisfies NextAuthConfig;

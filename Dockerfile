@@ -20,7 +20,8 @@ COPY config ./config
 COPY data ./data
 RUN corepack enable pnpm
 ENV NODE_ENV=production
-CMD ["pnpm", "exec", "drizzle-kit", "push", "--force"]
+# Never auto-approve schema changes that can truncate or drop production data.
+CMD ["pnpm", "exec", "drizzle-kit", "push"]
 
 # ---- build Next.js ----
 FROM base AS builder

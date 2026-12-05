@@ -25,6 +25,13 @@ jobs:
       - run: pnpm run lint
       - run: pnpm run test --reporter=dot
       - run: pnpm run typecheck
+      - name: Verify production build
+        env:
+          AUTH_SECRET: ci-build-only-secret-not-for-deployment
+          DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
+          AUTH_GOOGLE_ID: build
+          AUTH_GOOGLE_SECRET: build
+        run: pnpm run build
 
   deployment-readiness:
     needs: lint-and-typecheck
@@ -82,6 +89,14 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
+      - name: Build and push migration image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: migrate
+          push: true
+          tags: ${{ env.IMAGE_NAME }}:sha-${{ github.sha }}-migrate,${{ env.IMAGE_NAME }}:main-migrate
+
   deploy:
     needs: build-and-push
     if: github.ref == 'refs/heads/main'
@@ -112,7 +127,14 @@ jobs:
             services:
               app:
                 image: "$DEPLOY_IMAGE"
+              migrate:
+                image: "${{ env.IMAGE_NAME }}:sha-${{ github.sha }}-migrate"
             EOF
+            docker compose -f docker-compose.yml -f "$DEPLOY_OVERRIDE" config --quiet
             printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_USERNAME" --password-stdin
-            docker compose -f docker-compose.yml -f "$DEPLOY_OVERRIDE" pull app
-            docker compose -f docker-compose.yml -f "$DEPLOY_OVERRIDE" up -d --no-build app
+            docker compose -f docker-compose.yml -f "$DEPLOY_OVERRIDE" pull app migrate rustfs-next rustfs-next-init
+            docker compose -f docker-compose.yml -f "$DEPLOY_OVERRIDE" stop app || true
+            if ! docker compose -f docker-compose.yml -f "$DEPLOY_OVERRIDE" up -d --no-build app; then
+              docker compose -f docker-compose.yml -f "$DEPLOY_OVERRIDE" start app || true
+              exit 1
+            fi

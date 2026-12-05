@@ -53,6 +53,10 @@ function loadTeamRoster(): TeamSeed[] {
 }
 
 async function seed() {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("The demo seed is disabled in production. Create production users through the admin onboarding procedure.");
+  }
+
   console.log("Seeding database with rich IEEE NCIT Student Branch data...");
 
   const roster = loadTeamRoster();

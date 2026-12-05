@@ -57,6 +57,12 @@ export default function EventFormPage() {
       coverImage: null,
       maxAttendees: null,
       registrationOpen: false,
+      fee: null,
+      eligibility: null,
+      registrationDeadline: null,
+      mode: null,
+      skillLevel: null,
+      registrationStatus: null,
     },
   });
 
@@ -90,6 +96,12 @@ export default function EventFormPage() {
             coverImage: data.coverImage || null,
             maxAttendees: data.maxAttendees || null,
             registrationOpen: data.registrationOpen,
+            fee: data.fee ?? null,
+            eligibility: data.eligibility ?? null,
+            registrationDeadline: data.registrationDeadline ? new Date(data.registrationDeadline) : null,
+            mode: data.mode ?? null,
+            skillLevel: data.skillLevel ?? null,
+            registrationStatus: data.registrationStatus ?? null,
             gallery: Array.isArray(data.gallery) ? data.gallery : null,
           });
           setGalleryText(
@@ -139,6 +151,15 @@ export default function EventFormPage() {
         formData.append("maxAttendees", String(data.maxAttendees));
       }
       formData.append("registrationOpen", String(data.registrationOpen));
+      // Event facts (W2.1/W2.8) — always sent so clearing a field persists as NULL.
+      formData.append("fee", data.fee ?? "");
+      formData.append("eligibility", data.eligibility ?? "");
+      if (data.registrationDeadline) {
+        formData.append("registrationDeadline", new Date(data.registrationDeadline).toISOString());
+      }
+      formData.append("mode", data.mode ?? "");
+      formData.append("skillLevel", data.skillLevel ?? "");
+      formData.append("registrationStatus", data.registrationStatus ?? "");
 
       await saveEvent(formData);
       notify({
@@ -310,6 +331,92 @@ export default function EventFormPage() {
               {...register("meetingLink")}
               placeholder="https://meet.google.com/..."
             />
+          </div>
+        </Panel>
+
+        <Panel padding="md">
+          <div className="space-y-6">
+            <div>
+              <h2 className={sectionTitle}>Event facts</h2>
+              <p className={ui.fieldHint}>
+                These facts appear on the public event page. <strong>Mode</strong> and{" "}
+                <strong>registration status</strong> drive the public labels — “Registration open”,
+                “Registration full”, “Event cancelled”, or “Walk-in welcome”. Leave a field blank to
+                omit it from the public page.
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                label="Fee"
+                {...register("fee")}
+                placeholder="Free, or Rs 500 for non-members"
+              />
+              <Input
+                label="Eligibility"
+                {...register("eligibility")}
+                placeholder="Open to all NCIT students"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className={fieldLabel}>Registration deadline</label>
+              <input
+                type="datetime-local"
+                {...register("registrationDeadline", {
+                  setValueAs: (v) => (v === "" ? null : v),
+                })}
+                className={fieldControl}
+              />
+              <p className={ui.fieldHint}>
+                Once this time passes, an open event is shown as closed. Walk-in events ignore the
+                deadline.
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <label className={fieldLabel}>Mode</label>
+                <select
+                  {...register("mode", { setValueAs: (v) => (v === "" ? null : v) })}
+                  className={selectControl}
+                >
+                  <option value="">Not set</option>
+                  <option value="in_person">In person</option>
+                  <option value="online">Online</option>
+                  <option value="hybrid">Hybrid</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className={fieldLabel}>Skill level</label>
+                <select
+                  {...register("skillLevel", { setValueAs: (v) => (v === "" ? null : v) })}
+                  className={selectControl}
+                >
+                  <option value="">Not set</option>
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                  <option value="all">All levels</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className={fieldLabel}>Registration status</label>
+                <select
+                  {...register("registrationStatus", { setValueAs: (v) => (v === "" ? null : v) })}
+                  className={selectControl}
+                >
+                  <option value="">Not set (legacy switch)</option>
+                  <option value="open">Open</option>
+                  <option value="closed">Closed</option>
+                  <option value="full">Full</option>
+                  <option value="cancelled">Cancelled</option>
+                  <option value="walk_in">Walk-in welcome</option>
+                </select>
+              </div>
+            </div>
           </div>
         </Panel>
 

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Image as ImageIcon, ChevronLeft, ChevronRight, X, Calendar } from "lucide-react";
+import { useTrack } from "@/lib/analytics";
 
 interface GalleryEvent {
   id: number;
@@ -19,6 +20,12 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const track = useTrack();
+
+  // gallery_open — once when the gallery page is viewed.
+  useEffect(() => {
+    track({ name: "gallery_open", props: {} });
+  }, [track]);
 
   const allImages = events.flatMap((e) => {
     const imagesList = (e.gallery || []).filter(
@@ -179,6 +186,7 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
                     onClick={(event) => {
                       triggerRef.current = event.currentTarget;
                       setLightboxIndex(idx);
+                      track({ name: "lightbox_open", props: { slug: img.eventSlug } });
                     }}
                     aria-label={`View photo ${idx + 1} from ${img.eventName}`}
                     className="group relative block aspect-[4/3] w-full cursor-pointer overflow-hidden bg-site-tint text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"

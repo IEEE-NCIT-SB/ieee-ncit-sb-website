@@ -17,6 +17,16 @@ export const menuLocationEnum = pgEnum("menu_location", [
 export const homepageSectionTypeEnum = pgEnum("homepage_section_type", [
   "hero", "stats", "events_preview", "posts_preview", "cta", "announcements",
 ]);
+/** Event delivery mode — authoritative once backfilled; `isOnline` kept for back-compat. */
+export const eventModeEnum = pgEnum("event_mode", ["in_person", "online", "hybrid"]);
+/** Target skill level for an event. */
+export const skillLevelEnum = pgEnum("event_skill_level", [
+  "beginner", "intermediate", "advanced", "all",
+]);
+/** Registration state — drives the public registration labels (design §3.4). */
+export const registrationStatusEnum = pgEnum("event_registration_status", [
+  "open", "closed", "full", "cancelled", "walk_in",
+]);
 
 export const users = pgTable("users", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -106,6 +116,13 @@ export const events = pgTable("events", {
   gallery: jsonb("gallery").$type<string[]>(),
   maxAttendees: integer("max_attendees"),
   registrationOpen: boolean("registration_open").notNull().default(false),
+  /** New event facts (W2.1) — all nullable so existing rows stay untouched until backfilled. */
+  fee: text("fee"),
+  eligibility: text("eligibility"),
+  registrationDeadline: timestamp("registration_deadline", { withTimezone: true }),
+  mode: eventModeEnum("mode"),
+  skillLevel: skillLevelEnum("skill_level"),
+  registrationStatus: registrationStatusEnum("registration_status"),
   createdBy: text("created_by").notNull().references(() => users.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
@@ -114,6 +131,8 @@ export const events = pgTable("events", {
   index("events_category_idx").on(t.category),
   index("events_status_idx").on(t.status),
   index("events_date_idx").on(t.startDate),
+  index("events_mode_idx").on(t.mode),
+  index("events_registration_status_idx").on(t.registrationStatus),
 ]);
 
 export const posts = pgTable("posts", {

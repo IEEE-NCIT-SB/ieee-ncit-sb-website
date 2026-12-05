@@ -12,10 +12,11 @@ export async function GET() {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
+    console.error("Health check failed: database unavailable", error);
     return NextResponse.json(
       {
         status: "error",
-        message: error instanceof Error ? error.message : "Database unavailable",
+        message: "Database unavailable",
         timestamp: new Date().toISOString(),
       },
       { status: 503 },

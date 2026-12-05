@@ -9,10 +9,10 @@ services:
     container_name: ieee-ncit-postgres
     environment:
       POSTGRES_USER: ${DB_USER:-ieee_ncit}
-      POSTGRES_PASSWORD: ${DB_PASS:-ieee_ncit_secret}
+      POSTGRES_PASSWORD: ${DB_PASS:?Set DB_PASS to a strong random password}
       POSTGRES_DB: ${DB_NAME:-ieee_ncit}
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -29,58 +29,77 @@ services:
     networks:
       - ieee-net
 
-  # S3-compatible object storage (MinIO API — works with lib/rustfs.ts)
-  rustfs:
-    image: minio/minio:latest
-    container_name: ieee-ncit-rustfs
-    command: server /data --console-address ":9001"
+  # S3-compatible RustFS object storage.
+  rustfs-next:
+    image: rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    container_name: ieee-ncit-rustfs-next
+    command: ["/data"]
     environment:
-      MINIO_ROOT_USER: ${RUSTFS_ACCESS_KEY:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${RUSTFS_SECRET_KEY:-minioadmin}
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?Set RUSTFS_ACCESS_KEY to a private username}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?Set RUSTFS_SECRET_KEY to a strong random password}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
     ports:
-      - "${RUSTFS_PORT:-9000}:9000"
-      - "${RUSTFS_CONSOLE_PORT:-9001}:9001"
+      - "127.0.0.1:19000:9000"
+      - "127.0.0.1:19001:9001"
     volumes:
-      - rustfs_data:/data
+      - rustfs_data_v2:/data
     restart: unless-stopped
     networks:
       - ieee-net
 
-  # Create media bucket once MinIO is up
-  rustfs-init:
-    image: minio/mc:latest
-    container_name: ieee-ncit-rustfs-init
+  # Create the public-read-only media bucket once RustFS is up.
+  rustfs-next-init:
+    image: amazon/aws-cli@sha256:60216609894490414bd7b7e59738bd5fccbc885d131dd2d862c704766307c25d
+    container_name: ieee-ncit-rustfs-next-init
     depends_on:
-      - rustfs
-    entrypoint: >
-      /bin/sh -c "
-      for i in 1 2 3 4 5 6 7 8 9 10; do
-        mc alias set local http://rustfs:9000 $${RUSTFS_ACCESS_KEY:-minioadmin} $${RUSTFS_SECRET_KEY:-minioadmin} && break;
-        echo waiting for rustfs...; sleep 2;
-      done;
-      mc mb --ignore-existing local/$${RUSTFS_BUCKET:-ieee-ncit-media};
-      mc anonymous set download local/$${RUSTFS_BUCKET:-ieee-ncit-media};
-      exit 0;
-      "
+      - rustfs-next
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        set -eu;
+        for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+          if aws --endpoint-url http://rustfs-next:9000 s3api list-buckets >/dev/null 2>&1; then break; fi;
+          echo "waiting for RustFS...";
+          sleep 2;
+        done;
+        aws --endpoint-url http://rustfs-next:9000 s3api head-bucket --bucket "$${RUSTFS_BUCKET}" >/dev/null 2>&1 ||
+          aws --endpoint-url http://rustfs-next:9000 s3api create-bucket --bucket "$${RUSTFS_BUCKET}";
+        aws --endpoint-url http://rustfs-next:9000 s3api put-bucket-policy --bucket "$${RUSTFS_BUCKET}" --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"PublicReadOnly\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":[\"s3:GetObject\"],\"Resource\":[\"arn:aws:s3:::$${RUSTFS_BUCKET}/*\"]}]}";
     environment:
-      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-minioadmin}
-      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-minioadmin}
+      AWS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY:?Set RUSTFS_ACCESS_KEY to a private username}
+      AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY:?Set RUSTFS_SECRET_KEY to a strong random password}
+      AWS_DEFAULT_REGION: ${RUSTFS_REGION:-us-east-1}
       RUSTFS_BUCKET: ${RUSTFS_BUCKET:-ieee-ncit-media}
     networks:
       - ieee-net
     restart: "no"
 
   migrate:
+    image: ghcr.io/ieee-ncit-sb/ieee-ncit-sb-website:main-migrate
     build:
       context: .
       dockerfile: Dockerfile
       target: migrate
     container_name: ieee-ncit-migrate
     environment:
-      DATABASE_URL: postgresql://${DB_USER:-ieee_ncit}:${DB_PASS:-ieee_ncit_secret}@postgres:5432/${DB_NAME:-ieee_ncit}
+      DATABASE_URL: postgresql://${DB_USER:-ieee_ncit}:${DB_PASS:?Set DB_PASS to a strong random password}@postgres:5432/${DB_NAME:-ieee_ncit}
+      RUSTFS_ENDPOINT: http://rustfs-next:9000
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?Set RUSTFS_ACCESS_KEY to a private username}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?Set RUSTFS_SECRET_KEY to a strong random password}
+      RUSTFS_REGION: ${RUSTFS_REGION:-us-east-1}
+      RUSTFS_BUCKET: ${RUSTFS_BUCKET:-ieee-ncit-media}
+      STORAGE_MIGRATION_MODE: ${STORAGE_MIGRATION_MODE:?Set STORAGE_MIGRATION_MODE to copy or empty}
+      STORAGE_MIGRATION_SOURCE_ENDPOINT: ${STORAGE_MIGRATION_SOURCE_ENDPOINT:-http://rustfs:9000}
+      STORAGE_MIGRATION_SOURCE_PUBLIC_URL: ${STORAGE_MIGRATION_SOURCE_PUBLIC_URL:-http://rustfs:9000/${RUSTFS_BUCKET:-ieee-ncit-media}}
+      RUSTFS_PUBLIC_URL: ${RUSTFS_PUBLIC_URL:?Set RUSTFS_PUBLIC_URL to the public HTTPS media URL}
     depends_on:
       postgres:
         condition: service_healthy
+      rustfs-next-init:
+        condition: service_completed_successfully
+    command: ["/bin/sh", "-c", "pnpm exec drizzle-kit push && pnpm exec tsx scripts/migrate-object-storage.ts"]
     networks:
       - ieee-net
     restart: "no"
@@ -93,7 +112,7 @@ services:
     container_name: ieee-ncit-seed
     profiles: ["seed"]
     environment:
-      DATABASE_URL: postgresql://${DB_USER:-ieee_ncit}:${DB_PASS:-ieee_ncit_secret}@postgres:5432/${DB_NAME:-ieee_ncit}
+      DATABASE_URL: postgresql://${DB_USER:-ieee_ncit}:${DB_PASS:?Set DB_PASS to a strong random password}@postgres:5432/${DB_NAME:-ieee_ncit}
     command: ["pnpm", "exec", "tsx", "scripts/seed.ts"]
     depends_on:
       migrate:
@@ -110,21 +129,22 @@ services:
       target: runner
     container_name: ieee-ncit-app
     ports:
-      - "${APP_PORT:-3000}:3000"
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
     environment:
       NODE_ENV: production
       PORT: "3000"
       HOSTNAME: "0.0.0.0"
       AUTH_TRUST_HOST: "true"
       AUTH_URL: ${AUTH_URL:-${NEXT_PUBLIC_APP_URL:-http://localhost:3000}}
-      DATABASE_URL: postgresql://${DB_USER:-ieee_ncit}:${DB_PASS:-ieee_ncit_secret}@postgres:5432/${DB_NAME:-ieee_ncit}
-      AUTH_SECRET: ${AUTH_SECRET:-dev-secret-change-me-in-production-32chars}
-      RUSTFS_ENDPOINT: http://rustfs:9000
-      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-minioadmin}
-      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-minioadmin}
+      DATABASE_URL: postgresql://${DB_USER:-ieee_ncit}:${DB_PASS:?Set DB_PASS to a strong random password}@postgres:5432/${DB_NAME:-ieee_ncit}
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET to a random value of at least 32 characters}
+      RUSTFS_ENDPOINT: http://rustfs-next:9000
+      RUSTFS_PUBLIC_URL: ${RUSTFS_PUBLIC_URL:?Set RUSTFS_PUBLIC_URL to the public HTTPS media URL}
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?Set RUSTFS_ACCESS_KEY to a private username}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?Set RUSTFS_SECRET_KEY to a strong random password}
       RUSTFS_BUCKET: ${RUSTFS_BUCKET:-ieee-ncit-media}
       RUSTFS_REGION: ${RUSTFS_REGION:-us-east-1}
-      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?Set NEXT_PUBLIC_APP_URL to the public HTTPS site URL}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       EMAIL_FROM: ${EMAIL_FROM:-IEEE NCIT <noreply@ncit.edu.np>}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-ieee@ncit.edu.np}
@@ -133,7 +153,7 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
-      rustfs-init:
+      rustfs-next-init:
         condition: service_completed_successfully
     healthcheck:
       test:
@@ -153,7 +173,7 @@ services:
 
 volumes:
   postgres_data:
-  rustfs_data:
+  rustfs_data_v2:
 
 networks:
   ieee-net:

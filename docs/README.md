@@ -5,8 +5,9 @@ Docs follow [Diátaxis](https://diataxis.fr/): tutorials and how-tos for doing w
 | Need | Start here |
 |------|------------|
 | Run the site locally | [How-to: local setup](./how-to/local-setup.md) |
-| Sign in / auth | [How-to: email sign-in](./how-to/email-sign-in.md) |
+| Sign in / auth | [How-to: account sign-in](./how-to/email-sign-in.md) |
 | Env vars | [Reference: environment](./reference/environment.md) |
+| Move object storage | [How-to: MinIO to RustFS](./how-to/storage-migration.md) |
 | How the app is structured | [Explanation: architecture](./explanation/architecture.md) |
 | Code map (auth modules) | [Reference: codebase layout](./reference/codebase-layout.md) |
 | Fork for another club | [../FORKING.md](../FORKING.md) |

@@ -15,16 +15,30 @@ Edit [`config/club.config.ts`](./config/club.config.ts):
 
 - `name`, `shortName`, `slug`
 - `college`, `contact`, `social`
-- `branding` colors / logo paths
+- `branding` colors (`primaryColor`, `navyColor`, `secondaryColor`), logo/wordmark/favicon paths, `footerBackground`
+- `strings` — all tenant copy (`branchTitle`, `heroEyebrow`, `footerTagline`, `searchLabel`, `organizerLine`, `locationLine`, `campusName`, `affiliationLine`)
+- `ieeeChrome` — IEEE-fixed corporate chrome (utility bar, corporate footer, socials)
 - `features` toggles (blog, gallery, registration, …)
 - `auth.allowedDomains`
 - default `navigation` (overridden by CMS menus once seeded)
 
-## 3. Theme
+Any of the identity values above can also be overridden per-deployment via
+`NEXT_PUBLIC_SITE_*` / `NEXT_PUBLIC_BRAND_*` / identity env vars — see
+[`docs/how-to/rebranding.md`](./docs/how-to/rebranding.md).
 
-- IEEE defaults live in [`styles/ieee-theme.css`](./styles/ieee-theme.css) and [`app/globals.css`](./app/globals.css)
-- Swap primary tokens for your brand palette
-- Keep Astryx imports; override CSS variables only
+## 3. Theme & colours
+
+- IEEE defaults live in [`styles/tokens/colors.css`](./styles/tokens/colors.css)
+  (static tokens — **never edited**) and are bridged to Tailwind in
+  [`app/globals.css`](./app/globals.css) (`@theme inline`).
+- To rebrand, change the three fork hexes (`branding.primaryColor` / `navyColor` /
+  `secondaryColor`) or set `NEXT_PUBLIC_BRAND_PRIMARY` / `_NAVY` / `_ACCENT`.
+  Runtime overrides are injected as a `:root{…}` block by
+  [`components/tenant/tenant-theme.tsx`](./components/tenant/tenant-theme.tsx)
+  (SSR) — **do not** write runtime overrides into `colors.css`.
+- When nothing is configured the resolved palette equals the IEEE defaults and no
+  override is emitted, so the output is byte-identical to today.
+- Full checklist: [`docs/how-to/rebranding.md`](./docs/how-to/rebranding.md).
 
 ## 4. Environment
 

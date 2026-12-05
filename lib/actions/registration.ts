@@ -6,25 +6,63 @@ import { events, eventAttendees } from "@/lib/db/schema";
 import { sendEventRegistrationConfirmation } from "@/lib/email";
 import { clubConfig } from "@/config/club.config";
 import { rateLimit } from "@/lib/rate-limit";
-import { isEventRegistrationAvailable } from "@/lib/events/registration-policy";
+import { deriveRegistrationState } from "@/lib/events/registration-policy";
 import { revalidatePath } from "next/cache";
 import { and, count, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { headers } from "next/headers";
 
 const guestSchema = z.object({
-  guestName: z.string().trim().min(2).max(100),
-  guestEmail: z.string().trim().email().max(320),
+  guestName: z
+    .string()
+    .trim()
+    .min(2, "Enter your full name (at least 2 characters).")
+    .max(100, "Name is too long."),
+  guestEmail: z
+    .string()
+    .trim()
+    .email("Enter a valid email address.")
+    .max(320, "Email is too long."),
 });
 
-type RegisterState = {
+/** Result shape consumed by `useActionState` in the register form. */
+export type RegisterState = {
   success: boolean;
   message: string;
+  /** Field-level errors keyed by input name — never carries a field *value*. */
+  fieldErrors?: Record<string, string>;
+  /** Durable on-screen reference the registrant can quote to the branch. */
+  reference?: string;
+  /** Whether a confirmation email was attempted at all. */
+  emailRequested?: boolean;
+  /** Whether delivery of the confirmation email was actually confirmed. */
+  emailDelivered?: boolean;
 };
 
 type RegistrationResult =
-  | { ok: false; message: string }
-  | { ok: true; title: string; slug: string; email: string | null };
+  | { ok: false; message: string; fieldErrors?: Record<string, string> }
+  | {
+      ok: true;
+      title: string;
+      slug: string;
+      email: string | null;
+      reference: string;
+    };
+
+/** Short, quotable, collision-resistant reference (e.g. `REG-12-8F3A9C1B`). */
+function makeReference(eventId: number): string {
+  const suffix = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+  return `REG-${eventId}-${suffix}`;
+}
+
+function fieldErrorsFrom(error: z.ZodError): Record<string, string> {
+  const fieldErrors: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const field = String(issue.path[0] ?? "form");
+    if (!fieldErrors[field]) fieldErrors[field] = issue.message;
+  }
+  return fieldErrors;
+}
 
 export async function registerForEvent(
   eventId: number,
@@ -55,7 +93,11 @@ export async function registerForEvent(
       guestEmail: formData.get("guestEmail"),
     });
     if (!parsed.success) {
-      return { success: false, message: "Enter a valid name and email address." };
+      return {
+        success: false,
+        message: "Please fix the highlighted fields and try again.",
+        fieldErrors: fieldErrorsFrom(parsed.error),
+      };
     }
     guest = parsed.data;
   }
@@ -70,18 +112,40 @@ export async function registerForEvent(
         .for("update")
         .limit(1);
 
-      if (!event || !isEventRegistrationAvailable(event, new Date(), true)) {
+      if (!event) {
+        return { ok: false, message: "This event could not be found." };
+      }
+
+      const [{ value: attendeeCount }] = await tx
+        .select({ value: count() })
+        .from(eventAttendees)
+        .where(eq(eventAttendees.eventId, eventId));
+
+      // Event-date guard + status derivation via the shared state machine.
+      const state = deriveRegistrationState(
+        { ...event, attendeeCount },
+        new Date(),
+        clubConfig.features.enableEventRegistration,
+      );
+      if (!state.canRegister) {
+        if (state.status === "cancelled") {
+          return { ok: false, message: "This event has been cancelled." };
+        }
+        if (state.status === "full") {
+          return { ok: false, message: "This event is full." };
+        }
+        if (state.status === "walk_in") {
+          return {
+            ok: false,
+            message: "No registration is needed for this event — walk-in attendance is welcome.",
+          };
+        }
         return { ok: false, message: "Registration is not open for this event." };
       }
 
-      if (event.maxAttendees) {
-        const [{ value }] = await tx
-          .select({ value: count() })
-          .from(eventAttendees)
-          .where(eq(eventAttendees.eventId, eventId));
-        if (value >= event.maxAttendees) {
-          return { ok: false, message: "This event is full." };
-        }
+      // Atomic capacity re-check (belt and braces — the derived state already covers it).
+      if (event.maxAttendees != null && attendeeCount >= event.maxAttendees) {
+        return { ok: false, message: "This event is full." };
       }
 
       if (userId) {
@@ -118,16 +182,24 @@ export async function registerForEvent(
         title: event.title,
         slug: event.slug,
         email: userId ? session?.user?.email ?? null : guest?.guestEmail ?? null,
+        reference: makeReference(eventId),
       };
     });
 
-    if (!result.ok) return { success: false, message: result.message };
+    if (!result.ok) {
+      return { success: false, message: result.message, fieldErrors: result.fieldErrors };
+    }
 
+    // Report "saved" and "email delivered" as SEPARATE states — never claim an
+    // email was sent unless delivery is actually confirmed.
+    const emailRequested = Boolean(result.email);
+    let emailDelivered = false;
     if (result.email) {
       try {
         await sendEventRegistrationConfirmation(result.email, result.title);
+        emailDelivered = true;
       } catch {
-        // Registration is saved even if the optional notification email is unavailable.
+        emailDelivered = false;
       }
     }
 
@@ -136,6 +208,9 @@ export async function registerForEvent(
     return {
       success: true,
       message: `Your registration for ${result.title} has been saved.`,
+      reference: result.reference,
+      emailRequested,
+      emailDelivered,
     };
   } catch {
     return { success: false, message: "Registration could not be saved. Please try again." };

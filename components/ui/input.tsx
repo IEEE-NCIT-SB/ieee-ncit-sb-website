@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "onChange"> {
   label?: string;
+  hint?: string;
   error?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
@@ -24,6 +25,7 @@ const fileInputClass = cn(
  */
 export function Input({
   label,
+  hint,
   error,
   name,
   defaultValue,
@@ -59,7 +61,7 @@ export function Input({
           onChange={onChange}
           {...rest}
         />
-        {error ? <p className={ui.fieldError}>{error}</p> : null}
+        {error ? <p className={ui.fieldError}>{error}</p> : hint ? <p className={ui.fieldHint}>{hint}</p> : null}
       </div>
     );
   }
@@ -71,22 +73,25 @@ export function Input({
   if (type === "password") inputType = "password";
 
   return (
-    <AstryxTextInput
-      label={label || name || "Field"}
-      isLabelHidden={!label}
-      htmlName={name}
-      type={inputType}
-      value={value}
-      placeholder={placeholder}
-      isRequired={required}
-      isDisabled={disabled}
-      className={className}
-      status={error ? { type: "error", message: error } : undefined}
-      onChange={(next) => {
-        if (!isControlled) setInternal(next);
-        onChange?.({ target: { value: next, name } } as React.ChangeEvent<HTMLInputElement>);
-      }}
-      {...(rest as object)}
-    />
+    <>
+      <AstryxTextInput
+        label={label || name || "Field"}
+        isLabelHidden={!label}
+        htmlName={name}
+        type={inputType}
+        value={value}
+        placeholder={placeholder}
+        isRequired={required}
+        isDisabled={disabled}
+        className={className}
+        status={error ? { type: "error", message: error } : undefined}
+        onChange={(next) => {
+          if (!isControlled) setInternal(next);
+          onChange?.({ target: { value: next, name } } as React.ChangeEvent<HTMLInputElement>);
+        }}
+        {...(rest as object)}
+      />
+      {hint && !error ? <p className={ui.fieldHint}>{hint}</p> : null}
+    </>
   );
 }

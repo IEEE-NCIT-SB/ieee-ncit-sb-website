@@ -10,14 +10,18 @@ import {
   Cpu,
   Users,
 } from "lucide-react";
-import { clubConfig } from "@/config/club.config";
+import { resolveSite } from "@/lib/tenant/resolve";
 import { Button } from "@/components/ui/button";
 import { PageIntro } from "@/components/marketing/page-intro";
+import { JsonLdScript } from "@/components/seo/json-ld";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { absoluteSiteUrl } from "@/lib/site-url";
+
+const site = resolveSite();
 
 export const metadata: Metadata = {
   title: "About the IEEE student branch",
-  description:
-    "Learn about IEEE NCIT, its place within IEEE, and the activities available to students at Nepal College of Information Technology.",
+  description: `Learn about ${site.identity.shortName}, its place within IEEE, and the activities available to students at ${site.identity.college.fullName}.`,
 };
 
 export default function AboutPage() {
@@ -49,10 +53,10 @@ export default function AboutPage() {
   ];
 
   const branchSpecs = [
-    { label: "Branch Code", value: clubConfig.branch.code, sub: "IEEE directory identifier" },
-    { label: "IEEE Region", value: clubConfig.branch.region, sub: "IEEE geographic region" },
-    { label: "IEEE Section", value: clubConfig.branch.section, sub: "Country-level IEEE section" },
-    { label: "Host Institution", value: clubConfig.college.fullName, sub: clubConfig.college.location },
+    { label: "Branch Code", value: site.identity.branch.code, sub: "IEEE directory identifier" },
+    { label: "IEEE Region", value: site.identity.branch.region, sub: "IEEE geographic region" },
+    { label: "IEEE Section", value: site.identity.branch.section, sub: "Country-level IEEE section" },
+    { label: "Host Institution", value: site.identity.college.fullName, sub: site.identity.college.location },
   ];
 
   const objectives = [
@@ -63,12 +67,18 @@ export default function AboutPage() {
     "Support inclusion in engineering through IEEE Women in Engineering activities.",
   ];
 
+  const breadcrumbLd = breadcrumbJsonLd([
+    { name: "Home", url: absoluteSiteUrl("") },
+    { name: "About", url: absoluteSiteUrl("about") },
+  ]);
+
   return (
     <div className="w-full bg-body min-h-screen">
+      <JsonLdScript data={breadcrumbLd} />
       <PageIntro
-        eyebrow="IEEE NCIT Student Branch"
+        eyebrow={site.identity.name}
         title="Advancing Technology for Humanity"
-        description={`IEEE NCIT is the student branch at ${clubConfig.college.fullName}. Members meet to learn, build projects, and take part in IEEE activities.`}
+        description={`${site.identity.shortName} is the student branch at ${site.identity.college.fullName}. Members meet to learn, build projects, and take part in IEEE activities.`}
       />
 
       <section className="border-b border-site-line bg-site-canvas">
@@ -119,14 +129,14 @@ export default function AboutPage() {
 
               <div className="border-t border-site-line pt-8">
                 <span className="font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue">
-                  At NCIT
+                  At {site.identity.college.name}
                 </span>
                 <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
-                  The NCIT Student Branch
+                  The {site.identity.college.name} Student Branch
                 </h2>
                 <div className="mt-5 space-y-4 text-base leading-relaxed text-site-muted sm:text-lg">
                   <p>
-                    The IEEE Student Branch at Nepal College of Information Technology connects students in Lalitpur through technical activities and professional development.
+                    The IEEE Student Branch at {site.identity.college.fullName} connects students through technical activities and professional development.
                   </p>
                   <p>
                     Branch activities can include IEEE Xtreme, IEEE Day, IEEE SIGHT projects, and Women in Engineering events. See the Events page for current activities.
@@ -233,7 +243,7 @@ export default function AboutPage() {
             Get Involved
           </p>
           <h2 className="mt-3 font-display text-4xl font-bold text-ieee-navy sm:text-5xl">
-            Join the IEEE NCIT branch
+            Join the {site.identity.shortName} branch
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-site-muted sm:text-lg">
             Learn how membership works or see what the branch is doing next.

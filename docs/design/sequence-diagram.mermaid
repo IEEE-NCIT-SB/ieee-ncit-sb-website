@@ -1,0 +1,72 @@
+%% Flow (a) — request → resolve tenant → inject CSS vars → render
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant RSC as RootLayout (server)
+  participant T as resolveSite()
+  participant C as buildTenantThemeCss()
+  participant H as head / body
+
+  B->>RSC: GET /events
+  RSC->>T: resolveSite(process.env)
+  T->>T: readTenantEnv() merged with clubConfig
+  T->>T: resolveBrand() returns palette + isDefault
+  T-->>RSC: ResolvedSite
+  RSC->>C: buildTenantThemeCss(site)
+  alt palette is IEEE default
+    C-->>RSC: null (no override)
+  else forker palette
+    C-->>RSC: :root{--ieee-blue:#...;--ieee-blue-50:#...;...}
+  end
+  RSC->>H: render TenantTheme (style#tenant-theme, first child of body)
+  RSC->>H: render JsonLdScript Organization
+  RSC->>H: render Providers + SiteChrome
+  Note over H: static styles/tokens/colors.css :root applies when no override
+  H-->>B: HTML (themed, JSON-LD, no analytics calls)
+
+%% Flow (b) — event detail → derive mode/facts/registration → render + JSON-LD
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant P as events/[slug]/page.tsx
+  participant DB as Postgres
+  participant RP as registration-policy
+  participant JL as jsonld.ts
+
+  B->>P: GET /events/{slug}
+  P->>DB: select event by slug (published)
+  DB-->>P: event row (mode, fee, eligibility, deadline, skillLevel, registrationStatus, isOnline, venue, maxAttendees)
+  P->>DB: count(event_attendees)
+  DB-->>P: attendeeCount
+  P->>RP: deriveRegistrationState(event + count, now, featureEnabled)
+  RP-->>P: { status, canRegister, isPast, mode }
+  P->>P: resolveEventMode(event) prefers mode, falls back to isOnline/venue
+  P->>P: render EventFacts + sidebar state (open/closed/full/cancelled/walk_in)
+  P->>JL: eventJsonLd(event, site, url)
+  JL-->>P: Event JSON-LD (ISO start/end, location)
+  P->>JL: breadcrumbJsonLd([Home, Events, title])
+  P-->>B: HTML + JsonLdScript x2 (Event, BreadcrumbList)
+
+%% Flow (c) — client nav → track page_view
+sequenceDiagram
+  autonumber
+  participant U as User
+  participant L as Link (nav)
+  participant AP as AnalyticsProvider
+  participant PV as PageViewTracker
+  participant CFG as resolveAnalyticsConfig()
+  participant TP as dispatchEvent()
+
+  U->>L: click /events
+  L-->>U: client navigation
+  AP->>PV: usePathname() changed
+  PV->>CFG: resolveAnalyticsConfig()
+  alt provider unset / unknown / no credential
+    CFG-->>PV: { enabled: false }
+    Note over PV,TP: strict no-op - no fetch, no beacon, zero events
+  else configured
+    CFG-->>PV: { enabled: true, provider, host, ... }
+    PV->>TP: dispatchEvent(cfg, { name: page_view, props: { path: /events } })
+    TP->>TP: build provider payload (no PII)
+    TP-->>U: fetch(host, { method: POST, keepalive: true })
+  end

@@ -17,6 +17,15 @@ function slugify(text: string): string {
     .slice(0, 200);
 }
 
+/** Normalise an empty form value to an explicit `null` so clearing a field persists. */
+function emptyToNull(value: unknown): unknown {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return trimmed === "" ? null : trimmed;
+  }
+  return value ?? null;
+}
+
 export async function saveEvent(formData: FormData) {
   const session = await auth();
   if (!session?.user || !canAccessDashboard(session.user.role as "member" | "officer" | "admin" | undefined)) {
@@ -68,6 +77,15 @@ export async function saveEvent(formData: FormData) {
     maxAttendees: rawData.maxAttendees ? Number(rawData.maxAttendees) : null,
     isOnline: rawData.isOnline === "true" || rawData.isOnline === true,
     registrationOpen: rawData.registrationOpen === "true" || rawData.registrationOpen === true,
+    // Event facts (W2.1) — empty form values become explicit NULL so a cleared field is saved.
+    fee: emptyToNull(rawData.fee),
+    eligibility: emptyToNull(rawData.eligibility),
+    registrationDeadline: rawData.registrationDeadline
+      ? new Date(rawData.registrationDeadline as string)
+      : null,
+    mode: emptyToNull(rawData.mode),
+    skillLevel: emptyToNull(rawData.skillLevel),
+    registrationStatus: emptyToNull(rawData.registrationStatus),
     coverImage: coverImageUrl || rawData.coverImage || null,
     gallery: galleryUrls.length > 0 ? galleryUrls : null,
   });

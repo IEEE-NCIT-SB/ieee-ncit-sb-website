@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageIntro } from "@/components/marketing/page-intro";
+import { useTrack } from "@/lib/analytics";
 import type { SearchResult } from "@/lib/search";
 
 const QUICK_SEARCH_SUGGESTIONS = [
@@ -48,6 +49,7 @@ function SearchContent() {
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
   const requestId = useRef(0);
+  const track = useTrack();
 
   // Sync state when URL params change
   useEffect(() => {
@@ -86,7 +88,10 @@ function SearchContent() {
       if (!res.ok || data.error) throw new Error("Search request failed");
       if (request !== requestId.current) return;
       setResults(Array.isArray(data.results) ? data.results : []);
-      setTotal(Number.isFinite(data.total) ? data.total : 0);
+      const totalCount = Number.isFinite(data.total) ? Number(data.total) : 0;
+      setTotal(totalCount);
+      // Privacy: length + count only — never the raw search term.
+      track({ name: "search_query", props: { query_length: q.trim().length, results_count: totalCount } });
     } catch {
       if (request !== requestId.current) return;
       setResults([]);

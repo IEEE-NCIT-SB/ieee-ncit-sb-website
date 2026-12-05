@@ -1,0 +1,111 @@
+classDiagram
+  class ClubConfig {
+    +name : string
+    +shortName : string
+    +branding : Branding
+    +navigation : NavLegacy
+    +strings : TenantStrings
+  }
+  class TenantEnv {
+    +SITE_NAME? : string
+    +BRAND_PRIMARY? : string
+    +BRAND_NAVY? : string
+    +BRAND_ACCENT? : string
+    +ANALYTICS_PROVIDER? : string
+  }
+  class ResolvedSite {
+    +identity : TenantIdentity
+    +branding : TenantBranding
+    +strings : TenantStrings
+    +seo : Seo
+    +isDefaultPalette : boolean
+  }
+  class BrandPalette {
+    +primary : string
+    +navy : string
+    +accent : string
+    +shadeOverrides? : Record
+  }
+  class ColorUtil {
+    +normalizeHex(hex) string
+    +mixHex(a, b, w) string
+    +deriveShadeScale(base) Record
+    +buildPaletteVars(palette) Record
+  }
+  class ThemeStyle {
+    +buildTenantThemeCss(site) string
+  }
+  class TenantTheme {
+    +render() style
+  }
+  class AnalyticsConfig {
+    +enabled : boolean
+    +provider : string
+  }
+  class AnalyticsEvent {
+    <<union>>
+    +name : string
+    +props : object
+  }
+  class Transport {
+    +dispatchEvent(config, event) void
+  }
+  class AnalyticsProvider {
+    +track(event) void
+    +useTrack() fn
+  }
+  class RegistrationEvent {
+    +status : string
+    +registrationStatus : enum
+    +registrationDeadline : Date
+    +maxAttendees : number
+    +attendeeCount : number
+  }
+  class RegistrationState {
+    +status : EventRegistrationStatus
+    +canRegister : boolean
+    +isPast : boolean
+    +deadlinePassed : boolean
+    +mode : string
+  }
+  class RegistrationPolicy {
+    +deriveRegistrationStatus(e, now) EventRegistrationStatus
+    +deriveRegistrationState(e, now, on) RegistrationState
+    +isEventRegistrationAvailable(e, now, on) boolean
+  }
+  class NavConfig {
+    +groups : NavGroup[]
+  }
+  class JsonLd {
+    <<builder>>
+    +organizationJsonLd(site)
+    +eventJsonLd(event, site, opts)
+    +articleJsonLd(post, site, opts)
+    +breadcrumbJsonLd(items)
+  }
+  class Event {
+    +id : serial
+    +mode : enum
+    +fee : text
+    +eligibility : text
+    +registrationDeadline : timestamptz
+    +skillLevel : enum
+    +registrationStatus : enum
+    +isOnline : boolean
+  }
+
+  ClubConfig --> ResolvedSite : merged with
+  TenantEnv --> ResolvedSite : overrides
+  ResolvedSite --> BrandPalette : has
+  ColorUtil --> BrandPalette : derives scales for
+  ResolvedSite --> ThemeStyle : input
+  ThemeStyle --> TenantTheme : renders
+  AnalyticsConfig --> Transport : gates
+  AnalyticsEvent --> Transport : payload
+  Transport --> AnalyticsProvider : invoked by
+  RegistrationEvent --> RegistrationPolicy : input
+  RegistrationPolicy --> RegistrationState : output
+  Event --> RegistrationEvent : projected to
+  NavConfig --> ResolvedSite : consumed by chrome
+  ResolvedSite --> JsonLd : feeds
+  Event --> JsonLd : feeds

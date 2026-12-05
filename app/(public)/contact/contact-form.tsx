@@ -1,16 +1,26 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
+import { useTrack } from "@/lib/analytics";
 import { submitContactForm } from "./actions";
 
 const initialState = { success: false, message: "", errors: {} as Record<string, string[]> };
 
 export function ContactForm() {
   const [state, formAction, pending] = useActionState(submitContactForm, initialState);
+  const track = useTrack();
+
+  // form_error — carries the first invalid field *name* only, never a value.
+  useEffect(() => {
+    if (state.success) return;
+    const fields = Object.keys(state.errors ?? {});
+    if (fields.length === 0) return;
+    track({ name: "form_error", props: { form: "contact", field: fields[0] } });
+  }, [state, track]);
 
   if (state.success) {
     return (

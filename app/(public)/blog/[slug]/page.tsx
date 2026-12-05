@@ -7,8 +7,11 @@ import { eq, desc, and, not, inArray } from "drizzle-orm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SafeContent } from "@/components/content/safe-content";
-import { clubConfig } from "@/config/club.config";
+import { resolveSite } from "@/lib/tenant/resolve";
 import { ShareButtons } from "@/components/marketing/share-buttons";
+import { JsonLdScript } from "@/components/seo/json-ld";
+import { articleJsonLd, breadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { absoluteSiteUrl } from "@/lib/site-url";
 import {
   Calendar,
   Clock,
@@ -66,7 +69,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BlogDetailPage({ params }: Props) {
-  if (!clubConfig.features.enableBlog) redirect("/");
+  const site = resolveSite();
+  if (!site.features.enableBlog) redirect("/");
 
   const { slug } = await params;
   const post = await db
@@ -139,8 +143,19 @@ export default async function BlogDetailPage({ params }: Props) {
       })
     : null;
 
+  const articleLd = articleJsonLd(post, site, {
+    url: absoluteSiteUrl(`blog/${post.slug}`),
+    author: author?.name,
+  });
+  const breadcrumbLd = breadcrumbJsonLd([
+    { name: "Home", url: absoluteSiteUrl("") },
+    { name: "Blog", url: absoluteSiteUrl("blog") },
+    { name: post.title, url: absoluteSiteUrl(`blog/${post.slug}`) },
+  ]);
+
   return (
     <div className="w-full bg-body min-h-screen">
+      <JsonLdScript data={[articleLd, breadcrumbLd]} />
       {/* Sub-header Breadcrumb Bar */}
       <div className="border-b border-site-line/80 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
@@ -212,10 +227,10 @@ export default async function BlogDetailPage({ params }: Props) {
                 )}
                 <div>
                   <div className="font-bold text-sm sm:text-base text-ieee-navy">
-                    {author?.name || "IEEE NCIT Contributor"}
+                    {author?.name || `${site.identity.shortName} Contributor`}
                   </div>
                   <div className="text-xs text-site-muted">
-                    {author?.role || "Student Branch Member"} · IEEE NCIT
+                    {author?.role || "Student Branch Member"} · {site.identity.shortName}
                   </div>
                 </div>
               </div>
@@ -250,9 +265,9 @@ export default async function BlogDetailPage({ params }: Props) {
               />
               <div className="flex items-center justify-between bg-site-canvas px-4 py-2.5 text-xs text-site-muted border-t border-site-line">
                 <span className="font-mono text-xs uppercase tracking-wider text-site-muted">
-                  IEEE NCIT Publications · Research & Technical Series
+                  {site.identity.shortName} Publications · Research & Technical Series
                 </span>
-                <span className="font-medium text-site-muted">STB98471</span>
+                <span className="font-medium text-site-muted">{site.identity.branch.code}</span>
               </div>
             </div>
           )}
@@ -267,7 +282,7 @@ export default async function BlogDetailPage({ params }: Props) {
 
           {/* Share & Quick Actions Strip */}
           <div className="rounded-2xl border border-site-line bg-white p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <ShareButtons title={`${post.title} - IEEE NCIT Technical Blog`} />
+            <ShareButtons title={`${post.title} - ${site.identity.shortName} Technical Blog`} />
 
             <Button href="/blog" variant="outline" size="sm">
               <ArrowLeft className="h-4 w-4 mr-1.5" />
@@ -301,7 +316,7 @@ export default async function BlogDetailPage({ params }: Props) {
                   </div>
                   <p className="text-sm text-site-muted leading-relaxed">
                     {author.bio ||
-                      "Branch member contributing to technical publications, workshops, and research initiatives at IEEE NCIT Student Branch (STB98471)."}
+                      `Branch member contributing to technical publications, workshops, and research initiatives at ${site.identity.name} (${site.identity.branch.code}).`}
                   </p>
                 </div>
               </div>
@@ -348,7 +363,7 @@ export default async function BlogDetailPage({ params }: Props) {
                       </div>
                     )}
                     <span className="absolute bottom-2.5 left-2.5 rounded-md bg-white/95 px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-ieee-navy shadow-sm backdrop-blur">
-                      NCIT Publication
+                      {site.identity.college.name} Publication
                     </span>
                   </div>
 

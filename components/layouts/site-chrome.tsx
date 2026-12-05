@@ -1,15 +1,20 @@
 import { Header } from "@/components/layouts/header";
 import { Footer } from "@/components/layouts/footer";
 import { getPrimaryNav, getFooterNav } from "@/lib/navigation";
+import { resolveSite } from "@/lib/tenant/resolve";
 
 export async function SiteChrome({ children }: { children: React.ReactNode }) {
-  const [primaryNav, footerNav] = await Promise.all([getPrimaryNav(), getFooterNav()]);
+  const [primaryNav, footerNav, site] = await Promise.all([
+    getPrimaryNav(),
+    getFooterNav(),
+    resolveSite(),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header navItems={primaryNav} />
+      <Header navGroups={primaryNav} />
       <main className="site-main flex-1">{children}</main>
-      <Footer quickLinks={footerNav.quickLinks} resources={footerNav.resources} />
+      <Footer site={site} quickLinks={footerNav.quickLinks} resources={footerNav.resources} />
     </div>
   );
 }

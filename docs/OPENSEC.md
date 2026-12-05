@@ -9,7 +9,7 @@ This document describes the security controls, authentication protocols, threat 
 
 The application utilizes **Auth.js (NextAuth v5)** for robust, modern session-based authentication.
 
-* **Email magic link**: Authentication uses Auth.js with a one-time link emailed to allowlisted college domains (Resend in production; console logging locally). No passwords are stored.
+* **Email and password**: Authentication uses Auth.js Credentials and scrypt password hashes. Account provisioning is restricted to trusted operators; no public sign-up flow is enabled.
 * **Token Encryption**: Sessions are managed using secure database tokens matching the `sessions` schema.
 * **Cookie Isolation**:
   * All session cookies use the `HttpOnly` flag to prevent Cross-Site Scripting (XSS) client-side reads.
@@ -38,7 +38,7 @@ Access to the administrator and editor paths is gated at the edge using Next.js 
 
 ## 4. Media & Object Storage Security (RustFS)
 
-* **Presigned Access**: Media files (event banners, photo gallery uploads) are kept secure. Instead of public write access, the Next.js server acts as an authorized gateway, generating short-lived **S3 Presigned URLs** via the AWS SDK for media operations.
+* **Media access**: The media bucket permits anonymous object reads for public site images; uploads and deletes go through the authenticated Next.js server using the AWS SDK. The bucket policy must never grant anonymous writes.
 * **File Validation**: Upload APIs validate MIME types (e.g. enforcing image formats) and restrict file size limits before writing to the storage bucket.
 * **MIME Sniffing Prevention**: Serves static media with correct `Content-Type` headers to prevent cross-origin content-sniffing scripts from running in browsers.
 

@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { events, posts, homepageSections } from "@/lib/db/schema";
-import { clubConfig } from "@/config/club.config";
+import { resolveSite } from "@/lib/tenant/resolve";
 import { eq, desc, gte, and, asc, ne } from "drizzle-orm";
 import { HomeHero } from "@/components/marketing/home-hero";
 import {
@@ -94,6 +94,7 @@ function readActiveAnnouncements(value: unknown, now: Date): HomepageAnnouncemen
 }
 
 export default async function HomePage() {
+  const site = resolveSite();
   const now = new Date();
 
   let sections: Section[] = [];
@@ -114,9 +115,8 @@ export default async function HomePage() {
       .where(and(eq(events.status, "published"), gte(events.startDate, now)))
       .orderBy(events.startDate)
       .limit(4),
-    clubConfig.features.enableBlog
-      ? db
-          .select()
+    site.features.enableBlog
+      ? db          .select()
           .from(posts)
           .where(eq(posts.status, "published"))
           .orderBy(desc(posts.publishedAt))
@@ -156,10 +156,10 @@ export default async function HomePage() {
     <div className="w-full">
       {/* 1. Brand-led hero — one composition */}
       {(!hero || hero.enabled) ? <HomeHero
-        headline={heroContent.headline || "Learn and build with IEEE NCIT"}
+        headline={heroContent.headline || `Learn and build with ${site.identity.shortName}`}
         subheadline={
           heroContent.subheadline ||
-          `Workshops, student projects, and IEEE activities at ${clubConfig.college.fullName}.`
+          `Workshops, student projects, and IEEE activities at ${site.identity.college.fullName}.`
         }
         primaryCta={heroContent.primaryCta || { label: "Membership guide", href: "/membership" }}
         secondaryCta={heroContent.secondaryCta || { label: "See events", href: "/events" }}
@@ -193,12 +193,18 @@ export default async function HomePage() {
             isOnline: e.isOnline,
             coverImage: e.coverImage,
             registrationOpen: e.registrationOpen,
+            status: e.status,
+            mode: e.mode,
+            fee: e.fee,
+            registrationStatus: e.registrationStatus,
+            registrationDeadline: e.registrationDeadline,
+            maxAttendees: e.maxAttendees,
           }))}
         />
       )}
 
       {/* 4. Insights */}
-      {clubConfig.features.enableBlog && (!postsSection || postsSection.enabled) && (
+      {site.features.enableBlog && (!postsSection || postsSection.enabled) && (
         <HomePostsSection
           title={postsSection?.title || "From the branch"}
           posts={recentPosts.map((p) => ({
@@ -217,10 +223,10 @@ export default async function HomePage() {
 
       {/* 6. Membership */}
       {(!cta || cta.enabled) ? <HomeJoinSection
-        headline={ctaContent.headline || `Ready to join ${clubConfig.shortName}?`}
+        headline={ctaContent.headline || `Ready to join ${site.identity.shortName}?`}
         body={
           ctaContent.body ||
-          "Explore membership options and find out how to take part in IEEE NCIT activities."
+          `Explore membership options and find out how to take part in ${site.identity.shortName} activities.`
         }
         cta={ctaContent.cta || { label: "Membership guide", href: "/membership" }}
       /> : null}
