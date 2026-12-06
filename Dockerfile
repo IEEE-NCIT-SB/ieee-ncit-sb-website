@@ -63,10 +63,19 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+# Startup schema-sync & optional admin-bootstrap tooling (isolated from Next standalone)
+COPY --from=deps /app/node_modules ./tooling/node_modules
+COPY package.json drizzle.config.ts ./tooling/
+COPY lib/db ./tooling/lib/db
+COPY lib/auth/password.ts ./tooling/lib/auth/password.ts
+COPY scripts/create-admin.ts ./tooling/scripts/create-admin.ts
+COPY scripts/docker-entrypoint.sh ./docker-entrypoint.sh
+RUN chmod +x ./docker-entrypoint.sh
+
 USER nextjs
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
   CMD node -e "const port = process.env.PORT || 3000; fetch('http://127.0.0.1:' + port + '/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-CMD ["node", "server.js"]
+CMD ["./docker-entrypoint.sh"]

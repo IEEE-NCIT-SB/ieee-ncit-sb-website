@@ -26,6 +26,8 @@ async function main() {
   const password = readArg("--password") ?? process.env.USER_PASSWORD ?? "";
   const name = (readArg("--name") ?? process.env.USER_NAME ?? "").trim();
   const rawRole = (readArg("--role") ?? process.env.USER_ROLE ?? "admin").trim().toLowerCase();
+  const skipIfExists =
+    process.argv.includes("--if-missing") || process.env.USER_SKIP_IF_EXISTS === "true";
 
   if (!email || !email.includes("@")) {
     throw new Error("Provide a valid email via USER_EMAIL or --email.");
@@ -51,6 +53,10 @@ async function main() {
     });
 
     if (existing) {
+      if (skipIfExists) {
+        console.log(`User ${email} already exists — skipping bootstrap.`);
+        return;
+      }
       await db
         .update(schema.users)
         .set({
