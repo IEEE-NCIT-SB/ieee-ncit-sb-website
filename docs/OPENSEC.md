@@ -1,51 +1,51 @@
 # IEEE NCIT Student Branch Portal
 ## OpenSec Security Policy & Compliance Documentation
 
-This document describes the security controls, authentication protocols, threat modeling parameters, and compliance standards enforced in the IEEE NCIT Student Branch Portal.
+This document describes the security controls, authentication protocols, input validation, and storage protections enforced in the IEEE NCIT Student Branch Portal.
 
 ---
 
 ## 1. Authentication & Session Security
 
-The application utilizes **Auth.js (NextAuth v5)** for robust, modern session-based authentication.
+The application utilizes **Auth.js (NextAuth v5)** for authentication and session management.
 
-* **Email and password**: Authentication uses Auth.js Credentials and scrypt password hashes. Account provisioning is restricted to trusted operators; no public sign-up flow is enabled.
-* **Token Encryption**: Sessions are managed using secure database tokens matching the `sessions` schema.
+* **Email and password**: Authentication uses Auth.js `Credentials` with salted `scrypt` password hashes (`lib/auth/password.ts`) and constant-time comparison (`timingSafeEqual`). Public sign-up is disabled; operators provision accounts via `pnpm user:create`.
+* **Sign-in throttling**: `authorize()` enforces per-email rate limiting (`10` attempts per `15` minutes) to mitigate credential stuffing and brute-force attacks.
+* **JWT Session Tokens**: Sessions use encrypted, signed Auth.js JWT cookies so Edge middleware can enforce route protection without database round trips. On Node requests, the `jwt` callback refreshes role and `isActive` state from PostgreSQL and invalidates deactivated accounts.
 * **Cookie Isolation**:
-  * All session cookies use the `HttpOnly` flag to prevent Cross-Site Scripting (XSS) client-side reads.
-  * The `Secure` flag is enforced in production to ensure tokens are only transmitted over TLS (`HTTPS`).
-  * `SameSite=Lax` is enforced to defend against Cross-Site Request Forgery (CSRF) exploits.
+  * Session cookies use `HttpOnly` to prevent client-side JavaScript reads.
+  * `Secure` is enforced in production over `HTTPS`.
+  * `SameSite=Lax` helps protect against Cross-Site Request Forgery (CSRF).
 
 ---
 
 ## 2. Authorization & Role-Based Access Control (RBAC)
 
-Access to the administrator and editor paths is gated at the edge using Next.js **Middleware**:
-
-* **Middleware Enforcement**: The file `middleware.ts` intercepts all incoming requests to matching dashboard paths (`/dashboard/:path*`).
-* **Role Verification**: Roles are retrieved from the decrypted session and validated against the allowed access mapping (`admin` and `officer` users).
-* **Fail-Safe Redirection**: Unauthorized or unauthenticated requests are automatically blocked and redirected to the login gateway.
+* **Middleware Enforcement**: `middleware.ts` intercepts requests to `/dashboard/*` and `/profile`. Unauthenticated visitors are redirected to `/login` with `callbackUrl`. Authenticated `member` accounts hitting `/dashboard/*` are redirected to `/profile`.
+* **Server-side RBAC**: Every Server Action (`lib/actions/*`) and protected REST handler (`app/api/*`) independently verifies the session and required role (`canAccessDashboard` for `officer`/`admin`; `canManageRoles` for `admin`), preventing privilege escalation even if routes are called directly.
+* **Admin Safeguards**: Role updates and account deactivations block self-demotion, self-deactivation, and removing the last active `admin`.
 
 ---
 
 ## 3. Database Security & Injection Mitigation
 
-* **Parametrized Queries**: We use **Drizzle ORM** for database interaction. Drizzle compiles all queries into standard parameterized PostgreSQL statements (`select ... where id = $1`), neutralizing SQL injection vulnerabilities.
-* **Data Isolation**: Database connection configurations are handled strictly through the `DATABASE_URL` environment variable inside the `.env` file, ensuring no secrets are hardcoded in the codebase.
-* **PostgreSQL Container Hardening**: The Postgres database service runs inside an isolated Docker virtual bridge network, exposing only the default port `5432` to the host environment with password authentication.
+* **Parameterized Queries**: All database access uses **Drizzle ORM** parameterized statements, protecting against SQL injection.
+* **Secrets Management**: Database and storage credentials are supplied via environment variables (`.env`, never committed).
+* **Container Network Isolation**: Docker Compose binds PostgreSQL (`5432`) and RustFS (`19000`, `19001`) strictly to `127.0.0.1` on an internal bridge network.
 
 ---
 
 ## 4. Media & Object Storage Security (RustFS)
 
-* **Media access**: The media bucket permits anonymous object reads for public site images; uploads and deletes go through the authenticated Next.js server using the AWS SDK. The bucket policy must never grant anonymous writes.
-* **File Validation**: Upload APIs validate MIME types (e.g. enforcing image formats) and restrict file size limits before writing to the storage bucket.
-* **MIME Sniffing Prevention**: Serves static media with correct `Content-Type` headers to prevent cross-origin content-sniffing scripts from running in browsers.
+* **Media Access**: The media bucket permits anonymous `s3:GetObject` reads for public images; uploads and deletions run exclusively through authenticated server endpoints (`officer`/`admin` only).
+* **Upload Validation**: Uploads are capped at **10 MB** (`MAX_IMAGE_UPLOAD_BYTES`), restricted to allowed image MIME types (`jpeg`, `png`, `webp`, `avif`, plus HEIC conversion), and verified by `sharp` image metadata decoding before storage writes.
+* **Safe Deletion**: `deleteImage()` strictly validates variant key prefixes before issuing bucket prefix cleanup so unrelated objects cannot be deleted.
 
 ---
 
-## 5. OWASP Top 10 & API Protections
+## 5. XSS, Headers, Rate Limiting & Email Safety
 
-* **Cross-Site Scripting (XSS)**: Next.js automatically escapes content output inside JSX brackets (`{post.title}`). Where HTML output is necessary (like displaying rich text editor posts), content is sanitized to prevent script injection.
-* **Rate Limiting**: Public submission gateways (such as the `/api/contact` contact form and `/blog/newsletter-form`) utilize rate-limiting checks to prevent spam and denial-of-service (DoS) attempts.
-* **Transactional Email Security**: Resend SMTP transactional emails are sent from the verified domain `@ncit.edu.np` conforming to strict SPF, DKIM, and DMARC email authentication records.
+* **XSS Prevention**: React escapes JSX interpolations automatically. CMS HTML and Markdown are sanitized with `sanitize-html` (`lib/sanitize.ts`) via `<SafeContent />` before rendering. JSON-LD scripts escape `<` characters (`\u003c`). Menu and announcement links reject unsafe schemes such as `javascript:`.
+* **HTTP Security Headers**: `next.config.ts` sets `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and restrictive `Permissions-Policy` headers on all routes.
+* **Rate Limiting**: Public contact submissions (`/api/contact` and `submitContactForm`), event registrations (`registerForEvent`), and credential sign-in (`authorize`) enforce self-pruning rate limits (`lib/rate-limit.ts`).
+* **Email & CSV Safety**: Transactional HTML emails (`lib/email.ts`) escape all user-supplied fields (`escapeHtml`) before rendering. Admin CSV exports neutralize spreadsheet formula prefixes (`=`, `+`, `-`, `@`).

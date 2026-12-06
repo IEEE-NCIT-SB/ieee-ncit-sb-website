@@ -52,14 +52,20 @@ Copy `.env.example` → `.env` and set:
 
 See [docs/reference/environment.md](./docs/reference/environment.md).
 
-## 5. Database & seed
+## 5. Database, seed & first admin
 
 ```bash
 pnpm db:migrate
-pnpm db:seed
+pnpm db:seed           # local development only (disabled in production)
 ```
 
-Sign in with an allowlisted college email (magic link), then promote your user to `admin` in the DB or via the Members dashboard.
+For production (or to create additional accounts), provision an admin or officer directly:
+
+```bash
+USER_EMAIL=chair@example.edu USER_PASSWORD='choose-a-strong-password' USER_ROLE=admin pnpm user:create
+```
+
+Sign in at `/login` with your email and password, and manage further member roles from `/dashboard/members`.
 
 ### Optional: sync Discord photo albums
 

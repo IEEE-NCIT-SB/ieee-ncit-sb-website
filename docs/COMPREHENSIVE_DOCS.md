@@ -234,8 +234,8 @@ To ease development, database setup, and Docker building, the project contains a
 
 ## 5. PlantUML Diagrams Source Files
 
-For editors and diagramming renderers (such as the PlantUML CLI, VS Code PlantUML extensions, or Structurizr rendering engine), the raw source files are located inside the [docs/diagrams/](file:///Users/pablo/Development/Work/IEEE/ieee-ncit/docs/diagrams/) folder:
-* **System Architecture Layout**: [architecture.puml](file:///Users/pablo/Development/Work/IEEE/ieee-ncit/docs/diagrams/architecture.puml)
-* **RBAC Use Cases Scope**: [usecase.puml](file:///Users/pablo/Development/Work/IEEE/ieee-ncit/docs/diagrams/usecase.puml)
-* **Relational Database Model**: [database.puml](file:///Users/pablo/Development/Work/IEEE/ieee-ncit/docs/diagrams/database.puml)
+For editors and diagramming renderers (such as the PlantUML CLI, VS Code PlantUML extensions, or Structurizr rendering engine), the raw source files are located inside the [docs/diagrams/](./diagrams/) folder:
+* **System Architecture Layout**: [architecture.puml](./diagrams/architecture.puml)
+* **RBAC Use Cases Scope**: [usecase.puml](./diagrams/usecase.puml)
+* **Relational Database Model**: [database.puml](./diagrams/database.puml)
 

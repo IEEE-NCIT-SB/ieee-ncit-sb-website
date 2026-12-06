@@ -2,48 +2,48 @@
 
 ## What this project is
 
-A **Next.js App Router** site for an IEEE student branch: public marketing pages plus a structured CMS for officers. Content and media live in **PostgreSQL** and **S3-compatible storage** (RustFS/MinIO in Docker).
+A **Next.js App Router** site for an IEEE student branch: public marketing pages plus a structured CMS for officers, with an env/config multi-tenant rebrand layer. Content and media live in **PostgreSQL** and **S3-compatible storage** (RustFS in Docker).
 
 ## Request path
 
 ```text
 Browser
   → Next.js (App Router)
+      → middleware.ts (Edge JWT check for /dashboard* & /profile)
       → Public pages (RSC + marketing components)
-      → /dashboard (auth required; officer/admin)
-      → /api/auth/* (Auth.js)
+      → /dashboard (officer / admin CMS)
+      → /api/* (REST handlers + Auth.js at /api/auth/*)
       → Server actions (lib/actions/*)
-  → Postgres (Drizzle)
-  → RustFS (media)
-  → Resend (email, optional in local)
+  → Postgres (Drizzle ORM)
+  → RustFS (S3-compatible media storage + Sharp WebP variants)
+  → Resend (optional transactional email)
 ```
 
 ## Auth model
 
-Authentication uses **email and password** (Auth.js Credentials provider) with scrypt password hashes. Public account registration is disabled.
+Authentication uses **email and password** (Auth.js v5 `Credentials` provider) with salted `scrypt` password hashes (`lib/auth/password.ts`). Public sign-up is disabled; operators provision accounts via `pnpm user:create`.
 
-- Identity = college email on the allowlist.
-- Sessions are **database** sessions (Drizzle adapter).
-- Authorization is the `users.role` column: `member` | `officer` | `admin`.
+- **Sessions:** **JWT** strategy (`edgeAuthConfig` in `lib/auth/edge.ts`) so Edge `middleware.ts` can verify roles without importing Postgres/Node modules.
+- **Freshness:** The Node `jwt` callback in `lib/auth/config.ts` refreshes `role` and `isActive` from Postgres and invalidates deactivated accounts.
+- **Authorization:** Driven by `users.role` (`member` | `officer` | `admin`) via `lib/rbac.ts`.
 
-There is no password store and no Google (or other) OAuth provider in the app config.
+## CMS & Multi-Tenant Model
 
-## CMS model
+Officers manage structured content rather than a free-form page builder:
 
-Officers do not get a free-form page builder. Instead:
-
-- Typed **homepage sections** (`homepage_sections`)
-- CRUD for events, posts, pages, team, menus, media, settings
-- Public site reads the same tables with `force-dynamic` where freshness matters
+- Typed **homepage sections** (`homepage_sections`: hero, scheduled announcements/banners, events preview, posts preview, CTA)
+- CRUD for events, posts, custom pages (`/p/[slug]`), team bodies/roles/members, media, menus, and settings
+- **Multi-tenant rebranding:** `lib/tenant/resolve.ts` merges `NEXT_PUBLIC_*` overrides over `config/club.config.ts` and injects runtime CSS variables via `<TenantTheme />` only when customized.
 
 ## Why modules look this way
 
-- **Club config** is one file so forks change branding without hunting magic strings.
-- **Auth** is split (`allowed-email`, `magic-link`, `config`) so email copy and domain rules can change without touching Auth.js wiring.
-- **Server actions** keep mutations next to domain concerns instead of fat API routes for every CMS form.
+- **Club config & tenant resolver** centralize identity and brand tokens so forks rebrand without editing shared components.
+- **Split auth (`edge.ts` vs `config.ts`)** keeps Edge middleware free of Node-only DB drivers.
+- **Server actions (`lib/actions/*`)** co-locate validation, RBAC, and `revalidatePath` next to domain mutations.
 
 ## Related
 
 - [Codebase layout](../reference/codebase-layout.md)
-- [Account sign-in](../how-to/email-sign-in.md)
-- PlantUML sketches under [`diagrams/`](../diagrams/) (may still mention older OAuth flows — treat the guides above as source of truth)
+- [Account sign-in](./email-sign-in.md)
+- [Rebranding](./rebranding.md)
+- PlantUML sketches under [`diagrams/`](../diagrams/) (historical sketches — treat the guides above as source of truth)

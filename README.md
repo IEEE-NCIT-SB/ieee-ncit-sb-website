@@ -1,92 +1,100 @@
 # IEEE NCIT Student Branch Website
 
-Official website and structured CMS for the IEEE NCIT Student Branch.
+Official public portal and structured officer CMS for the **IEEE NCIT Student Branch** (Nepal College of Information Technology), built as a forkable template for IEEE student branches and campus technical societies.
 
-## Agent / contributor guidelines
+## Tech Stack
 
-See **[AGENTS.md](./AGENTS.md)** for IEEE Brand Experience digital rules (color palette, typography, buttons, accessibility) mapped to this repo’s tokens. Official color palette: [IEEE branding & visual elements](https://brand-experience.ieee.org/guidelines/digital/style-guide/branding-visual-elements/#colorpalette).
-
-## Stack
-
-- **Next.js 15** (App Router) + TypeScript
-- **Astryx** design system + IEEE brand tokens (`#00629B`, `#00B5E2`, `#002855`)
-- **Framer Motion** / Skiper-style marketing accents
-- **PostgreSQL** + Drizzle ORM
-- **Auth.js** (email and password with scrypt hashes; operator-provisioned accounts)
-- **RustFS** (S3-compatible media storage)
-- **Resend** (email)
-- Docker + GitHub Actions deploy
+- **Framework:** Next.js 15 (App Router), React 19, TypeScript
+- **Styling & Design System:** Tailwind CSS v4 + IEEE Brand Experience tokens (`styles/tokens/`) + Astryx theme bridge
+- **Database:** PostgreSQL 16 + Drizzle ORM
+- **Authentication & RBAC:** Auth.js v5 (Credentials with `scrypt` password hashing, Edge JWT middleware, `member` / `officer` / `admin` roles)
+- **Media Storage:** RustFS (S3-compatible object storage with Sharp WebP resizing)
+- **Rich Text & Email:** TipTap / Markdown (GFM) sanitized via `sanitize-html`, Resend for transactional email
+- **Testing & CI:** Vitest, Playwright, Docker Compose, GitHub Actions → GHCR
 
 ## Features
 
-### Public site
-- IEEE-branded homepage (CMS-driven sections)
-- Events, blog, team, gallery, contact, membership
-- CMS pages at `/p/[slug]`
-- Event registration (member + guest)
-- Member profile
+### Public Site
+- **CMS-driven homepage** (hero, scheduled announcements/banners, upcoming events, latest articles, join CTA)
+- **Events & registration** (`/events`, `/events/[slug]`, `/events/[slug]/register`) with transactional capacity locking and member/guest registration
+- **Articles & blog** (`/blog`, `/blog/[slug]`) supporting TipTap HTML and Markdown
+- **Team & leadership** (`/team`) organized by academic-year bodies and role hierarchy
+- **Gallery, search, membership, achievements, contact, and custom pages** (`/p/[slug]`)
+- **Multi-tenant rebrand layer** via `config/club.config.ts` and `NEXT_PUBLIC_*` environment variables
+- **Dynamic SEO** (`sitemap.xml`, `robots.txt`, OpenGraph metadata, and JSON-LD structured data)
 
-### Officer CMS (`/dashboard`)
-- Pages, posts, events, team
-- Media library
-- Menus (primary / footer)
-- Homepage sections (typed JSON, not a page builder)
-- Contact inbox
-- Members & roles (admin)
-- Site settings (admin)
+### Officer & Admin CMS (`/dashboard`)
+- CRUD management for **events, posts, pages, team members/bodies/roles, media library, navigation menus, homepage sections, contact messages, members, and settings**
+- Dedicated admin shell isolated from public marketing chrome
 
-## Quick start
+## Quick Start
+
+### Prerequisites
+
+- Node.js 22+ and `pnpm` 12.9+ (`corepack enable pnpm`)
+- Docker & Docker Compose (for PostgreSQL and RustFS)
+
+### Option 1 — Automated setup (`make setup`)
+
+```bash
+make setup
+pnpm dev
+```
+
+`make setup` installs dependencies, copies `.env.example` to `.env` with generated local secrets, starts Postgres and RustFS, pushes the Drizzle schema, and seeds local development data.
+
+### Option 2 — Manual local setup
 
 ```bash
 pnpm install
 cp .env.example .env
-# Generate DB_PASS, AUTH_SECRET, and RUSTFS_SECRET_KEY with: openssl rand -hex 32
-# Generate RUSTFS_ACCESS_KEY with: openssl rand -hex 12 | tr '[:lower:]' '[:upper:]'
-pnpm db:migrate        # drizzle-kit push
-pnpm db:seed           # local development data only; disabled in production
-pnpm dev
+# Populate required secrets in .env:
+#   DB_PASS, AUTH_SECRET, RUSTFS_SECRET_KEY -> openssl rand -hex 32
+#   RUSTFS_ACCESS_KEY                       -> openssl rand -hex 12 | tr '[:lower:]' '[:upper:]'
+docker compose up -d postgres rustfs-next rustfs-next-init
+pnpm db:migrate        # Push Drizzle schema to PostgreSQL
+pnpm db:seed           # Seed local demo data (disabled when NODE_ENV=production)
+pnpm dev               # Start Next.js with Turbopack at http://localhost:3000
 ```
 
-Sign in at `/login` with an existing account. Authentication currently uses email and password; production accounts should be provisioned individually.
-
-## Documentation
-
-See [`docs/README.md`](./docs/README.md) for setup, auth, architecture, and env reference.
+> **Production onboarding:** `pnpm db:seed` is intentionally disabled when `NODE_ENV=production`. Provision operator accounts with `pnpm user:create` (see [docs/how-to/email-sign-in.md](./docs/how-to/email-sign-in.md)).
 
 ## Scripts
 
 | Command | Description |
 |---------|-------------|
-| `pnpm dev` | Dev server (Turbopack) |
-| `pnpm build` / `pnpm start` | Production |
-| `pnpm typecheck` | TypeScript |
-| `pnpm test` | Vitest unit tests |
-| `pnpm test:e2e` | Playwright smoke tests |
-| `pnpm db:migrate` | Push schema |
-| `pnpm db:seed` | Seed demo content |
-| `pnpm team:sync` | Replace team roster from `data/team-members.json` |
-| `pnpm photos:sync -- --dry-run` | Preview Discord photo → events sync |
-| `pnpm photos:sync` | Download DiscordChatExporter photos into RustFS + CMS events |
+| `pnpm dev` | Start development server (Turbopack) |
+| `pnpm build` / `pnpm start` | Build and start production server |
+| `pnpm lint` | Run ESLint |
+| `pnpm typecheck` | Run TypeScript type checks (`tsc --noEmit`) |
+| `pnpm test` | Run Vitest unit tests |
+| `pnpm test:e2e` | Run Playwright end-to-end tests |
+| `pnpm db:generate` | Generate Drizzle SQL migrations |
+| `pnpm db:migrate` | Push Drizzle schema to PostgreSQL |
+| `pnpm db:studio` | Open Drizzle Studio |
+| `pnpm db:seed` | Seed local development data (non-production only) |
+| `pnpm user:create` | Create or update an admin/officer/member account |
+| `pnpm team:sync` | Sync team roster from `data/team-members.json` |
+| `pnpm photos:sync -- --dry-run` | Preview Discord photo album import |
+| `pnpm docker:build` | Build standalone production Docker image |
 
-### Sync Discord photos
+## Documentation
 
-1. Export the `#photos` channel with [DiscordChatExporter](https://github.com/Tyrrrz/DiscordChatExporter) (HTML).
-2. Place the file in the repo root (or pass its path).
-3. While CDN links are still valid:
+Browse the full documentation index in [`docs/README.md`](./docs/README.md):
 
-```bash
-pnpm photos:sync -- --dry-run
-pnpm photos:sync -- "[DiscordKit] photos_IEEE NCIT_….html"
-```
+- [Local Setup Guide](./docs/how-to/local-setup.md)
+- [Account Sign-In & User Provisioning](./docs/how-to/email-sign-in.md)
+- [Environment Reference](./docs/reference/environment.md)
+- [Architecture Overview](./docs/explanation/architecture.md)
+- [Codebase Layout](./docs/reference/codebase-layout.md)
+- [Rebranding & Forking Guide](./FORKING.md) · [How-to: Rebranding](./docs/how-to/rebranding.md)
+- [Design System](./DESIGN-SYSTEM.md) · [IEEE Brand Guidelines](./AGENTS.md)
+- [Security Policy](./SECURITY.md) · [OpenSec Documentation](./docs/OPENSEC.md)
 
-Optional titles/slugs: edit [`scripts/discord-photo-events.json`](./scripts/discord-photo-events.json). Re-runs upsert by slug.
+## Contributing
 
-**Note:** HEIC attachments are skipped unless libvips/libheif is available for Sharp — convert those offline to JPEG/PNG first.
-
-## Forking
-
-See [FORKING.md](./FORKING.md) — rebrand via `config/club.config.ts` and theme tokens without changing core logic.
+Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md), [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md), and [AGENTS.md](./AGENTS.md) before opening a pull request.
 
 ## License
 
-Student branch project — content owned by IEEE NCIT SB. Code may be reused by other campus clubs with attribution.
+Source code is licensed under the [MIT License](./LICENSE). IEEE trademarks, brand assets, and IEEE NCIT Student Branch editorial content remain the property of IEEE and the IEEE NCIT Student Branch.

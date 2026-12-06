@@ -24,7 +24,7 @@
 | Language | English |
 | Stack | Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Drizzle ORM + Postgres · NextAuth v5 |
 | Project name (snake_case) | `multi_tenant_public_readiness_v1` |
-| Repo | `/Users/pablo/Development/Work/IEEE/ieee-ncit` |
+| Repo | `IEEE-NCIT-SB/ieee-ncit-sb-website` |
 | Baseline health | `pnpm typecheck` passes · `pnpm test` = 15/15 · Postgres reachable at `localhost:5432` |
 
 ### 1.1 Original requirement (restated verbatim intent)

@@ -120,7 +120,7 @@ Follow IEEE button guidelines + our `Button` component:
 
 ## Admin CMS (extra)
 
-Read `design-system/ieee-ncit-admin/MASTER.md` and `.cursor/rules/admin-dashboard-ui.mdc` before changing dashboard UI. Use `@/components/dashboard` primitives and `@/lib/design` (`ui`) for form field classes. Density/type still come from `styles/tokens/` — same as the public site.
+Read `design-system/ieee-ncit-admin/MASTER.md` before changing dashboard UI. Use `@/components/dashboard` primitives and `@/lib/design` (`ui`) for form field classes. Density/type still come from `styles/tokens/` — same as the public site.
 
 ## Anti-patterns (brand)
 

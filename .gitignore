@@ -1,10 +1,29 @@
+# Dependencies & build output
 node_modules/
 .next/
+out/
+dist/
 *.tsbuildinfo
+
+# Environment & secrets
 .env
 .env.local
+.env.*.local
+
+# OS & editor files
+.DS_Store
+**/.DS_Store
+Thumbs.db
+
+# Local agent / IDE tooling
+.cursor/
+.opencode/
+.specify/
 .workbuddy-ai/
-dist/
-*DiscordKit*.html
+
+# Tests, coverage & local scratch artifacts
 scratch/
 test-results/
+playwright-report/
+coverage/
+*DiscordKit*.html

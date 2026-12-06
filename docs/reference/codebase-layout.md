@@ -6,47 +6,67 @@ High-level map for contributors. Prefer small modules with one job each.
 
 | Path | Responsibility |
 |------|----------------|
-| `app/(public)/` | Marketing + member-facing pages |
-| `app/(dashboard)/` | Officer/admin CMS |
-| `app/api/` | REST + Auth.js route handlers |
-| `middleware.ts` | Protects `/dashboard` with Auth.js |
+| `app/(public)/` | Marketing pages, events, blog, team, gallery, search, login, profile |
+| `app/(dashboard)/` | Officer/admin CMS (`/dashboard/*`) |
+| `app/(style-guide)/` | Internal design-system preview (`/style-guide`, `noindex`) |
+| `app/api/` | REST endpoints (`events`, `posts`, `members`, `search`, `contact`, `upload`, `health`) + Auth.js |
+| `app/not-found.tsx` | Branded 404 page |
+| `app/robots.ts`, `app/sitemap.ts` | Dynamic `robots.txt` and `sitemap.xml` |
+| `middleware.ts` | Edge JWT guard for `/dashboard*` and `/profile` |
 
-## Config & brand
+## Config, Design Tokens & Multi-Tenant Brand
 
 | Path | Responsibility |
 |------|----------------|
-| `config/club.config.ts` | Club name, nav defaults, allowed email domains, feature flags |
-| `styles/ieee-theme.css` | Brand CSS variables |
-| `public/images/` | Logos, team photos, IEEE assets |
-| `data/team-members.json` | Seed/sync roster |
+| `config/club.config.ts` | Default club identity, feature flags, strings, IEEE chrome |
+| `config/navigation.config.ts` | Structured top-level & grouped navigation schema |
+| `lib/tenant/` | Isomorphic tenant resolver (`resolveSite`), color scale generator, theme CSS builder |
+| `styles/tokens/` | Single source of truth for foundations, colors, typography (`17px` base), and density |
+| `styles/ieee-theme.css` | Astryx theme variable bridge |
+| `styles/dashboard.css` | Admin CMS shell styles |
+| `lib/design/ui.ts` | Shared Tailwind form/section class recipes (`ui.*`) |
+| `public/images/` | Logos, event/blog illustrations, team portraits, IEEE assets |
+| `data/team-members.json` | Team roster source for seeding/sync |
 
 ## Auth (`lib/auth/`)
 
 | Module | Responsibility |
 |--------|----------------|
-| `config.ts` | Auth.js config (Resend provider, callbacks, pages) |
-| `magic-link.ts` | Build + send/log verification email |
-| `allowed-email.ts` | Domain allowlist |
+| `config.ts` | Full Auth.js Node config (Credentials provider, rate-limited `authorize`, DB role/active refresh) |
+| `edge.ts` | Edge-safe JWT Auth.js config imported by `middleware.ts` |
+| `password.ts` | `scrypt` password hashing and constant-time verification |
+| `allowed-email.ts` | College domain allowlist helper |
+| `magic-link.ts` | Parked email-link helper |
 | `index.ts` | Exports `auth`, `handlers`, `signIn`, `signOut` |
 
-Import with `@/lib/auth`. Prefer not adding new providers without updating [email sign-in](../how-to/email-sign-in.md).
+Import with `@/lib/auth`.
 
-## Domain logic
+## Domain, SEO & UI Modules
 
 | Path | Responsibility |
 |------|----------------|
-| `lib/db/` | Drizzle client + schema |
-| `lib/actions/` | Server actions (CMS mutations) |
-| `lib/email.ts` | Resend wrapper (contact, registration, etc.) |
-| `lib/rustfs.ts` | S3 uploads |
-| `components/marketing/` | Homepage sections |
-| `components/layouts/` | Header, footer, chrome |
-| `components/branding/` | BranchLogo, IEEELogo, IEEEDiamond |
+| `lib/db/` | Drizzle client, PostgreSQL schema (`schema.ts`), SQL migrations |
+| `lib/actions/` | Authenticated Server Actions for CMS CRUD and event registration |
+| `lib/events/` | Event registration policy & state machine (`deriveRegistrationState`) |
+| `lib/analytics/` | Fail-closed analytics provider and transport |
+| `lib/seo/` | JSON-LD schema builders (`organizationJsonLd`, `eventJsonLd`, `articleJsonLd`, `breadcrumbJsonLd`) |
+| `lib/email.ts` | Escaped HTML email helpers via Resend |
+| `lib/rustfs.ts` | S3/RustFS upload, Sharp WebP resizing, and safe deletion |
+| `lib/rate-limit.ts` | Self-pruning in-memory rate limiter |
+| `lib/sanitize.ts`, `lib/content.ts` | TipTap HTML / GFM Markdown sanitization (`sanitizeHtml`, `contentToSafeHtml`) |
+| `components/ui/` | Base accessible UI primitives |
+| `components/dashboard/` | CMS shell, tables, panels, feedback alerts (`PageHeader`, `Panel`, `DataTable`, …) |
+| `components/marketing/` | Homepage and public marketing sections |
+| `components/layouts/` | Public `SiteChrome` (IEEE utility bar, header, footer) & `DashboardLayout` |
+| `components/branding/` | `BranchLogo`, `IEEELogo`, `IEEEDiamond` |
 
 ## Scripts
 
 | Script | Purpose |
 |--------|---------|
-| `scripts/seed.ts` | Demo content + team from JSON |
-| `scripts/sync-team.ts` | Replace `team_members` from JSON |
-| `scripts/sync-discord-photos.ts` | Import Discord album HTML → events/media |
+| `scripts/seed.ts` | Development seed (disabled in production) |
+| `scripts/create-admin.ts` | Provision or update production/dev users (`pnpm user:create`) |
+| `scripts/sync-team.ts` | Replace `team_members` from `data/team-members.json` |
+| `scripts/sync-discord-photos.ts` | Import Discord album HTML → RustFS + events |
+| `scripts/backfill-event-facts.ts` | Backfill structured event fact columns |
+| `scripts/migrate-object-storage.ts` | Copy legacy MinIO bucket objects to RustFS and rewrite URLs |
