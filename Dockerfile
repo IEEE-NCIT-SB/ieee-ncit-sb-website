@@ -32,8 +32,19 @@ ENV NODE_ENV=production
 # Dummy values so Next can compile Auth/config at build time
 ENV AUTH_SECRET=build-time-secret
 ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
-ENV AUTH_GOOGLE_ID=build
-ENV AUTH_GOOGLE_SECRET=build
+# Optional public build-time config (inlined into client bundles when provided)
+ARG NEXT_PUBLIC_APP_URL=""
+ARG NEXT_PUBLIC_ANALYTICS_PROVIDER=""
+ARG NEXT_PUBLIC_ANALYTICS_HOST=""
+ARG NEXT_PUBLIC_ANALYTICS_DOMAIN=""
+ARG NEXT_PUBLIC_ANALYTICS_SITE_ID=""
+ARG NEXT_PUBLIC_ANALYTICS_API_KEY=""
+ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
+ENV NEXT_PUBLIC_ANALYTICS_PROVIDER=$NEXT_PUBLIC_ANALYTICS_PROVIDER
+ENV NEXT_PUBLIC_ANALYTICS_HOST=$NEXT_PUBLIC_ANALYTICS_HOST
+ENV NEXT_PUBLIC_ANALYTICS_DOMAIN=$NEXT_PUBLIC_ANALYTICS_DOMAIN
+ENV NEXT_PUBLIC_ANALYTICS_SITE_ID=$NEXT_PUBLIC_ANALYTICS_SITE_ID
+ENV NEXT_PUBLIC_ANALYTICS_API_KEY=$NEXT_PUBLIC_ANALYTICS_API_KEY
 RUN corepack enable pnpm && pnpm run build
 
 # ---- production runner ----
@@ -55,6 +66,6 @@ USER nextjs
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "const port = process.env.PORT || 3000; fetch('http://127.0.0.1:' + port + '/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 CMD ["node", "server.js"]
