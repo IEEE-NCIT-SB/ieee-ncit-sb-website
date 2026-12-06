@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { getSiteIcon, type SiteIconName } from "@/lib/site-content/icons";
 
 export function SiteCardsGridSection({
-  eyebrow,
+  eyebrow: _eyebrow,
   title,
   description,
   columns = 3,
@@ -37,12 +37,7 @@ export function SiteCardsGridSection({
     <section className={`border-b border-site-line ${bgClass} py-14 sm:py-20`}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 max-w-2xl sm:mb-10">
-          {eyebrow ? (
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-site-brand">
-              {eyebrow}
-            </p>
-          ) : null}
-          <h2 className="mt-2 font-display text-section font-bold tracking-tight text-site-ink">
+          <h2 className="font-display text-section font-bold tracking-tight text-site-ink">
             {title}
           </h2>
           {description ? (
@@ -92,7 +87,7 @@ export function SiteCardsGridSection({
 }
 
 export function SiteHighlightBandSection({
-  eyebrow,
+  eyebrow: _eyebrow,
   title,
   body,
   tone = "tint",
@@ -112,12 +107,7 @@ export function SiteHighlightBandSection({
     <section className={`border-b border-site-line ${bgClass} py-14 sm:py-20`}>
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
         <div className="max-w-2xl">
-          {eyebrow ? (
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-site-brand">
-              {eyebrow}
-            </p>
-          ) : null}
-          <h2 className="mt-2 font-display text-section font-bold tracking-tight text-site-ink">
+          <h2 className="font-display text-section font-bold tracking-tight text-site-ink">
             {title}
           </h2>
           <p className="mt-3 text-base leading-relaxed text-site-muted sm:text-lg">

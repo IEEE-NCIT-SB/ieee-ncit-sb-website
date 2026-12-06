@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Image as ImageIcon, ChevronLeft, ChevronRight, X, Calendar } from "lucide-react";
 import { useTrack } from "@/lib/analytics";
+import { ui } from "@/lib/design";
+import { cn } from "@/lib/utils";
 
 interface GalleryEvent {
   id: number;
@@ -111,16 +113,16 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
 
   return (
     <div className="min-h-screen w-full bg-body">
-      <section className="py-10 sm:py-12">
+      <section className="py-8 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-col gap-4 border-y border-site-line py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-site-line bg-site-tint/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <p className="flex items-center gap-2 text-base font-semibold text-site-ink" aria-live="polite">
               <ImageIcon className="h-5 w-5 text-ieee-blue" aria-hidden="true" />
               {filteredGallery.length} {filteredGallery.length === 1 ? "photo" : "photos"}
             </p>
 
-            <div className="flex w-full flex-wrap items-end gap-4 sm:w-auto">
-              <label className="flex min-w-32 flex-1 flex-col gap-1 sm:flex-initial">
+            <div className="grid w-full grid-cols-1 gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-end sm:gap-4">
+              <label className="flex flex-col gap-1 sm:min-w-36">
                 <span className="text-sm font-semibold text-site-muted">Year</span>
                 <select
                   value={selectedYear}
@@ -128,7 +130,7 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
                     setSelectedYear(e.target.value);
                     setSelectedEventName("All");
                   }}
-                  className="min-h-11 w-full cursor-pointer rounded-md border border-site-line bg-body px-3 text-base font-medium text-ieee-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+                  className={cn(ui.selectControl, "h-11 font-medium text-ieee-navy")}
                 >
                   <option value="All">All Years</option>
                   {years
@@ -141,12 +143,12 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
                 </select>
               </label>
 
-              <label className="flex min-w-48 flex-1 flex-col gap-1 sm:min-w-64 sm:flex-initial">
+              <label className="flex flex-col gap-1 sm:min-w-64">
                 <span className="text-sm font-semibold text-site-muted">Event</span>
                 <select
                   value={selectedEventName}
                   onChange={(e) => setSelectedEventName(e.target.value)}
-                  className="min-h-11 w-full max-w-full cursor-pointer rounded-md border border-site-line bg-body px-3 text-base font-medium text-ieee-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+                  className={cn(ui.selectControl, "h-11 max-w-full font-medium text-ieee-navy")}
                 >
                   <option value="All">All events</option>
                   {eventNames
@@ -162,7 +164,7 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
           </div>
 
           {filteredGallery.length === 0 ? (
-            <div className="border-y border-site-line py-12 text-center">
+            <div className="rounded-2xl border border-site-line bg-white p-8 text-center shadow-2xs sm:p-10">
               <ImageIcon className="mx-auto mb-2 h-8 w-8 text-site-muted/70" />
               <h2 className="font-display text-xl font-bold text-site-ink">
                 {allImages.length === 0 ? "No event photos are published yet" : "No photos match these filters"}
@@ -174,11 +176,11 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 md:grid-cols-3">
               {filteredGallery.map((img, idx) => (
                 <figure
                   key={`${img.eventSlug}-${idx}`}
-                  className="overflow-hidden rounded-md border border-site-line bg-site-canvas"
+                  className="overflow-hidden rounded-xl border border-site-line bg-white shadow-2xs transition-all hover:border-ieee-blue/50 hover:shadow-sm"
                 >
                   <button
                     ref={triggerRef}
@@ -246,7 +248,7 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
                     e.stopPropagation();
                     handlePrev();
                   }}
-                  className="absolute left-2 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white shadow-lg transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan sm:left-4"
+                  className="absolute left-2 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-ieee-navy/85 text-white shadow-lg transition-colors hover:bg-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan sm:left-4"
                 >
                   <ChevronLeft className="h-6 w-6" />
                 </button>
@@ -267,7 +269,7 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
                     e.stopPropagation();
                     handleNext();
                   }}
-                  className="absolute right-2 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white shadow-lg transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan sm:right-4"
+                  className="absolute right-2 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-ieee-navy/85 text-white shadow-lg transition-colors hover:bg-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan sm:right-4"
                 >
                   <ChevronRight className="h-6 w-6" />
                 </button>

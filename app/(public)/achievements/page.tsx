@@ -4,6 +4,7 @@ import { Award, ArrowRight, CheckCircle2, ExternalLink } from "lucide-react";
 import { resolveSite } from "@/lib/tenant/resolve";
 import { getAchievementsContent } from "@/lib/site-content";
 import { siteOverrides } from "@/site/overrides";
+import { ui } from "@/lib/design";
 import { Badge } from "@/components/ui/badge";
 import { PageIntro } from "@/components/marketing/page-intro";
 
@@ -30,8 +31,8 @@ export default function AchievementsPage() {
       <section className="border-b border-site-line bg-site-canvas py-12 sm:py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           {content.records.length === 0 ? (
-            <div className="flex items-start gap-4 border-y border-site-line py-7 sm:py-9">
-              <span className="mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-ieee-blue">
+            <div className="flex flex-col items-start gap-4 rounded-2xl border border-site-line bg-white p-6 shadow-2xs sm:flex-row sm:p-8">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-ieee-blue">
                 <Award className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
@@ -41,23 +42,27 @@ export default function AchievementsPage() {
                 <p className="mt-3 max-w-2xl text-base leading-relaxed text-site-muted">
                   {content.emptyState.body}
                 </p>
-                <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+                <div className="mt-6 flex flex-wrap gap-2.5">
                   {content.emptyState.links.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="inline-flex items-center gap-2 font-semibold text-site-brand hover:underline"
+                      className={ui.chip}
                     >
-                      {link.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      <span>{link.label}</span>
+                      <ArrowRight className="h-4 w-4 text-ieee-blue" aria-hidden="true" />
                     </Link>
                   ))}
                 </div>
               </div>
             </div>
           ) : (
-            <div className="divide-y divide-site-line border-y border-site-line">
+            <div className="space-y-4">
               {content.records.map((record) => (
-                <article key={`${record.year}-${record.title}`} className="py-7 sm:py-8">
+                <article
+                  key={`${record.year}-${record.title}`}
+                  className="rounded-2xl border border-site-line bg-white p-5 shadow-2xs transition-all hover:border-ieee-blue/40 hover:shadow-sm sm:p-7"
+                >
                   <div className="flex flex-wrap items-center gap-2.5 text-sm">
                     <Badge variant="info">{record.year}</Badge>
                     <Badge variant="default">{record.category}</Badge>
@@ -80,10 +85,10 @@ export default function AchievementsPage() {
                       href={record.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-site-brand hover:underline"
+                      className={`${ui.chip} mt-4`}
                     >
                       <span>View supporting source</span>
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                      <ExternalLink className="h-4 w-4 text-ieee-blue" aria-hidden="true" />
                     </a>
                   ) : null}
                 </article>

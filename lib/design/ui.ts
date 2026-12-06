@@ -22,11 +22,11 @@ export const ui = {
 
   /** Text / textarea / date inputs */
   fieldControl:
-    "block w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-[var(--control-pad-x)] py-[var(--control-pad-y)] text-base shadow-sm transition-colors placeholder:text-site-muted focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan",
+    "block w-full cursor-text rounded-lg border border-site-ink/25 bg-white px-[var(--control-pad-x)] py-[var(--control-pad-y)] text-base text-site-ink shadow-xs transition-colors placeholder:text-site-muted hover:border-site-ink/40 focus:border-ieee-blue focus:outline-none focus:ring-2 focus:ring-ieee-cyan/35 disabled:cursor-not-allowed disabled:bg-site-tint disabled:opacity-60",
 
   /** Select elements */
   selectControl:
-    "block w-full cursor-pointer rounded-lg border border-[var(--dash-border)] bg-white px-[var(--control-pad-x)] py-[var(--control-pad-y)] text-base shadow-sm transition-colors focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan",
+    "block w-full cursor-pointer rounded-lg border border-site-ink/25 bg-white px-[var(--control-pad-x)] py-[var(--control-pad-y)] text-base text-site-ink shadow-xs transition-colors hover:border-site-ink/40 focus:border-ieee-blue focus:outline-none focus:ring-2 focus:ring-ieee-cyan/35 disabled:cursor-not-allowed disabled:bg-site-tint disabled:opacity-60",
 
   /** Section heading inside a Panel */
   sectionTitle: "font-display text-lg font-semibold text-ieee-navy",
@@ -40,6 +40,26 @@ export const ui = {
   /** Native file input */
   fileControl:
     "block w-full cursor-pointer text-sm text-site-muted file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-ieee-blue hover:file:bg-brand-100",
+
+  /** Interactive suggestion / filter chips */
+  chip:
+    "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-site-ink/20 bg-white px-3.5 py-1.5 text-sm font-medium text-ieee-navy shadow-2xs transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
+
+  /** Active suggestion / filter chip */
+  chipActive:
+    "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-ieee-blue bg-ieee-blue px-3.5 py-1.5 text-sm font-semibold text-white shadow-2xs transition-colors hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
+
+  /** Segmented filter tab (inactive) */
+  filterTab:
+    "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg border border-site-ink/20 bg-white px-3.5 py-2 text-sm font-semibold text-site-ink transition-colors hover:border-ieee-blue/60 hover:bg-brand-50 hover:text-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
+
+  /** Segmented filter tab (active) */
+  filterTabActive:
+    "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg border border-ieee-blue bg-ieee-blue px-3.5 py-2 text-sm font-semibold text-white shadow-2xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
+
+  /** Tactile clickable / hoverable content card */
+  interactiveCard:
+    "rounded-2xl border border-site-line bg-white shadow-2xs transition-all hover:border-ieee-blue/50 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
 
   /** Default vertical stack for a page of panels */
   pageStack: "space-y-6",

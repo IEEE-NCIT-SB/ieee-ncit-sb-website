@@ -15,6 +15,8 @@ import {
 import { resolveSite } from "@/lib/tenant/resolve";
 import { getPagesContent } from "@/lib/site-content";
 import { siteOverrides } from "@/site/overrides";
+import { ui } from "@/lib/design";
+import { cn } from "@/lib/utils";
 import { PageIntro } from "@/components/marketing/page-intro";
 
 const initialTeam = getPagesContent(resolveSite()).team;
@@ -50,9 +52,12 @@ async function membersForBody(bodyId: number): Promise<MemberCard[]> {
 }
 
 function OfficerCard({ member }: { member: MemberCard }) {
+  const iconButtonClass =
+    "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-site-line bg-white text-site-muted transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan";
+
   return (
-    <article className="flex flex-col overflow-hidden rounded-lg border border-site-line bg-site-canvas">
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-site-tint">
+    <article className="flex flex-col overflow-hidden rounded-xl border border-site-line bg-white shadow-2xs transition-all hover:border-ieee-blue/40 hover:shadow-sm">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-site-tint sm:aspect-[4/5]">
         {member.photo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -86,11 +91,11 @@ function OfficerCard({ member }: { member: MemberCard }) {
             {member.email ? (
               <a
                 href={`mailto:${member.email}`}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-md text-site-muted transition-colors hover:bg-site-tint hover:text-site-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent"
+                className={iconButtonClass}
                 title={`Email ${member.name}`}
                 aria-label={`Email ${member.name}`}
               >
-                <Mail className="h-4 w-4" />
+                <Mail className="h-4 w-4" aria-hidden="true" />
               </a>
             ) : null}
             {member.linkedin ? (
@@ -98,11 +103,11 @@ function OfficerCard({ member }: { member: MemberCard }) {
                 href={member.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-md text-site-muted transition-colors hover:bg-site-tint hover:text-site-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent"
+                className={iconButtonClass}
                 title={`${member.name} on LinkedIn`}
                 aria-label={`${member.name} on LinkedIn`}
               >
-                <Linkedin className="h-4 w-4" />
+                <Linkedin className="h-4 w-4" aria-hidden="true" />
               </a>
             ) : null}
             {member.github ? (
@@ -110,11 +115,11 @@ function OfficerCard({ member }: { member: MemberCard }) {
                 href={member.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-md text-site-muted transition-colors hover:bg-site-tint hover:text-site-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent"
+                className={iconButtonClass}
                 title={`${member.name} on GitHub`}
                 aria-label={`${member.name} on GitHub`}
               >
-                <Github className="h-4 w-4" />
+                <Github className="h-4 w-4" aria-hidden="true" />
               </a>
             ) : null}
             {member.twitter ? (
@@ -122,11 +127,11 @@ function OfficerCard({ member }: { member: MemberCard }) {
                 href={member.twitter}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-md text-site-muted transition-colors hover:bg-site-tint hover:text-site-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent"
+                className={iconButtonClass}
                 title={`${member.name} on Twitter / X`}
                 aria-label={`${member.name} on Twitter / X`}
               >
-                <Twitter className="h-4 w-4" />
+                <Twitter className="h-4 w-4" aria-hidden="true" />
               </a>
             ) : null}
           </div>
@@ -194,55 +199,57 @@ export default async function TeamPage() {
           ? `Current student officers and faculty advisors for the ${currentBody.label} term.`
           : teamContent.intro.description}
       >
-        <nav aria-label="Jump to a leadership section" className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <nav aria-label="Jump to a leadership section" className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
           <span className="text-sm font-semibold text-site-muted">Jump to</span>
+          <div className="flex flex-wrap items-center gap-2">
             {facultyAdvisor ? (
-              <a
-                href="#faculty-advisor"
-                className="text-sm font-semibold text-site-brand underline decoration-site-line underline-offset-4 hover:decoration-site-brand"
-              >
-                Branch Counselor
+              <a href="#faculty-advisor" className={ui.chip}>
+                <span>Branch Counselor</span>
               </a>
             ) : null}
             {execBoard.length > 0 ? (
-              <a
-                href="#executive-board"
-                className="text-sm font-semibold text-site-brand underline decoration-site-line underline-offset-4 hover:decoration-site-brand"
-              >
-                Executive Board ({execBoard.length})
+              <a href="#executive-board" className={ui.chip}>
+                <span>Executive Board</span>
+                <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-ieee-blue">
+                  {execBoard.length}
+                </span>
               </a>
             ) : null}
             {coordinators.length > 0 ? (
-              <a
-                href="#coordinators"
-                className="text-sm font-semibold text-site-brand underline decoration-site-line underline-offset-4 hover:decoration-site-brand"
-              >
-                Branch Coordinators ({coordinators.length})
+              <a href="#coordinators" className={ui.chip}>
+                <span>Coordinators</span>
+                <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-ieee-blue">
+                  {coordinators.length}
+                </span>
               </a>
             ) : null}
             {committeesAndMembers.length > 0 ? (
-              <a
-                href="#committees"
-                className="text-sm font-semibold text-site-brand underline decoration-site-line underline-offset-4 hover:decoration-site-brand"
-              >
-                Committees &amp; Members ({committeesAndMembers.length})
+              <a href="#committees" className={ui.chip}>
+                <span>Committees &amp; Members</span>
+                <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-ieee-blue">
+                  {committeesAndMembers.length}
+                </span>
               </a>
             ) : null}
+          </div>
         </nav>
       </IntroComponent>
 
       {/* 2. Main Content */}
-      <section className="py-16 sm:py-20">
+      <section className="py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Faculty Advisor Spotlight */}
           {facultyAdvisor ? (
             <div
               id="faculty-advisor"
-              className="mx-auto mb-16 max-w-3xl scroll-mt-24 border-y border-site-line py-6 sm:py-8 lg:scroll-mt-52"
+              className={cn(
+                ui.interactiveCard,
+                "mx-auto mb-14 max-w-3xl scroll-mt-24 bg-site-canvas p-5 shadow-xs sm:mb-16 sm:p-7 lg:scroll-mt-52",
+              )}
             >
               <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-7">
                 {facultyAdvisor.photo ? (
-                  <div className="h-28 w-28 shrink-0 overflow-hidden rounded-md bg-site-tint sm:h-32 sm:w-32">
+                  <div className="h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-site-tint sm:h-32 sm:w-32">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={facultyAdvisor.photo}
@@ -254,11 +261,10 @@ export default async function TeamPage() {
                 ) : null}
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="space-y-1">
-                    <p className="text-sm font-semibold text-site-brand">Branch counselor</p>
                     <h2 className="font-display text-2xl font-bold text-site-ink sm:text-3xl">
                       {facultyAdvisor.name}
                     </h2>
-                    <p className="text-base font-semibold text-site-muted">{facultyAdvisor.role}</p>
+                    <p className="text-base font-semibold text-site-brand">{facultyAdvisor.role}</p>
                   </div>
                   {facultyAdvisor.bio ? (
                     <p className="text-base leading-relaxed text-site-muted">{facultyAdvisor.bio}</p>
@@ -268,11 +274,11 @@ export default async function TeamPage() {
                       {facultyAdvisor.email ? (
                         <a
                           href={`mailto:${facultyAdvisor.email}`}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-site-line text-site-muted transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-site-line bg-white text-site-muted transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
                           title="Email Advisor"
                           aria-label="Email Advisor"
                         >
-                          <Mail className="h-4 w-4" />
+                          <Mail className="h-4 w-4" aria-hidden="true" />
                         </a>
                       ) : null}
                       {facultyAdvisor.linkedin ? (
@@ -280,11 +286,11 @@ export default async function TeamPage() {
                           href={facultyAdvisor.linkedin}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-site-line text-site-muted transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-site-line bg-white text-site-muted transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
                           title="LinkedIn Profile"
                           aria-label="LinkedIn Profile"
                         >
-                          <Linkedin className="h-4 w-4" />
+                          <Linkedin className="h-4 w-4" aria-hidden="true" />
                         </a>
                       ) : null}
                     </div>

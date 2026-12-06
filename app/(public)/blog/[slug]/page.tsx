@@ -331,9 +331,6 @@ export default async function BlogDetailPage({ params }: Props) {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-8 flex items-end justify-between">
               <div>
-                <p className="font-mono text-xs font-bold uppercase tracking-widest text-ieee-blue">
-                  Related Insights
-                </p>
                 <h2 className="font-display text-2xl font-bold text-ieee-navy sm:text-3xl">
                   More Technical Publications
                 </h2>

@@ -42,10 +42,7 @@ export default function MembershipPage() {
       <section className="border-b border-site-line bg-body py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 max-w-2xl">
-            <p className="text-sm font-semibold text-site-brand">
-              {content.benefitsSection.eyebrow}
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-site-ink sm:text-4xl">
+            <h2 className="font-display text-3xl font-bold text-site-ink sm:text-4xl">
               {content.benefitsSection.title}
             </h2>
             <p className="mt-3 text-base text-site-muted sm:text-lg">
@@ -80,10 +77,7 @@ export default function MembershipPage() {
           <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="space-y-6 lg:col-span-7">
               <div>
-                <p className="text-sm font-semibold text-site-brand">
-                  {content.stepsSection.eyebrow}
-                </p>
-                <h2 className="mt-2 font-display text-3xl font-bold text-site-ink sm:text-4xl">
+                <h2 className="font-display text-3xl font-bold text-site-ink sm:text-4xl">
                   {content.stepsSection.title}
                 </h2>
                 <p className="mt-3 text-base text-site-muted sm:text-lg">
@@ -126,10 +120,7 @@ export default function MembershipPage() {
 
             <div className="space-y-6 lg:col-span-5">
               <div className="border-t-2 border-site-brand bg-site-canvas pt-5">
-                <p className="text-sm font-semibold text-site-brand">
-                  {content.duesCard.eyebrow}
-                </p>
-                <h3 className="mt-2 font-display text-2xl font-bold text-site-ink">
+                <h3 className="font-display text-2xl font-bold text-site-ink">
                   {content.duesCard.title}
                 </h3>
                 <p className="mt-2 text-base leading-relaxed text-site-muted">
@@ -165,10 +156,7 @@ export default function MembershipPage() {
       <section className="bg-body py-12 sm:py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 max-w-2xl">
-            <p className="text-sm font-semibold text-site-brand">
-              {content.faqSection.eyebrow}
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-site-ink sm:text-4xl">
+            <h2 className="font-display text-3xl font-bold text-site-ink sm:text-4xl">
               {content.faqSection.title}
             </h2>
             <p className="mt-3 text-base text-site-muted sm:text-lg">

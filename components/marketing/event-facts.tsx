@@ -151,12 +151,9 @@ export function EventFacts({ event }: { event: EventFactsEvent }) {
       className="rounded-2xl border border-site-line bg-white p-6 shadow-sm sm:p-8"
     >
       <div className="border-b border-site-line pb-4">
-        <span className="font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue">
-          At a glance
-        </span>
         <h2
           id="event-facts-heading"
-          className="mt-1 font-display text-xl font-bold text-ieee-navy sm:text-2xl"
+          className="font-display text-xl font-bold text-ieee-navy sm:text-2xl"
         >
           Event facts
         </h2>

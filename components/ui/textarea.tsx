@@ -1,53 +1,91 @@
 "use client";
 
-import { useState } from "react";
-import { TextArea as AstryxTextArea } from "@astryxdesign/core/TextArea";
+import { useId } from "react";
 import type { TextareaHTMLAttributes } from "react";
+import { ui } from "@/lib/design";
+import { cn } from "@/lib/utils";
 
-export interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange"> {
+export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
+  hint?: string;
   error?: string;
-  onChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
 }
 
 /**
- * Form-friendly TextArea built on Astryx.
+ * Accessible, consistently boxed textarea built on native controls and
+ * shared `@/lib/design` tokens, with `*` indicator for required fields.
  */
 export function Textarea({
+  id,
   label,
+  hint,
   error,
   name,
-  defaultValue,
-  value: controlledValue,
-  placeholder,
   required,
   disabled,
   className,
-  onChange,
-  rows,
+  rows = 4,
+  value,
+  defaultValue,
+  "aria-describedby": ariaDescribedByProp,
   ...rest
 }: TextareaProps) {
-  const isControlled = controlledValue !== undefined;
-  const [internal, setInternal] = useState(String(defaultValue ?? ""));
-  const value = isControlled ? String(controlledValue ?? "") : internal;
+  const generatedId = useId();
+  const textareaId = id || name || generatedId;
+  const errorId = `${textareaId}-error`;
+  const hintId = `${textareaId}-hint`;
+
+  const describedBy =
+    [
+      ariaDescribedByProp,
+      error ? errorId : undefined,
+      !error && hint ? hintId : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
+  const valueProps = value !== undefined ? { value } : { defaultValue };
 
   return (
-    <AstryxTextArea
-      label={label || name || "Message"}
-      isLabelHidden={!label}
-      htmlName={name}
-      value={value}
-      placeholder={placeholder}
-      isRequired={required}
-      isDisabled={disabled}
-      className={className}
-      rows={rows}
-      status={error ? { type: "error", message: error } : undefined}
-      onChange={(next) => {
-        if (!isControlled) setInternal(next);
-        onChange?.({ target: { value: next, name } } as React.ChangeEvent<HTMLTextAreaElement>);
-      }}
-      {...(rest as object)}
-    />
+    <div className="space-y-1.5">
+      {label ? (
+        <label htmlFor={textareaId} className={ui.fieldLabel}>
+          {label}
+          {required ? (
+            <span className="text-status-danger" aria-hidden="true">
+              {" "}
+              *
+            </span>
+          ) : null}
+        </label>
+      ) : null}
+      <textarea
+        id={textareaId}
+        name={name}
+        rows={rows}
+        required={required}
+        disabled={disabled}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
+        className={cn(
+          ui.fieldControl,
+          "min-h-[7rem] resize-y",
+          error &&
+            "border-status-danger focus:border-status-danger focus:ring-status-danger/25",
+          className,
+        )}
+        {...valueProps}
+        {...rest}
+      />
+      {error ? (
+        <p id={errorId} role="alert" className={ui.fieldError}>
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={hintId} className={ui.fieldHint}>
+          {hint}
+        </p>
+      ) : null}
+    </div>
   );
 }

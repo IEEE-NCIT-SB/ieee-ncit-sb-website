@@ -468,9 +468,6 @@ export default async function EventDetailPage({ params }: Props) {
                 {/* Registration Action Card */}
                 <div className="rounded-2xl border border-site-line bg-white p-6 shadow-sm space-y-5">
                   <div className="border-b border-site-line pb-3">
-                    <span className="font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue">
-                      Branch Activity
-                    </span>
                     <h3 className="font-display text-xl font-bold text-ieee-navy">
                       Registration & Schedule
                     </h3>
@@ -629,9 +626,6 @@ export default async function EventDetailPage({ params }: Props) {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-8 flex items-end justify-between">
               <div>
-                <p className="font-mono text-xs font-bold uppercase tracking-widest text-ieee-blue">
-                  Branch Activities
-                </p>
                 <h2 className="font-display text-2xl font-bold text-ieee-navy sm:text-3xl">
                   More Events & Activities
                 </h2>

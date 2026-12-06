@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { useTrack } from "@/lib/analytics";
 import { resolveSite } from "@/lib/tenant/resolve";
 import { getSiteIcon, type SiteIconName } from "@/lib/site-content/icons";
+import { ui } from "@/lib/design";
+import { cn } from "@/lib/utils";
 import {
   deriveRegistrationState,
   resolveEventMode,
@@ -97,10 +99,7 @@ export function HomeEventsSection({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 flex flex-col gap-5 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-site-brand">
-                Calendar
-              </p>
-              <h2 className="mt-3 font-display text-section font-bold tracking-tight text-site-ink">
+              <h2 className="font-display text-section font-bold tracking-tight text-site-ink">
                 {title}
               </h2>
               <p className="mt-4 text-base leading-relaxed text-site-muted sm:text-lg">
@@ -121,8 +120,8 @@ export function HomeEventsSection({
               .
             </p>
           ) : (
-            <div>
-              <article className="grid overflow-hidden border border-site-line bg-site-canvas lg:grid-cols-[0.618fr_1fr]">
+            <div className="space-y-4">
+              <article className="grid overflow-hidden rounded-2xl border border-site-line bg-site-canvas shadow-2xs lg:grid-cols-[0.618fr_1fr]">
                 <div className="relative min-h-[14rem] border-b border-site-line bg-site-tint lg:min-h-[20rem] lg:border-b-0 lg:border-r">
                   {featured.coverImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -201,14 +200,14 @@ export function HomeEventsSection({
               </article>
 
               {rest.length > 0 && (
-                <Stagger className="mt-0 divide-y divide-site-line border-x border-b border-site-line bg-site-canvas">
+                <Stagger className="mt-0 divide-y divide-site-line overflow-hidden rounded-2xl border border-site-line bg-site-canvas shadow-2xs">
                   {rest.map((event) => {
                     const md = formatMonthDay(event.startDate);
                     return (
                       <StaggerItem key={event.id}>
                         <Link
                           href={`/events/${event.slug}`}
-                          className="group grid grid-cols-[5rem_1fr_auto] items-center gap-4 px-5 py-6 transition-colors hover:bg-body sm:gap-6 sm:px-8"
+                          className="group grid grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 transition-colors hover:bg-body focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ieee-cyan sm:grid-cols-[5rem_1fr_auto] sm:gap-6 sm:px-8 sm:py-6"
                         >
                           <div className="text-center">
                             <p className="text-sm font-bold uppercase tracking-wider text-site-brand">
@@ -250,10 +249,7 @@ export function HomePostsSection({ posts, title }: { posts: PostItem[]; title: s
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 flex flex-col gap-5 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-site-brand">
-                From the branch
-              </p>
-              <h2 className="mt-3 font-display text-section font-bold tracking-tight text-site-ink">
+              <h2 className="font-display text-section font-bold tracking-tight text-site-ink">
                 {title}
               </h2>
               <p className="mt-4 text-base leading-relaxed text-site-muted sm:text-lg">
@@ -270,24 +266,24 @@ export function HomePostsSection({ posts, title }: { posts: PostItem[]; title: s
               No articles have been published yet. Verified writing will appear here when it is ready.
             </p>
           ) : (
-            <Stagger className="divide-y divide-site-line border-y border-site-line bg-site-canvas">
+            <Stagger className="divide-y divide-site-line overflow-hidden rounded-2xl border border-site-line bg-site-canvas shadow-2xs">
               {posts.map((post) => (
                 <StaggerItem key={post.id}>
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="group grid gap-4 px-5 py-9 transition-colors hover:bg-site-tint sm:grid-cols-[1fr_auto] sm:items-center sm:px-8"
+                    className="group grid gap-4 px-4 py-6 transition-colors hover:bg-site-tint focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ieee-cyan sm:grid-cols-[1fr_auto] sm:items-center sm:px-8 sm:py-8"
                   >
                     <div className="min-w-0">
                       <h3 className="font-display text-heading font-bold leading-tight text-site-ink transition group-hover:text-site-brand">
                         {post.title}
                       </h3>
                       {post.excerpt && (
-                        <p className="mt-3 max-w-2xl text-base leading-relaxed text-site-muted line-clamp-2">
+                        <p className="mt-2.5 max-w-2xl text-base leading-relaxed text-site-muted line-clamp-2 sm:mt-3">
                           {post.excerpt}
                         </p>
                       )}
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-site-brand">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ieee-blue group-hover:underline">
                       Read
                       <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                     </span>
@@ -303,7 +299,7 @@ export function HomePostsSection({ posts, title }: { posts: PostItem[]; title: s
 }
 
 export function HomeWaysToTakePart({
-  eyebrow = "Take part",
+  eyebrow: _eyebrow = "Take part",
   title = "Find your next step",
   description = "Start with current information, then contact the branch if you need help choosing where to begin.",
   items,
@@ -346,13 +342,12 @@ export function HomeWaysToTakePart({
       <section className="border-b border-site-line bg-site-canvas py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 max-w-2xl sm:mb-10">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-site-brand">{eyebrow}</p>
-            <h2 className="mt-2 font-display text-section font-bold tracking-tight text-site-ink">{title}</h2>
+            <h2 className="font-display text-section font-bold tracking-tight text-site-ink">{title}</h2>
             <p className="mt-3 text-base leading-relaxed text-site-muted">
               {description}
             </p>
           </div>
-          <div className="grid divide-y divide-site-line border-y border-site-line md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-6">
             {paths.map(({ href, label, detail, icon }) => {
               const Icon = getSiteIcon(icon);
               return (
@@ -360,13 +355,13 @@ export function HomeWaysToTakePart({
                 key={href}
                 href={href}
                 onClick={() => track({ name: "cta_click", props: { target: "get_involved", location: href } })}
-                className="group flex min-h-36 items-start gap-4 py-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-brand md:px-6 md:first:pl-0 md:last:pr-0"
+                className={cn(ui.interactiveCard, "group flex h-full items-start gap-4 p-5 sm:p-6")}
               >
-                <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-ieee-blue">
+                <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-ieee-blue">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <span className="min-w-0">
-                  <span className="flex items-center gap-2 font-display text-lg font-bold text-site-ink group-hover:text-site-brand">
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2 font-display text-lg font-bold text-site-ink group-hover:text-ieee-blue">
                     {label}
                     <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </span>
@@ -383,7 +378,7 @@ export function HomeWaysToTakePart({
 }
 
 export function HomeJoinSection({
-  eyebrow = "Membership",
+  eyebrow: _eyebrow = "Membership",
   headline,
   body,
   cta,
@@ -398,8 +393,7 @@ export function HomeJoinSection({
     <Reveal>
       <section className="relative overflow-hidden border-b border-site-line bg-site-canvas py-20 sm:py-24">
         <div className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-site-brand">{eyebrow}</p>
-          <h2 className="mt-3 font-display text-section font-bold tracking-tight text-site-ink">
+          <h2 className="font-display text-section font-bold tracking-tight text-site-ink">
             {headline}
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-site-muted sm:text-lg">{body}</p>
@@ -476,8 +470,7 @@ export function HomeCampaignBanner({
             <Bell className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-site-brand">Featured announcement</p>
-            <h2 className="mt-1 break-words font-display text-heading font-bold leading-tight text-site-ink">
+            <h2 className="break-words font-display text-heading font-bold leading-tight text-site-ink">
               {title}
             </h2>
             <p className="mt-2 break-words text-base leading-relaxed text-site-muted">{text}</p>

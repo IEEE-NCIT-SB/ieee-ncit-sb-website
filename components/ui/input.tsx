@@ -1,97 +1,98 @@
 "use client";
 
-import { useState } from "react";
-import { TextInput as AstryxTextInput } from "@astryxdesign/core/TextInput";
+import { useId } from "react";
 import type { InputHTMLAttributes } from "react";
 import { ui } from "@/lib/design";
 import { cn } from "@/lib/utils";
 
-export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "onChange"> {
+export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size"> {
   label?: string;
   hint?: string;
   error?: string;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 /** File control — shared density from `@/lib/design` + file-specific bits */
 const fileInputClass = cn(
   ui.fieldControl,
-  "text-sm text-site-muted file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-ieee-blue hover:file:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-50",
+  "cursor-pointer text-sm text-site-muted file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-ieee-blue hover:file:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-50",
 );
 
 /**
- * Form-friendly TextInput built on Astryx (controlled bridge for server actions).
- * File inputs use a native control — Astryx TextInput only supports text/email/password.
+ * Accessible, consistently boxed form input built on native controls and
+ * shared `@/lib/design` tokens, with `*` indicator for required fields.
  */
 export function Input({
+  id,
   label,
   hint,
   error,
   name,
-  defaultValue,
-  value: controlledValue,
   type = "text",
-  placeholder,
   required,
   disabled,
   className,
-  onChange,
-  accept,
+  value,
+  defaultValue,
+  "aria-describedby": ariaDescribedByProp,
   ...rest
 }: InputProps) {
-  const isControlled = controlledValue !== undefined;
-  const [internal, setInternal] = useState(String(defaultValue ?? ""));
+  const generatedId = useId();
+  const inputId = id || name || generatedId;
+  const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
 
-  if (type === "file") {
-    return (
-      <div className="space-y-1.5">
-        {label ? (
-          <label htmlFor={name} className={ui.fieldLabel}>
-            {label}
-          </label>
-        ) : null}
-        <input
-          id={name}
-          type="file"
-          name={name}
-          accept={accept}
-          required={required}
-          disabled={disabled}
-          className={cn(fileInputClass, className)}
-          onChange={onChange}
-          {...rest}
-        />
-        {error ? <p className={ui.fieldError}>{error}</p> : hint ? <p className={ui.fieldHint}>{hint}</p> : null}
-      </div>
-    );
-  }
+  const describedBy =
+    [
+      ariaDescribedByProp,
+      error ? errorId : undefined,
+      !error && hint ? hintId : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
-  const value = isControlled ? String(controlledValue ?? "") : internal;
-
-  let inputType: "text" | "email" | "password" = "text";
-  if (type === "email") inputType = "email";
-  if (type === "password") inputType = "password";
+  const isFile = type === "file";
+  const valueProps =
+    !isFile && value !== undefined ? { value } : { defaultValue };
 
   return (
-    <>
-      <AstryxTextInput
-        label={label || name || "Field"}
-        isLabelHidden={!label}
-        htmlName={name}
-        type={inputType}
-        value={value}
-        placeholder={placeholder}
-        isRequired={required}
-        isDisabled={disabled}
-        className={className}
-        status={error ? { type: "error", message: error } : undefined}
-        onChange={(next) => {
-          if (!isControlled) setInternal(next);
-          onChange?.({ target: { value: next, name } } as React.ChangeEvent<HTMLInputElement>);
-        }}
-        {...(rest as object)}
+    <div className="space-y-1.5">
+      {label ? (
+        <label htmlFor={inputId} className={ui.fieldLabel}>
+          {label}
+          {required ? (
+            <span className="text-status-danger" aria-hidden="true">
+              {" "}
+              *
+            </span>
+          ) : null}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        name={name}
+        type={type}
+        required={required}
+        disabled={disabled}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
+        className={cn(
+          isFile ? fileInputClass : ui.fieldControl,
+          error &&
+            "border-status-danger focus:border-status-danger focus:ring-status-danger/25",
+          className,
+        )}
+        {...valueProps}
+        {...rest}
       />
-      {hint && !error ? <p className={ui.fieldHint}>{hint}</p> : null}
-    </>
+      {error ? (
+        <p id={errorId} role="alert" className={ui.fieldError}>
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={hintId} className={ui.fieldHint}>
+          {hint}
+        </p>
+      ) : null}
+    </div>
   );
 }

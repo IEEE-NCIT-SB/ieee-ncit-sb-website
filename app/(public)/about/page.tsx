@@ -73,10 +73,7 @@ export default function AboutPage() {
                   key={story.heading}
                   className={idx > 0 ? "border-t border-site-line pt-8" : undefined}
                 >
-                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue">
-                    {story.eyebrow}
-                  </span>
-                  <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
+                  <h2 className="font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
                     {story.heading}
                   </h2>
                   <div className="mt-5 space-y-4 text-base leading-relaxed text-site-muted sm:text-lg">
@@ -159,10 +156,7 @@ export default function AboutPage() {
       <section className="border-b border-site-line bg-surface py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto mb-14 max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-ieee-blue">
-              {content.pillarsSection.eyebrow}
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
+            <h2 className="font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
               {content.pillarsSection.title}
             </h2>
             <p className="mt-3 text-base text-site-muted sm:text-lg">
@@ -197,10 +191,7 @@ export default function AboutPage() {
       {/* Action Banner */}
       <section className="bg-body py-20 sm:py-24">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-ieee-blue">
-            {content.cta.eyebrow}
-          </p>
-          <h2 className="mt-3 font-display text-4xl font-bold text-ieee-navy sm:text-5xl">
+          <h2 className="font-display text-4xl font-bold text-ieee-navy sm:text-5xl">
             {content.cta.title}
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-site-muted sm:text-lg">

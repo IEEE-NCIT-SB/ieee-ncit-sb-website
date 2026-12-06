@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
-import { Menu, X, LogIn, LogOut, LayoutDashboard, User, Search } from "lucide-react";
+import { Menu, X, LogOut, LayoutDashboard, User, Search } from "lucide-react";
 import { clubConfig } from "@/config/club.config";
 import { resolveSite } from "@/lib/tenant/resolve";
 import {
@@ -11,7 +11,6 @@ import {
   resolveNavigationGroups,
   type NavGroup,
 } from "@/config/navigation.config";
-import { useTrack } from "@/lib/analytics";
 import BranchLogo from "@/components/branding/BranchLogo";
 import IEEELogo from "@/components/branding/IEEELogo";
 import { Button } from "@/components/ui/button";
@@ -20,7 +19,6 @@ import { MobileNav } from "@/components/layouts/mobile-nav";
 
 export function Header({ navGroups }: { navGroups?: NavGroup[] }) {
   const site = resolveSite();
-  const track = useTrack();
   const { data: session } = useSession();
   const [isOpen, setIsOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -113,16 +111,7 @@ export function Header({ navGroups }: { navGroups?: NavGroup[] }) {
                   Sign Out
                 </Button>
               </div>
-            ) : (
-              <Button
-                href="/login"
-                variant="primary"
-                size="sm"
-                onClick={() => track({ name: "cta_click", props: { target: "sign_in", location: "header" } })}
-              >
-                Sign In
-              </Button>
-            )}
+            ) : null}
             <div className="h-8 w-px bg-site-line" />
             <a
               href="https://www.ieee.org"
@@ -185,42 +174,28 @@ export function Header({ navGroups }: { navGroups?: NavGroup[] }) {
 
           <MobileNav groups={groups} onNavigate={() => setIsOpen(false)} />
 
-          <div className="my-2 border-t border-site-line pt-2">
-            {session ? (
-              <>
-                <Link
-                  href="/profile"
-                  onClick={() => setIsOpen(false)}
-                  className="mb-2 flex w-full items-center justify-center space-x-2 rounded-lg bg-site-tint px-4 py-3 text-sm font-semibold text-site-muted"
-                >
-                  <User className="h-4 w-4" />
-                  <span>Profile</span>
-                </Link>
-                <button
-                  onClick={() => {
-                    setIsOpen(false);
-                    signOut({ callbackUrl: "/" });
-                  }}
-                  className="flex w-full items-center justify-center space-x-2 rounded-lg bg-site-tint px-4 py-3 text-sm font-semibold text-site-ink hover:text-site-brand"
-                >
-                  <LogOut className="h-4 w-4" />
-                  <span>Sign Out</span>
-                </button>
-              </>
-            ) : (
+          {session ? (
+            <div className="my-2 border-t border-site-line pt-2">
               <Link
-                href="/login"
+                href="/profile"
+                onClick={() => setIsOpen(false)}
+                className="mb-2 flex w-full items-center justify-center space-x-2 rounded-lg bg-site-tint px-4 py-3 text-sm font-semibold text-site-muted"
+              >
+                <User className="h-4 w-4" />
+                <span>Profile</span>
+              </Link>
+              <button
                 onClick={() => {
                   setIsOpen(false);
-                  track({ name: "cta_click", props: { target: "sign_in", location: "header_mobile" } });
+                  signOut({ callbackUrl: "/" });
                 }}
-                className="flex w-full items-center justify-center space-x-2 rounded-lg bg-ieee-blue px-4 py-3 text-sm font-semibold text-white hover:bg-ieee-navy"
+                className="flex w-full items-center justify-center space-x-2 rounded-lg bg-site-tint px-4 py-3 text-sm font-semibold text-site-ink hover:text-site-brand"
               >
-                <LogIn className="h-4 w-4" />
-                <span>Sign In</span>
-              </Link>
-            )}
-          </div>
+                <LogOut className="h-4 w-4" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          ) : null}
         </div>
       </nav>
     </header>

@@ -16,28 +16,26 @@ type HeroProps = {
  */
 export function HomeHero({ headline, subheadline, primaryCta, secondaryCta }: HeroProps) {
   const site = resolveSite();
-  const { identity, strings } = site;
+  const { identity } = site;
 
   return (
     <section className="border-b border-site-line bg-site-canvas text-site-ink">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
         <div className="min-w-0 lg:col-span-7">
-          <p className="font-sans text-sm font-semibold text-site-brand">{strings.heroEyebrow}</p>
-
-          <h1 className="mt-4 max-w-4xl font-display text-hero font-bold leading-tight tracking-tight text-site-ink">
+          <h1 className="max-w-4xl font-display text-3xl font-bold leading-tight tracking-tight text-site-ink sm:text-5xl lg:text-hero">
             {headline}
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-site-muted sm:text-lg">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-site-muted sm:mt-5 sm:text-lg">
             {subheadline}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Button href={primaryCta.href} variant="primary" size="lg">
+          <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center">
+            <Button href={primaryCta.href} variant="primary" size="lg" className="w-full sm:w-auto">
               {primaryCta.label}
             </Button>
             {secondaryCta && (
-              <Button href={secondaryCta.href} variant="outline" size="lg">
+              <Button href={secondaryCta.href} variant="outline" size="lg" className="w-full sm:w-auto">
                 {secondaryCta.label}
               </Button>
             )}

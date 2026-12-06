@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { PageIntro } from "@/components/marketing/page-intro";
 import { resolveSite } from "@/lib/tenant/resolve";
 import { clubConfig } from "@/config/club.config";
+import { ui } from "@/lib/design";
+import { cn } from "@/lib/utils";
 import { JsonLdScript } from "@/components/seo/json-ld";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { absoluteSiteUrl } from "@/lib/site-url";
@@ -125,58 +127,44 @@ export default async function EventsPage({
       />
       <section className="py-8 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-col gap-5 border-y border-site-line py-4 sm:flex-row sm:items-start sm:justify-between">
-            <nav aria-label="Filter events by date" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+          <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-site-line bg-site-tint/60 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+            <nav aria-label="Filter events by date" className="flex flex-wrap gap-2">
               <Link
                 href={eventFilterHref("all", categoryFilter)}
-                className={`border-b-2 pb-2 transition-colors ${
-                  filter === "all" ? "border-site-brand text-site-ink" : "border-transparent text-site-muted hover:text-site-ink"
-                }`}
+                className={filter === "all" ? ui.filterTabActive : ui.filterTab}
               >
                 All events
               </Link>
               <Link
                 href={eventFilterHref("upcoming", categoryFilter)}
-                className={`border-b-2 pb-2 transition-colors ${
-                  filter === "upcoming" ? "border-site-brand text-site-ink" : "border-transparent text-site-muted hover:text-site-ink"
-                }`}
+                className={filter === "upcoming" ? ui.filterTabActive : ui.filterTab}
               >
                 Upcoming
               </Link>
               <Link
                 href={eventFilterHref("completed", categoryFilter)}
-                className={`border-b-2 pb-2 transition-colors ${
-                  filter === "completed" ? "border-site-brand text-site-ink" : "border-transparent text-site-muted hover:text-site-ink"
-                }`}
+                className={filter === "completed" ? ui.filterTabActive : ui.filterTab}
               >
                 Completed
               </Link>
             </nav>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-site-muted">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="mr-1 flex items-center gap-1.5 text-sm font-semibold text-site-muted">
                 <Filter aria-hidden="true" className="h-4 w-4" />
                 <span>Type</span>
               </div>
               <Link
                 href={eventFilterHref(filter, undefined)}
-                className={`text-sm capitalize transition-colors ${
-                  !categoryFilter
-                    ? "font-semibold text-site-brand underline decoration-2 underline-offset-4"
-                    : "text-site-muted hover:text-site-ink"
-                }`}
+                className={!categoryFilter ? ui.chipActive : ui.chip}
               >
                 All
               </Link>
               {categories.map((cat) => (
                 <Link
-                key={cat}
+                  key={cat}
                   href={eventFilterHref(filter, cat)}
-                  className={`text-sm capitalize transition-colors ${
-                  categoryFilter === cat
-                      ? "font-semibold text-site-brand underline decoration-2 underline-offset-4"
-                      : "text-site-muted hover:text-site-ink"
-                  }`}
+                  className={cn(categoryFilter === cat ? ui.chipActive : ui.chip, "capitalize")}
                 >
                   {cat}
                 </Link>
@@ -185,7 +173,7 @@ export default async function EventsPage({
           </div>
 
           {allEvents.length === 0 ? (
-            <div className="border-y border-site-line py-12 text-site-muted">
+            <div className="rounded-2xl border border-site-line bg-white p-8 text-site-muted shadow-2xs sm:p-10">
               <Calendar className="mb-4 h-8 w-8 text-site-brand" />
               <h2 className="font-display text-xl font-bold text-site-ink">
                 {filter !== "all" || categoryFilter ? "No events match these filters" : "No events are published yet"}
@@ -196,13 +184,15 @@ export default async function EventsPage({
                   : "New activities will appear here once their dates and details are confirmed."}
               </p>
               {filter !== "all" || categoryFilter ? (
-                <Link href="/events" className="mt-4 inline-flex min-h-11 items-center font-semibold text-site-brand hover:underline">
-                  Clear filters
-                </Link>
+                <div className="mt-5">
+                  <Button href="/events" variant="outline" size="sm">
+                    Clear filters
+                  </Button>
+                </div>
               ) : null}
             </div>
           ) : (
-            <div className="divide-y divide-site-line border-y border-site-line">
+            <div className="space-y-4">
               {allEvents.map((event) => {
                 const regState = deriveRegistrationState(
                   event,
@@ -212,33 +202,48 @@ export default async function EventsPage({
                 const isUpcoming = !regState.isPast;
                 const mode = resolveEventMode(event);
                 return (
-                  <article key={event.id} className="py-6 sm:py-7">
-                    <div className={`grid gap-x-5 gap-y-4 ${
-                      event.coverImage
-                        ? "grid-cols-[5rem_minmax(0,1fr)] sm:grid-cols-[7rem_minmax(0,1fr)_auto]"
-                        : "grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto]"
-                    }`}>
+                  <article
+                    key={event.id}
+                    className="rounded-2xl border border-site-line bg-white p-4 shadow-2xs transition-all hover:border-ieee-blue/40 hover:shadow-sm sm:p-6"
+                  >
+                    <div
+                      className={cn(
+                        "grid gap-4 sm:items-start sm:gap-5",
+                        event.coverImage
+                          ? "grid-cols-1 sm:grid-cols-[8rem_minmax(0,1fr)_auto]"
+                          : "grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto]",
+                      )}
+                    >
                       {event.coverImage ? (
                         <img
                           src={event.coverImage}
                           alt=""
                           loading="lazy"
-                          className="h-20 w-20 rounded-md object-cover sm:h-[5.5rem] sm:w-28"
+                          className="aspect-[16/9] w-full rounded-xl object-cover sm:aspect-auto sm:h-24 sm:w-32"
                         />
                       ) : null}
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold capitalize text-site-brand">
-                          {event.category} <span className="px-1 text-site-muted" aria-hidden="true">·</span>
-                          <span className={isUpcoming ? "text-site-brand" : "text-site-muted"}>
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                          <span className="rounded-md bg-brand-50 px-2.5 py-1 capitalize text-ieee-blue">
+                            {event.category}
+                          </span>
+                          <span
+                            className={cn(
+                              "rounded-md px-2.5 py-1",
+                              isUpcoming
+                                ? "bg-status-success-tint text-status-success-strong"
+                                : "bg-site-tint text-site-muted",
+                            )}
+                          >
                             {isUpcoming ? "Upcoming" : "Completed"}
                           </span>
-                        </p>
-                        <h2 className="mt-1 font-display text-heading font-bold leading-tight text-site-ink">
-                          <Link href={`/events/${event.slug}`} className="hover:text-site-brand">
+                        </div>
+                        <h2 className="mt-2 font-display text-heading font-bold leading-tight text-site-ink">
+                          <Link href={`/events/${event.slug}`} className="hover:text-site-brand hover:underline">
                             {event.title}
                           </Link>
                         </h2>
-                        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-site-muted">
+                        <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-site-muted">
                           <span className="inline-flex items-center gap-1.5">
                             <Calendar className="h-4 w-4 shrink-0 text-site-brand" />
                             {new Date(event.startDate).toLocaleDateString("en-US", {
@@ -280,22 +285,30 @@ export default async function EventsPage({
                           ) : null}
                         </div>
                         {event.shortDescription || event.description ? (
-                          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-site-muted sm:text-base">
+                          <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-site-muted sm:text-base">
                             {event.shortDescription || event.description}
                           </p>
                         ) : null}
                       </div>
-                      <div className={`flex items-center gap-4 ${event.coverImage ? "col-span-2" : ""} sm:col-span-1 sm:justify-end`}>
-                        <Link
+                      <div className="flex flex-wrap items-center gap-2.5 pt-1 sm:justify-end sm:pt-0">
+                        <Button
                           href={`/events/${event.slug}`}
-                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-site-brand hover:underline"
+                          size="sm"
+                          variant="outline"
+                          className="flex-1 sm:flex-initial"
                         >
-                          <Info className="h-4 w-4" />
-                          Details
-                        </Link>
+                          <Info className="h-4 w-4" aria-hidden="true" />
+                          <span>Details</span>
+                        </Button>
                         {regState.canRegister ? (
-                          <Button href={`/events/${event.slug}/register`} size="sm" variant="primary">
-                            Register <ArrowRight className="h-4 w-4" />
+                          <Button
+                            href={`/events/${event.slug}/register`}
+                            size="sm"
+                            variant="primary"
+                            className="flex-1 sm:flex-initial"
+                          >
+                            <span>Register</span>
+                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
                           </Button>
                         ) : null}
                       </div>

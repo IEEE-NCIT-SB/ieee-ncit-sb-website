@@ -11,7 +11,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
   ]);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div id="top" className="flex min-h-screen flex-col">
       <Header navGroups={primaryNav} />
       <main className="site-main flex-1">{children}</main>
       <Footer site={site} quickLinks={footerNav.quickLinks} resources={footerNav.resources} />

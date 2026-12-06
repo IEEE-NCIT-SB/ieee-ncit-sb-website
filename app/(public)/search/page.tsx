@@ -17,6 +17,8 @@ import { PageIntro } from "@/components/marketing/page-intro";
 import { useTrack } from "@/lib/analytics";
 import { resolveSite } from "@/lib/tenant/resolve";
 import { getPagesContent } from "@/lib/site-content";
+import { ui } from "@/lib/design";
+import { cn } from "@/lib/utils";
 import type { SearchResult } from "@/lib/search";
 
 const PAGE_SIZE = 10;
@@ -159,7 +161,7 @@ function SearchContent() {
         title={searchContent.intro.title}
         description={searchContent.intro.description}
       >
-        <form onSubmit={handleFormSubmit} className="flex max-w-2xl flex-col gap-2 sm:flex-row">
+        <form onSubmit={handleFormSubmit} className="flex max-w-2xl flex-col gap-2.5 sm:flex-row">
           <div className="relative min-w-0 flex-1">
             <label htmlFor="site-search" className="sr-only">
               Search events, articles, and officers
@@ -172,54 +174,53 @@ function SearchContent() {
               onChange={(e) => setQuery(e.target.value)}
               maxLength={100}
               placeholder="Events, articles, officers..."
-              className="h-12 w-full rounded-md border border-site-line bg-site-canvas pl-11 pr-10 text-base text-site-ink placeholder:text-site-muted focus:border-site-brand focus:outline-none focus:ring-2 focus:ring-site-accent/30"
+              className="h-12 w-full rounded-lg border border-site-ink/25 bg-white pl-11 pr-10 text-base text-site-ink shadow-xs transition-colors placeholder:text-site-muted hover:border-site-ink/40 focus:border-ieee-blue focus:outline-none focus:ring-2 focus:ring-ieee-cyan/35"
             />
             {query ? (
               <button
                 type="button"
                 onClick={handleClear}
-                className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-site-muted hover:bg-site-tint hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent"
+                className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-site-muted hover:bg-site-tint hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
                 aria-label="Clear search"
               >
                 <X className="h-4 w-4" />
               </button>
             ) : null}
           </div>
-          <Button type="submit" size="lg" variant="primary" loading={loading} className="shrink-0">
+          <Button type="submit" size="lg" variant="primary" loading={loading} className="w-full shrink-0 sm:w-auto">
             Search
           </Button>
         </form>
 
-        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
           <span className="text-sm font-semibold text-site-muted">Popular searches</span>
-          {searchContent.suggestions.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              onClick={() => handleQuickSearch(tag)}
-              className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-site-brand underline decoration-site-line underline-offset-4 hover:decoration-site-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent"
-            >
-              {tag}
-            </button>
-          ))}
+          <div className="flex flex-wrap items-center gap-2">
+            {searchContent.suggestions.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => handleQuickSearch(tag)}
+                className={ui.chip}
+              >
+                <Search className="h-3.5 w-3.5 shrink-0 text-ieee-blue/75" aria-hidden="true" />
+                <span>{tag}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </PageIntro>
 
       {/* Main Results Container */}
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
         {/* Filter Pills if searched or having query */}
         {searched && (
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-site-line pb-4">
+          <div className="mb-8 flex flex-col gap-3 rounded-2xl border border-site-line bg-site-tint/60 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => handleTypeFilter("all")}
                 aria-pressed={activeType === "all"}
-                className={`min-h-11 cursor-pointer border-b-2 px-2 pb-2 text-sm font-semibold transition-colors ${
-                  activeType === "all"
-                    ? "border-site-brand text-site-ink"
-                    : "border-transparent text-site-muted hover:text-site-ink"
-                }`}
+                className={activeType === "all" ? ui.filterTabActive : ui.filterTab}
               >
                 All
               </button>
@@ -227,11 +228,7 @@ function SearchContent() {
                 type="button"
                 onClick={() => handleTypeFilter("events")}
                 aria-pressed={activeType === "events"}
-                className={`min-h-11 cursor-pointer border-b-2 px-2 pb-2 text-sm font-semibold transition-colors ${
-                  activeType === "events"
-                    ? "border-site-brand text-site-ink"
-                    : "border-transparent text-site-muted hover:text-site-ink"
-                }`}
+                className={activeType === "events" ? ui.filterTabActive : ui.filterTab}
               >
                 Events
               </button>
@@ -239,11 +236,7 @@ function SearchContent() {
                 type="button"
                 onClick={() => handleTypeFilter("posts")}
                 aria-pressed={activeType === "posts"}
-                className={`min-h-11 cursor-pointer border-b-2 px-2 pb-2 text-sm font-semibold transition-colors ${
-                  activeType === "posts"
-                    ? "border-site-brand text-site-ink"
-                    : "border-transparent text-site-muted hover:text-site-ink"
-                }`}
+                className={activeType === "posts" ? ui.filterTabActive : ui.filterTab}
               >
                 Articles
               </button>
@@ -251,17 +244,13 @@ function SearchContent() {
                 type="button"
                 onClick={() => handleTypeFilter("members")}
                 aria-pressed={activeType === "members"}
-                className={`min-h-11 cursor-pointer border-b-2 px-2 pb-2 text-sm font-semibold transition-colors ${
-                  activeType === "members"
-                    ? "border-site-brand text-site-ink"
-                    : "border-transparent text-site-muted hover:text-site-ink"
-                }`}
+                className={activeType === "members" ? ui.filterTabActive : ui.filterTab}
               >
                 Team
               </button>
             </div>
 
-            <p className="text-sm text-site-muted" aria-live="polite">
+            <p className="text-sm font-medium text-site-muted" aria-live="polite">
               {total === 0
                 ? "No matching results"
                 : `Showing ${offset + 1}–${offset + displayedResults.length} of ${total} results`}
@@ -308,61 +297,85 @@ function SearchContent() {
 
         {/* Pre-Search State */}
         {!searched && (
-          <div className="grid divide-y divide-site-line border-y border-site-line sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
-            <article className="py-5 sm:px-5 sm:first:pl-0">
-              <div className="flex items-center gap-2.5 text-site-brand">
-                <Calendar aria-hidden="true" className="h-5 w-5" />
-                <h2 className="font-display text-lg font-bold text-site-ink">Events and workshops</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Link href="/events" className={cn(ui.interactiveCard, "group flex flex-col justify-between p-5")}>
+              <div>
+                <div className="flex items-center gap-2.5 text-ieee-blue">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-ieee-blue">
+                    <Calendar aria-hidden="true" className="h-5 w-5" />
+                  </span>
+                  <h2 className="font-display text-lg font-bold text-site-ink group-hover:text-ieee-blue">
+                    Events and workshops
+                  </h2>
+                </div>
+                <p className="mt-3 text-base text-site-muted">Browse upcoming events and past branch activities.</p>
               </div>
-              <p className="mt-2 text-base text-site-muted">Browse upcoming events and past branch activities.</p>
-              <Link href="/events" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-site-brand hover:underline">
-                Browse events <ArrowRight className="h-4 w-4" />
-              </Link>
-            </article>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ieee-blue group-hover:underline">
+                Browse events <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </Link>
 
-            <article className="py-5 sm:px-5">
-              <div className="flex items-center gap-2.5 text-site-brand">
-                <BookOpen aria-hidden="true" className="h-5 w-5" />
-                <h2 className="font-display text-lg font-bold text-site-ink">Articles</h2>
+            <Link href="/blog" className={cn(ui.interactiveCard, "group flex flex-col justify-between p-5")}>
+              <div>
+                <div className="flex items-center gap-2.5 text-ieee-blue">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-ieee-blue">
+                    <BookOpen aria-hidden="true" className="h-5 w-5" />
+                  </span>
+                  <h2 className="font-display text-lg font-bold text-site-ink group-hover:text-ieee-blue">
+                    Articles
+                  </h2>
+                </div>
+                <p className="mt-3 text-base text-site-muted">Read articles and project reports published by the branch.</p>
               </div>
-              <p className="mt-2 text-base text-site-muted">Read articles and project reports published by the branch.</p>
-              <Link href="/blog" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-site-brand hover:underline">
-                Browse articles <ArrowRight className="h-4 w-4" />
-              </Link>
-            </article>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ieee-blue group-hover:underline">
+                Browse articles <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </Link>
 
-            <article className="py-5 sm:px-5 sm:last:pr-0">
-              <div className="flex items-center gap-2.5 text-site-brand">
-                <User aria-hidden="true" className="h-5 w-5" />
-                <h2 className="font-display text-lg font-bold text-site-ink">Branch team</h2>
+            <Link href="/team" className={cn(ui.interactiveCard, "group flex flex-col justify-between p-5")}>
+              <div>
+                <div className="flex items-center gap-2.5 text-ieee-blue">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-ieee-blue">
+                    <User aria-hidden="true" className="h-5 w-5" />
+                  </span>
+                  <h2 className="font-display text-lg font-bold text-site-ink group-hover:text-ieee-blue">
+                    Branch team
+                  </h2>
+                </div>
+                <p className="mt-3 text-base text-site-muted">Find current officers and branch coordinators.</p>
               </div>
-              <p className="mt-2 text-base text-site-muted">Find current officers and branch coordinators.</p>
-              <Link href="/team" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-site-brand hover:underline">
-                Meet the team <ArrowRight className="h-4 w-4" />
-              </Link>
-            </article>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ieee-blue group-hover:underline">
+                Meet the team <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </Link>
 
-            <article className="py-5 sm:px-5 lg:pr-0">
-              <div className="flex items-center gap-2.5 text-site-brand">
-                <GraduationCap aria-hidden="true" className="h-5 w-5" />
-                <h2 className="font-display text-lg font-bold text-site-ink">IEEE membership</h2>
+            <Link href="/membership" className={cn(ui.interactiveCard, "group flex flex-col justify-between p-5")}>
+              <div>
+                <div className="flex items-center gap-2.5 text-ieee-blue">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-ieee-blue">
+                    <GraduationCap aria-hidden="true" className="h-5 w-5" />
+                  </span>
+                  <h2 className="font-display text-lg font-bold text-site-ink group-hover:text-ieee-blue">
+                    IEEE membership
+                  </h2>
+                </div>
+                <p className="mt-3 text-base text-site-muted">Check student membership steps, eligibility, and current dues.</p>
               </div>
-              <p className="mt-2 text-base text-site-muted">Check student membership steps, eligibility, and current dues.</p>
-              <Link href="/membership" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-site-brand hover:underline">
-                Membership guide <ArrowRight className="h-4 w-4" />
-              </Link>
-            </article>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ieee-blue group-hover:underline">
+                Membership guide <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </Link>
           </div>
         )}
 
         {/* Results List */}
         {displayedResults.length > 0 && (
-          <div className="divide-y divide-site-line border-y border-site-line">
+          <div className="space-y-3.5">
             {displayedResults.map((item) => (
               <Link
                 key={`${item.type}-${item.id}`}
                 href={item.url}
-                className="group block py-5 transition-colors hover:bg-site-tint/40 sm:py-6"
+                className={cn(ui.interactiveCard, "group block p-4 sm:p-5")}
               >
                 <div className="flex items-start gap-4 sm:gap-5">
                   {/* Thumbnail / Avatar */}

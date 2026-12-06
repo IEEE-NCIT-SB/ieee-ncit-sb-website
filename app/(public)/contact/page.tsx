@@ -182,12 +182,9 @@ export default function ContactPage() {
 
             {/* Contact inquiry form */}
             <div className="lg:col-span-7">
-              <div>
+              <div className="rounded-2xl border border-site-line bg-white p-6 shadow-xs sm:p-8">
                 <div className="mb-6">
-                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue">
-                    {content.formEyebrow}
-                  </span>
-                  <h2 className="mt-1 font-display text-2xl font-bold text-ieee-navy sm:text-3xl">
+                  <h2 className="font-display text-2xl font-bold text-ieee-navy sm:text-3xl">
                     {content.formTitle}
                   </h2>
                   <p className="mt-2 text-base text-site-muted">
