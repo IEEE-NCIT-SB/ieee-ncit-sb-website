@@ -6,6 +6,12 @@
 
 <!-- Fixes #... -->
 
+## Scope
+
+- [ ] Upstream core (`app/`, `components/`, `lib/`, `styles/tokens/`, `scripts/`)
+- [ ] Fork overlay (`site/`, `public/site/`)
+- [ ] Documentation / contributor workflow
+
 ## Type of Change
 
 - [ ] Bug fix
@@ -15,6 +21,7 @@
 
 ## Verification
 
+- [ ] `pnpm site:validate` passes
 - [ ] `pnpm typecheck` passes
 - [ ] `pnpm lint` passes
 - [ ] `pnpm test` passes

@@ -29,6 +29,21 @@ When IEEE Brand Experience and this repo disagree on **brand identity**, prefer 
 - Admin UI system: `design-system/ieee-ncit-admin/MASTER.md` + `components/dashboard/*`.
 - Buttons: `components/ui/button.tsx` (IEEE blue Tailwind variants — avoid broken StyleX paints on CTAs).
 - **CMS body content:** TipTap HTML **or** Markdown (GFM). Editor has Rich text / Markdown toggle. Always render with `contentToSafeHtml` / `<SafeContent />` — never raw `dangerouslySetInnerHTML` without sanitize.
+- **Outbound email is disabled:** No SMTP/Resend sending. Contact forms save to `/dashboard/messages`, mailing list signups save to `/dashboard/mailing-list`, event registrations persist on-screen `REG-...` check-in references in `/dashboard/events/[id]/attendees`, and password resets are issued as one-time temporary passwords in `/dashboard/members` (with self-service password change on `/profile`).
+
+## Modular Fork Architecture (IEEE NCIT, IEEE CS, IEEE WIE & Other Chapters)
+
+This repo is the **upstream template** for IEEE NCIT Student Branch and downstream chapter/affinity-group forks (such as **IEEE CS NCIT** and **IEEE WIE NCIT**). Keep the two zones strictly separated:
+
+| Zone | Paths | Purpose |
+|------|-------|---------|
+| **Fork Overlay** | `site/`, `public/site/` | Chapter-specific identity (`site/site.json`), JSON page copy & section order (`site/content/*.json`), custom CSS (`site/theme.css`), optional React component overrides & custom sections (`site/overrides/index.tsx`), and chapter logos/media. |
+| **Upstream Core** | `app/`, `components/`, `lib/`, `styles/tokens/`, `config/`, `scripts/`, `Dockerfile` | Shared CMS, auth/RBAC, APIs, SEO, UI primitives, and Zod content schemas (`lib/site-content/`). |
+
+### Rules for agents and contributors working in a fork
+- **Chapter-specific branding, copy, layout order, or custom UI:** edit **only** `site/` and `public/site/`. Starter presets live in `docs/presets/ieee-cs/` and `docs/presets/ieee-wie/`. Run `pnpm site:validate` after editing any `site/*.json` file.
+- **Core functional improvements or bugfixes (`app/`, `components/`, `lib/`, `styles/tokens/`):** do **not** mix core edits directly into a fork's `main` branch. Instead, create a dedicated feature branch off `upstream/main` (e.g. `git checkout -b feat/my-improvement upstream/main`), commit clean upstream-only changes, and open a **Pull Request** back to `IEEE-NCIT-SB/ieee-ncit-sb-website`. Once merged, every chapter fork pulls the improvement cleanly via `git fetch upstream && git merge upstream/main`.
+- **Verification before PR:** run `pnpm site:validate && pnpm typecheck && pnpm lint && pnpm test`.
 
 ## Density & type (Comfortable / Large — site-wide)
 

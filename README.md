@@ -95,6 +95,14 @@ Browse the full documentation index in [`docs/README.md`](./docs/README.md):
 - [Design System](./DESIGN-SYSTEM.md) · [IEEE Brand Guidelines](./AGENTS.md)
 - [Security Policy](./SECURITY.md) · [OpenSec Documentation](./docs/OPENSEC.md)
 
+## Forking for IEEE CS, IEEE WIE & Other Chapters
+
+This repository uses a **2-zone architecture**:
+- **Fork Overlay (`site/` + `public/site/`):** chapter identity (`site/site.json`), Zod-validated page content & homepage section order (`site/content/*.json`), custom CSS (`site/theme.css`), and optional React component overrides (`site/overrides/index.tsx`). Starter presets are provided under `docs/presets/ieee-cs/` and `docs/presets/ieee-wie/`.
+- **Upstream Core (`app/`, `components/`, `lib/`, `styles/tokens/`):** shared CMS, auth, SEO, and UI engine. Fork maintainers can pull upstream updates cleanly (`git fetch upstream && git merge upstream/main`) and contribute core improvements back via a feature branch off `upstream/main` + Pull Request.
+
+See [FORKING.md](./FORKING.md) for the full step-by-step guide.
+
 ## Contributing
 
 Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md), [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md), and [AGENTS.md](./AGENTS.md) before opening a pull request.

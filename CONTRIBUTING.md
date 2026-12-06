@@ -59,6 +59,7 @@ Before modifying UI, content, or schema, please review:
 Run the full verification suite locally:
 
 ```bash
+pnpm site:validate
 pnpm typecheck
 pnpm lint
 pnpm test
@@ -73,6 +74,19 @@ If you changed `lib/db/schema.ts`, also verify `pnpm db:generate` or `pnpm db:mi
 2. Add or update unit tests in `lib/__tests__/` (or Playwright specs in `e2e/`) when changing logic or user flows.
 3. Fill out the [Pull Request Template](./.github/PULL_REQUEST_TEMPLATE.md).
 4. Keep UI changes screenshot-verified on both desktop and mobile viewports.
+
+## Contributing from a Chapter Fork (IEEE CS, IEEE WIE, etc.)
+
+If you maintain a downstream chapter fork and want to ship a **core functional improvement or bugfix** so all chapters benefit:
+
+1. Keep your chapter's branding, JSON content, CSS, and overrides isolated inside `site/` and `public/site/` on your fork's `main` branch.
+2. Branch directly off `upstream/main` for the shared core change (so your chapter's `site/` edits are not included in the PR):
+   ```bash
+   git fetch upstream
+   git checkout -b feat/your-improvement upstream/main
+   ```
+3. Make the change, run `pnpm site:validate && pnpm typecheck && pnpm lint && pnpm test`, push the branch to your fork (`git push -u origin feat/your-improvement`), and open a Pull Request against `IEEE-NCIT-SB/ieee-ncit-sb-website:main`.
+4. Once merged upstream, pull it into your chapter fork with `git fetch upstream && git merge upstream/main`. See [FORKING.md](./FORKING.md) for the full fork workflow.
 
 ## Need Help?
 

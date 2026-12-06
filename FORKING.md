@@ -104,7 +104,9 @@ Then reference `"component": "CustomTracks"` inside `site/content/home.json` (`"
 
 ---
 
-## 4. Pulling Upstream Improvements Cleanly
+## 4. Syncing & Contributing Core Improvements Back Upstream
+
+### Pulling upstream improvements into your fork
 
 When upstream adds new CMS features, security fixes, or performance updates:
 
@@ -119,7 +121,22 @@ pnpm typecheck && pnpm test
 > ```bash
 > git config merge.ours.driver true
 > ```
-> (Then check `.gitattributes` or resolve any `site/` conflict by keeping your fork's version.)
+> (Then resolve any `site/` conflict by keeping your fork's version.)
+
+### Contributing core changes from a fork (Branch + PR)
+
+Fork maintainers are welcome to build new core features or bugfixes (`app/`, `components/`, `lib/`, `styles/tokens/`). Do that work on a **separate branch from `upstream/main`** and open a Pull Request to upstream so IEEE NCIT, IEEE CS, IEEE WIE, and future chapters all receive it cleanly:
+
+```bash
+git fetch upstream
+git checkout -b feat/my-core-improvement upstream/main
+# Make your core changes (without mixing chapter-specific site/ edits)
+pnpm site:validate && pnpm typecheck && pnpm lint && pnpm test
+git push -u origin feat/my-core-improvement
+# Open a Pull Request on GitHub against IEEE-NCIT-SB/ieee-ncit-sb-website (main)
+```
+
+Once the PR is merged upstream, switch back to your fork's `main` and run `git fetch upstream && git merge upstream/main`.
 
 ---
 

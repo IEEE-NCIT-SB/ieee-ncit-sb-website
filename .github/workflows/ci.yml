@@ -19,6 +19,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run site:validate
       - run: pnpm run lint
       - run: pnpm run test --reporter=dot
       - run: pnpm run typecheck
