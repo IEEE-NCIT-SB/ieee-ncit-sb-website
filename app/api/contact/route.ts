@@ -3,39 +3,21 @@ import { db } from "@/lib/db";
 import { contactMessages } from "@/lib/db/schema";
 import { contactFormSchema } from "@/lib/validators";
 import { sendContactNotification } from "@/lib/email";
-
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-const RATE_LIMIT_WINDOW = 60_000;
-const RATE_LIMIT_MAX = 3;
-
-function getRateLimitInfo(ip: string): { allowed: boolean; remaining: number } {
-  const now = Date.now();
-  const entry = rateLimitMap.get(ip);
-
-  if (!entry || now > entry.resetAt) {
-    rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW });
-    return { allowed: true, remaining: RATE_LIMIT_MAX - 1 };
-  }
-
-  if (entry.count >= RATE_LIMIT_MAX) {
-    return { allowed: false, remaining: 0 };
-  }
-
-  entry.count++;
-  return { allowed: true, remaining: RATE_LIMIT_MAX - entry.count };
-}
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
   try {
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-      || request.headers.get("x-real-ip")
-      || "127.0.0.1";
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      request.headers.get("x-real-ip") ||
+      "127.0.0.1";
 
-    const { allowed, remaining } = getRateLimitInfo(ip);
-    if (!allowed) {
+    const { ok, remaining, retryAfterMs } = rateLimit(`contact-api:${ip}`, 3, 60_000);
+    if (!ok) {
+      const retryAfter = Math.max(1, Math.ceil(retryAfterMs / 1000));
       return NextResponse.json(
         { error: "Too many requests. Please try again later." },
-        { status: 429, headers: { "Retry-After": "60" } },
+        { status: 429, headers: { "Retry-After": String(retryAfter) } },
       );
     }
 
@@ -49,12 +31,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const [message] = await db.insert(contactMessages).values({
-      name: parsed.data.name,
-      email: parsed.data.email,
-      subject: parsed.data.subject,
-      message: parsed.data.message,
-    }).returning();
+    const [message] = await db
+      .insert(contactMessages)
+      .values({
+        name: parsed.data.name,
+        email: parsed.data.email,
+        subject: parsed.data.subject,
+        message: parsed.data.message,
+      })
+      .returning();
 
     await sendContactNotification(parsed.data).catch((err) => {
       console.error("Failed to send contact notification email:", err);

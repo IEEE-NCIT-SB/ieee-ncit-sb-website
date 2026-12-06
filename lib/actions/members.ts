@@ -70,13 +70,19 @@ export async function setMemberActive(userId: string, isActive: boolean) {
   revalidatePath("/dashboard/members");
 }
 
+function csvCell(value: unknown): string {
+  const raw = String(value ?? "");
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 export async function exportMembersCsv(): Promise<string> {
   await requireAdmin();
   const rows = await db.select().from(users);
   const header = "id,name,email,role,batch,branch,isActive,createdAt";
   const lines = rows.map((u) =>
     [u.id, u.name, u.email, u.role, u.batch ?? "", u.branch ?? "", u.isActive, u.createdAt.toISOString()]
-      .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+      .map(csvCell)
       .join(","),
   );
   return [header, ...lines].join("\n");

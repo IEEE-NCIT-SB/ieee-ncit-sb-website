@@ -4,21 +4,22 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { events } from "@/lib/db/schema";
 import { insertEventSchema } from "@/lib/validators";
-import { canAccessDashboard } from "@/lib/rbac";
+import { canAccessDashboard, type Role } from "@/lib/rbac";
 
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ slug: string }> },
 ) {
   try {
-    const { slug } = await params;
+    const [{ slug }, session] = await Promise.all([params, auth()]);
+    const isStaff = canAccessDashboard(session?.user?.role as Role | undefined);
 
     const event = await db.query.events.findFirst({
       where: eq(events.slug, slug),
-      with: { creator: { columns: { id: true, name: true, email: true, image: true } } },
+      with: { creator: { columns: { id: true, name: true, image: true } } },
     });
 
-    if (!event) {
+    if (!event || (!isStaff && event.status !== "published")) {
       return NextResponse.json({ error: "Event not found" }, { status: 404 });
     }
 
@@ -42,7 +43,7 @@ export async function PUT(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    if (!canAccessDashboard(session.user.role as "member" | "officer" | "admin" | undefined)) {
+    if (!canAccessDashboard(session.user.role as Role | undefined)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -66,7 +67,8 @@ export async function PUT(
       );
     }
 
-    const [updated] = await db.update(events)
+    const [updated] = await db
+      .update(events)
       .set(parsed.data as Partial<typeof events.$inferInsert>)
       .where(eq(events.slug, slug))
       .returning();
@@ -91,7 +93,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    if (!canAccessDashboard(session.user.role as "member" | "officer" | "admin" | undefined)) {
+    if (!canAccessDashboard(session.user.role as Role | undefined)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

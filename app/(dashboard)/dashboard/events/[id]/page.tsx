@@ -17,6 +17,14 @@ type EventFormData = z.infer<typeof insertEventSchema>;
 
 const { fieldLabel, fieldControl, selectControl, sectionTitle } = ui;
 
+function toDateTimeLocal(value: Date | string | null | undefined): string {
+  if (!value) return "";
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export default function EventFormPage() {
   const params = useParams();
   const router = useRouter();
@@ -49,8 +57,8 @@ export default function EventFormPage() {
       shortDescription: "",
       category: "other",
       status: "draft",
-      startDate: new Date(),
-      endDate: undefined,
+      startDate: toDateTimeLocal(new Date()) as unknown as Date,
+      endDate: "" as unknown as Date,
       venue: "",
       isOnline: false,
       meetingLink: "",
@@ -88,17 +96,19 @@ export default function EventFormPage() {
             shortDescription: data.shortDescription || "",
             category: data.category,
             status: data.status,
-            startDate: new Date(data.startDate),
-            endDate: data.endDate ? new Date(data.endDate) : undefined,
+            startDate: toDateTimeLocal(data.startDate) as unknown as Date,
+            endDate: (data.endDate ? toDateTimeLocal(data.endDate) : "") as unknown as Date,
             venue: data.venue || "",
             isOnline: data.isOnline,
             meetingLink: data.meetingLink || "",
             coverImage: data.coverImage || null,
-            maxAttendees: data.maxAttendees || null,
+            maxAttendees: data.maxAttendees ?? null,
             registrationOpen: data.registrationOpen,
             fee: data.fee ?? null,
             eligibility: data.eligibility ?? null,
-            registrationDeadline: data.registrationDeadline ? new Date(data.registrationDeadline) : null,
+            registrationDeadline: (data.registrationDeadline
+              ? toDateTimeLocal(data.registrationDeadline)
+              : null) as unknown as Date | null,
             mode: data.mode ?? null,
             skillLevel: data.skillLevel ?? null,
             registrationStatus: data.registrationStatus ?? null,
@@ -300,7 +310,13 @@ export default function EventFormPage() {
 
               <div className="space-y-1.5">
                 <label className={fieldLabel}>End date</label>
-                <input type="datetime-local" {...register("endDate")} className={fieldControl} />
+                <input
+                  type="datetime-local"
+                  {...register("endDate", {
+                    setValueAs: (v) => (v === "" ? null : v),
+                  })}
+                  className={fieldControl}
+                />
               </div>
             </div>
 
@@ -459,7 +475,9 @@ export default function EventFormPage() {
               label="Max attendees"
               type="number"
               min={0}
-              {...register("maxAttendees", { valueAsNumber: true })}
+              {...register("maxAttendees", {
+                setValueAs: (v) => (v === "" || v === null || v === undefined ? null : Number(v)),
+              })}
               placeholder="Leave empty for unlimited"
             />
           </div>

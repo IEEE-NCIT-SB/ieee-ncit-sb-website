@@ -4,6 +4,8 @@ import { events, posts, pages } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { absoluteSiteUrl } from "@/lib/site-url";
 
+export const dynamic = "force-dynamic";
+
 const publicRoutes = [
   "",
   "about",

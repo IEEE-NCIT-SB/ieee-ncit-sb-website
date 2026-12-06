@@ -1,6 +1,5 @@
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
 import { edgeAuthConfig } from "@/lib/auth/edge";
 
 type AppRole = "member" | "officer" | "admin";
@@ -10,6 +9,7 @@ type AppRole = "member" | "officer" | "admin";
  * Protects /dashboard* (officers + admins only) and /profile (any signed-in user).
  * Unauthenticated users on protected routes are redirected to /login
  * with a `callbackUrl` so they can return after signing in.
+ * Authenticated members hitting /dashboard are redirected to /profile (avoiding a login loop).
  */
 const { auth } = NextAuth(edgeAuthConfig);
 
@@ -24,18 +24,22 @@ export default auth((req) => {
     return NextResponse.next();
   }
 
+  const userId = req.auth?.user?.id;
   const role = req.auth?.user?.role as AppRole | undefined;
 
   if (isDashboard) {
     // Officers + admins only — members with a session stay out of the CMS
-    if (role === "officer" || role === "admin") {
+    if (userId && (role === "officer" || role === "admin")) {
       return NextResponse.next();
     }
-  } else if (isProfile && req.auth) {
+    if (userId) {
+      return NextResponse.redirect(new URL("/profile", nextUrl.origin));
+    }
+  } else if (isProfile && userId) {
     return NextResponse.next();
   }
 
-  // Not authorized — redirect to login with callbackUrl preserved
+  // Not authenticated — redirect to login with callbackUrl preserved
   const loginUrl = new URL("/login", nextUrl.origin);
   loginUrl.searchParams.set("callbackUrl", path + nextUrl.search);
   return NextResponse.redirect(loginUrl);

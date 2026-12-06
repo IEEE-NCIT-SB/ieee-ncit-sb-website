@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, type FormEvent, Suspense } from "react";
+import React, { useState, useEffect, useRef, useCallback, type FormEvent, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -51,6 +51,38 @@ function SearchContent() {
   const requestId = useRef(0);
   const track = useTrack();
 
+  const executeSearch = useCallback(
+    async (q: string, type: string, nextOffset = 0) => {
+      if (!q.trim()) return;
+      const request = ++requestId.current;
+      setLoading(true);
+      setSearchError(false);
+      setSearched(true);
+
+      try {
+        const params = new URLSearchParams({ q, limit: String(PAGE_SIZE), offset: String(nextOffset) });
+        if (type !== "all") params.set("type", type);
+        const res = await fetch(`/api/search?${params.toString()}`);
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error("Search request failed");
+        if (request !== requestId.current) return;
+        setResults(Array.isArray(data.results) ? data.results : []);
+        const totalCount = Number.isFinite(data.total) ? Number(data.total) : 0;
+        setTotal(totalCount);
+        // Privacy: length + count only — never the raw search term.
+        track({ name: "search_query", props: { query_length: q.trim().length, results_count: totalCount } });
+      } catch {
+        if (request !== requestId.current) return;
+        setResults([]);
+        setTotal(0);
+        setSearchError(true);
+      } finally {
+        if (request === requestId.current) setLoading(false);
+      }
+    },
+    [track],
+  );
+
   // Sync state when URL params change
   useEffect(() => {
     const q = searchParams.get("q") ?? "";
@@ -71,36 +103,7 @@ function SearchContent() {
       setSearchError(false);
       setSearched(false);
     }
-  }, [searchParams]);
-
-  async function executeSearch(q: string, type: string, nextOffset = 0) {
-    if (!q.trim()) return;
-    const request = ++requestId.current;
-    setLoading(true);
-    setSearchError(false);
-    setSearched(true);
-
-    try {
-      const params = new URLSearchParams({ q, limit: String(PAGE_SIZE), offset: String(nextOffset) });
-      if (type !== "all") params.set("type", type);
-      const res = await fetch(`/api/search?${params.toString()}`);
-      const data = await res.json();
-      if (!res.ok || data.error) throw new Error("Search request failed");
-      if (request !== requestId.current) return;
-      setResults(Array.isArray(data.results) ? data.results : []);
-      const totalCount = Number.isFinite(data.total) ? Number(data.total) : 0;
-      setTotal(totalCount);
-      // Privacy: length + count only — never the raw search term.
-      track({ name: "search_query", props: { query_length: q.trim().length, results_count: totalCount } });
-    } catch {
-      if (request !== requestId.current) return;
-      setResults([]);
-      setTotal(0);
-      setSearchError(true);
-    } finally {
-      if (request === requestId.current) setLoading(false);
-    }
-  }
+  }, [searchParams, executeSearch]);
 
   function handleFormSubmit(e: FormEvent) {
     e.preventDefault();

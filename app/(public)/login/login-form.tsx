@@ -12,7 +12,7 @@ import { resolveSite } from "@/lib/tenant/resolve";
 
 export function LoginForm() {
   const site = resolveSite();
-  const { status } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
   const errorParam = searchParams.get("error");
@@ -20,6 +20,10 @@ export function LoginForm() {
   const callbackUrl = requestedCallbackUrl.startsWith("/") && !requestedCallbackUrl.startsWith("//")
     ? requestedCallbackUrl
     : "/dashboard";
+  const safeTarget =
+    session?.user?.role === "member" && callbackUrl.startsWith("/dashboard")
+      ? "/profile"
+      : callbackUrl;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,10 +31,10 @@ export function LoginForm() {
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (status === "authenticated") {
-      router.push(callbackUrl);
+    if (status === "authenticated" && session?.user?.id) {
+      router.push(safeTarget);
     }
-  }, [status, router, callbackUrl]);
+  }, [status, session?.user?.id, router, safeTarget]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

@@ -4,6 +4,8 @@ import { sanitizeHtml } from "@/lib/sanitize";
 import { contentToSafeHtml, looksLikeHtml } from "@/lib/content";
 import { rateLimit } from "@/lib/rate-limit";
 import { slugify } from "@/lib/utils";
+import { escapeHtml } from "@/lib/email";
+import { getImageKeyPrefix, sanitizeUploadFolder } from "@/lib/rustfs";
 
 describe("rbac", () => {
   it("enforces role hierarchy", () => {
@@ -61,5 +63,27 @@ describe("slugify", () => {
   it("creates url-safe slugs", () => {
     expect(slugify("Hello World!")).toBe("hello-world");
     expect(slugify("  IEEE NCIT 2026  ")).toBe("ieee-ncit-2026");
+  });
+});
+
+describe("escapeHtml", () => {
+  it("escapes HTML metacharacters", () => {
+    expect(escapeHtml(`<script>alert("x" & 'y')</script>`)).toBe(
+      "&lt;script&gt;alert(&quot;x&quot; &amp; &#39;y&#39;)&lt;/script&gt;",
+    );
+  });
+});
+
+describe("rustfs helpers", () => {
+  it("only extracts prefixes for known variant keys", () => {
+    expect(getImageKeyPrefix("events/123-banner_original.jpg")).toBe("events/123-banner");
+    expect(getImageKeyPrefix("events/123-banner_thumb.webp")).toBe("events/123-banner");
+    expect(getImageKeyPrefix("plain-key.jpg")).toBeNull();
+    expect(getImageKeyPrefix("")).toBeNull();
+  });
+
+  it("sanitizes upload folder names", () => {
+    expect(sanitizeUploadFolder("../events/2026")).toBe("events2026");
+    expect(sanitizeUploadFolder("...")).toBe("general");
   });
 });

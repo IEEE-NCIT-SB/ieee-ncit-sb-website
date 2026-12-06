@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { events } from "@/lib/db/schema";
 import { insertEventSchema } from "@/lib/validators";
-import { canAccessDashboard } from "@/lib/rbac";
+import { canAccessDashboard, type Role } from "@/lib/rbac";
 import { uploadImage } from "@/lib/rustfs";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
@@ -28,11 +28,23 @@ function emptyToNull(value: unknown): unknown {
 
 export async function saveEvent(formData: FormData) {
   const session = await auth();
-  if (!session?.user || !canAccessDashboard(session.user.role as "member" | "officer" | "admin" | undefined)) {
+  if (!session?.user || !canAccessDashboard(session.user.role as Role | undefined)) {
     throw new Error("Unauthorized");
   }
 
   const id = formData.get("id") as string | null;
+  const existing =
+    id && id !== "new"
+      ? await db.query.events.findFirst({
+          where: eq(events.id, Number(id)),
+          columns: { id: true, coverImage: true, slug: true },
+        })
+      : null;
+
+  if (id && id !== "new" && !existing) {
+    throw new Error("Event not found");
+  }
+
   const rawData: Record<string, unknown> = {};
   for (const [key, value] of formData.entries()) {
     if (key === "coverImage" && value instanceof File && value.size === 0) continue;
@@ -42,7 +54,7 @@ export async function saveEvent(formData: FormData) {
     rawData[key] = value;
   }
 
-  if (!rawData.slug || typeof rawData.slug === "string" && rawData.slug.trim() === "") {
+  if (!rawData.slug || (typeof rawData.slug === "string" && rawData.slug.trim() === "")) {
     rawData.slug = slugify(rawData.title as string);
   }
 
@@ -73,7 +85,7 @@ export async function saveEvent(formData: FormData) {
   const parsed = insertEventSchema.safeParse({
     ...rawData,
     startDate: rawData.startDate ? new Date(rawData.startDate as string) : undefined,
-    endDate: rawData.endDate ? new Date(rawData.endDate as string) : undefined,
+    endDate: rawData.endDate ? new Date(rawData.endDate as string) : null,
     maxAttendees: rawData.maxAttendees ? Number(rawData.maxAttendees) : null,
     isOnline: rawData.isOnline === "true" || rawData.isOnline === true,
     registrationOpen: rawData.registrationOpen === "true" || rawData.registrationOpen === true,
@@ -86,7 +98,11 @@ export async function saveEvent(formData: FormData) {
     mode: emptyToNull(rawData.mode),
     skillLevel: emptyToNull(rawData.skillLevel),
     registrationStatus: emptyToNull(rawData.registrationStatus),
-    coverImage: coverImageUrl || rawData.coverImage || null,
+    coverImage:
+      coverImageUrl ??
+      (typeof rawData.coverImage === "string" && rawData.coverImage.trim()
+        ? rawData.coverImage.trim()
+        : existing?.coverImage ?? null),
     gallery: galleryUrls.length > 0 ? galleryUrls : null,
   });
 
@@ -96,10 +112,14 @@ export async function saveEvent(formData: FormData) {
 
   const userId = session.user.id;
 
-  if (id && id !== "new") {
-    await db.update(events)
+  if (existing) {
+    await db
+      .update(events)
       .set({ ...parsed.data, updatedAt: new Date() } as typeof events.$inferInsert)
-      .where(eq(events.id, Number(id)));
+      .where(eq(events.id, existing.id));
+    if (existing.slug !== parsed.data.slug) {
+      revalidatePath(`/events/${existing.slug}`);
+    }
   } else {
     await db.insert(events).values({
       ...parsed.data,
@@ -107,14 +127,16 @@ export async function saveEvent(formData: FormData) {
     } as typeof events.$inferInsert);
   }
 
+  revalidatePath("/");
   revalidatePath("/dashboard/events");
   revalidatePath("/gallery");
   revalidatePath("/events");
+  revalidatePath(`/events/${parsed.data.slug}`);
 }
 
 export async function getEvent(id: number) {
   const session = await auth();
-  if (!session?.user || !canAccessDashboard(session.user.role as "member" | "officer" | "admin" | undefined)) {
+  if (!session?.user || !canAccessDashboard(session.user.role as Role | undefined)) {
     throw new Error("Unauthorized");
   }
 
@@ -130,10 +152,22 @@ export async function getEvent(id: number) {
 
 export async function deleteEvent(id: number) {
   const session = await auth();
-  if (!session?.user || !canAccessDashboard(session.user.role as "member" | "officer" | "admin" | undefined)) {
+  if (!session?.user || !canAccessDashboard(session.user.role as Role | undefined)) {
     throw new Error("Unauthorized");
   }
 
+  const existing = await db.query.events.findFirst({
+    where: eq(events.id, id),
+    columns: { slug: true },
+  });
+
   await db.delete(events).where(eq(events.id, id));
+
+  revalidatePath("/");
   revalidatePath("/dashboard/events");
+  revalidatePath("/events");
+  revalidatePath("/gallery");
+  if (existing?.slug) {
+    revalidatePath(`/events/${existing.slug}`);
+  }
 }

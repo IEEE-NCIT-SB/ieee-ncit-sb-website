@@ -1,10 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { updateRoleSchema } from "@/lib/validators";
-import { canManageRoles } from "@/lib/rbac";
+import { canAccessDashboard, canManageRoles, type Role } from "@/lib/rbac";
+
+async function hasAnotherActiveAdmin(excludeUserId: string): Promise<boolean> {
+  const [{ count }] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(users)
+    .where(and(eq(users.role, "admin"), eq(users.isActive, true), ne(users.id, excludeUserId)));
+  return Number(count) >= 1;
+}
 
 export async function GET(
   _request: NextRequest,
@@ -17,6 +25,10 @@ export async function GET(
     }
 
     const { id } = await params;
+    const isStaff = canAccessDashboard(session.user.role as Role | undefined);
+    if (session.user.id !== id && !isStaff) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
     const member = await db.query.users.findFirst({
       where: eq(users.id, id),
@@ -59,7 +71,7 @@ export async function PATCH(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    if (!canManageRoles(session.user.role as "member" | "officer" | "admin" | undefined)) {
+    if (!canManageRoles(session.user.role as Role | undefined)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -83,7 +95,24 @@ export async function PATCH(
       return NextResponse.json({ error: "Member not found" }, { status: 404 });
     }
 
-    const [updated] = await db.update(users)
+    if (id === session.user.id && parsed.data.role !== "admin") {
+      return NextResponse.json(
+        { error: "You cannot remove your own admin role." },
+        { status: 400 },
+      );
+    }
+
+    if (existing.role === "admin" && parsed.data.role !== "admin") {
+      if (!(await hasAnotherActiveAdmin(id))) {
+        return NextResponse.json(
+          { error: "Cannot demote the last active admin." },
+          { status: 400 },
+        );
+      }
+    }
+
+    const [updated] = await db
+      .update(users)
       .set({ role: parsed.data.role })
       .where(eq(users.id, id))
       .returning({
@@ -113,7 +142,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    if (!canManageRoles(session.user.role as "member" | "officer" | "admin" | undefined)) {
+    if (!canManageRoles(session.user.role as Role | undefined)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -127,7 +156,24 @@ export async function DELETE(
       return NextResponse.json({ error: "Member not found" }, { status: 404 });
     }
 
-    await db.update(users)
+    if (id === session.user.id) {
+      return NextResponse.json(
+        { error: "You cannot deactivate your own account." },
+        { status: 400 },
+      );
+    }
+
+    if (existing.role === "admin" && existing.isActive) {
+      if (!(await hasAnotherActiveAdmin(id))) {
+        return NextResponse.json(
+          { error: "Cannot deactivate the last active admin." },
+          { status: 400 },
+        );
+      }
+    }
+
+    await db
+      .update(users)
       .set({ isActive: false })
       .where(eq(users.id, id));
 

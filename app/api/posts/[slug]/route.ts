@@ -4,21 +4,22 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { posts } from "@/lib/db/schema";
 import { insertPostSchema } from "@/lib/validators";
-import { canAccessDashboard } from "@/lib/rbac";
+import { canAccessDashboard, type Role } from "@/lib/rbac";
 
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ slug: string }> },
 ) {
   try {
-    const { slug } = await params;
+    const [{ slug }, session] = await Promise.all([params, auth()]);
+    const isStaff = canAccessDashboard(session?.user?.role as Role | undefined);
 
     const post = await db.query.posts.findFirst({
       where: eq(posts.slug, slug),
-      with: { author: { columns: { id: true, name: true, email: true, image: true } } },
+      with: { author: { columns: { id: true, name: true, image: true } } },
     });
 
-    if (!post) {
+    if (!post || (!isStaff && post.status !== "published")) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 
@@ -42,7 +43,7 @@ export async function PUT(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    if (!canAccessDashboard(session.user.role as "member" | "officer" | "admin" | undefined)) {
+    if (!canAccessDashboard(session.user.role as Role | undefined)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -68,10 +69,11 @@ export async function PUT(
 
     const updateData: Partial<typeof posts.$inferInsert> = { ...parsed.data };
     if (parsed.data.status === "published" && existing.status !== "published") {
-      updateData.publishedAt = new Date();
+      updateData.publishedAt = existing.publishedAt ?? new Date();
     }
 
-    const [updated] = await db.update(posts)
+    const [updated] = await db
+      .update(posts)
       .set(updateData)
       .where(eq(posts.slug, slug))
       .returning();
@@ -96,7 +98,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    if (!canAccessDashboard(session.user.role as "member" | "officer" | "admin" | undefined)) {
+    if (!canAccessDashboard(session.user.role as Role | undefined)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

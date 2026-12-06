@@ -6,7 +6,7 @@ export const insertEventSchema = createInsertSchema(events).omit({
   id: true, createdAt: true, updatedAt: true, createdBy: true,
 }).extend({
   startDate: z.coerce.date(),
-  endDate: z.coerce.date().optional(),
+  endDate: z.coerce.date().nullable().optional(),
   gallery: z.array(z.string().min(1)).nullable().optional(),
   // Event facts (W2.1) — all optional so existing rows / partial forms still parse.
   fee: z.string().max(120).nullable().optional(),

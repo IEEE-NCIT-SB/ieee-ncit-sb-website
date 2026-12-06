@@ -2,6 +2,8 @@ import { S3Client, PutObjectCommand, DeleteObjectCommand, ListObjectsV2Command }
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import sharp from "sharp";
 
+export const MAX_IMAGE_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
+
 function getS3() {
   return new S3Client({
     endpoint: process.env.RUSTFS_ENDPOINT!,
@@ -29,16 +31,36 @@ const SIZES: ImageSize[] = [
   { width: 150, height: 150, suffix: "thumb" },
 ];
 
+export function sanitizeUploadFolder(folder: string): string {
+  const cleaned = folder.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 50);
+  return cleaned || "general";
+}
+
+/**
+ * Extract the shared object-key prefix for variant cleanup only when `key`
+ * matches `<prefix>_(original|lg|md|sm|thumb).<ext>`. Returns `null` otherwise
+ * so callers never list with an empty prefix and wipe unrelated bucket objects.
+ */
+export function getImageKeyPrefix(key: string): string | null {
+  const trimmed = key.trim();
+  if (!trimmed) return null;
+  const match = trimmed.match(/^(.+)_(original|lg|md|sm|thumb)\.[a-z0-9]+$/i);
+  return match?.[1] || null;
+}
+
 export async function uploadImage(
   file: File,
   folder: string = "general",
-): Promise<{ url: string; thumbnail: string; sizes: Record<string, string> }> {
+): Promise<{ url: string; thumbnail: string; key: string; sizes: Record<string, string> }> {
+  if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+    throw new Error(`File exceeds maximum allowed size of ${MAX_IMAGE_UPLOAD_BYTES / (1024 * 1024)} MB.`);
+  }
   if (!ALLOWED_TYPES.includes(file.type)) {
     throw new Error(`Invalid file type: ${file.type}. Allowed: ${ALLOWED_TYPES.join(", ")}`);
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  return uploadImageBuffer(buffer, file.type, folder);
+  return uploadImageBuffer(buffer, file.type, folder, file.name);
 }
 
 /** Upload from a Buffer (scripts / Discord sync). Converts HEIC → JPEG when needed. */
@@ -48,6 +70,10 @@ export async function uploadImageBuffer(
   folder: string = "general",
   filenameHint?: string,
 ): Promise<{ url: string; thumbnail: string; key: string; sizes: Record<string, string> }> {
+  if (buffer.byteLength > MAX_IMAGE_UPLOAD_BYTES) {
+    throw new Error(`File exceeds maximum allowed size of ${MAX_IMAGE_UPLOAD_BYTES / (1024 * 1024)} MB.`);
+  }
+
   let working = buffer;
   let mime = mimeType.split(";")[0]!.trim().toLowerCase();
 
@@ -68,15 +94,26 @@ export async function uploadImageBuffer(
     throw new Error(`Invalid file type: ${mime}. Allowed: ${ALLOWED_TYPES.join(", ")}`);
   }
 
+  // Verify the payload is a valid image before writing anything to object storage.
+  try {
+    const metadata = await sharp(working).metadata();
+    if (!metadata.format || !metadata.width || !metadata.height) {
+      throw new Error("Missing image dimensions");
+    }
+  } catch {
+    throw new Error("Uploaded file is not a valid image.");
+  }
+
   const s3 = getS3();
   const BUCKET = getBucket();
+  const safeFolder = sanitizeUploadFolder(folder);
   const ext = mime.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
   const safeHint = (filenameHint || "img")
     .replace(/[^a-zA-Z0-9._-]+/g, "-")
     .slice(0, 40);
-  const key = `${folder}/${Date.now()}-${safeHint}-${Math.random().toString(36).substring(2, 8)}`;
+  const key = `${safeFolder}/${Date.now()}-${safeHint}-${Math.random().toString(36).substring(2, 8)}`;
   const publicBase =
-    process.env.RUSTFS_PUBLIC_URL || `${process.env.RUSTFS_ENDPOINT}/${BUCKET}`;
+    (process.env.RUSTFS_PUBLIC_URL || `${process.env.RUSTFS_ENDPOINT}/${BUCKET}`).replace(/\/+$/, "");
 
   const sizes: Record<string, string> = {};
 
@@ -120,9 +157,22 @@ export async function uploadImageBuffer(
 }
 
 export async function deleteImage(key: string): Promise<void> {
+  const trimmed = key.trim();
+  if (!trimmed) return;
+
   const s3 = getS3();
   const BUCKET = getBucket();
-  const prefix = key.split("_").slice(0, -1).join("_");
+  const prefix = getImageKeyPrefix(trimmed);
+
+  if (!prefix) {
+    await s3.send(
+      new DeleteObjectCommand({
+        Bucket: BUCKET,
+        Key: trimmed,
+      }),
+    );
+    return;
+  }
 
   const list = await s3.send(
     new ListObjectsV2Command({

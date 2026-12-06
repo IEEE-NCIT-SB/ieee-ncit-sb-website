@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { accounts, sessions, users, verificationTokens } from "@/lib/db/schema";
 import { verifyPassword } from "@/lib/auth/password";
 import { edgeAuthConfig } from "@/lib/auth/edge";
+import { rateLimit } from "@/lib/rate-limit";
 
 type AppRole = "member" | "officer" | "admin";
 
@@ -36,6 +37,9 @@ export const authConfig = {
           .toLowerCase();
         const password = String(credentials?.password ?? "");
         if (!email || !password) return null;
+
+        const limited = rateLimit(`login:${email}`, 10, 15 * 60_000);
+        if (!limited.ok) return null;
 
         const user = await db.query.users.findFirst({
           where: (u, { eq: e }) => e(u.email, email),
@@ -75,8 +79,7 @@ export const authConfig = {
           columns: { role: true, name: true, email: true, image: true, isActive: true },
         });
         if (!dbUser || !dbUser.isActive) {
-          token.role = "member";
-          return token;
+          return null;
         }
         token.role = dbUser.role as AppRole;
         token.name = dbUser.name || token.name;

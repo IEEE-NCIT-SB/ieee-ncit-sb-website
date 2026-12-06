@@ -17,6 +17,7 @@
     "db:migrate": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx scripts/seed.ts",
+    "user:create": "tsx scripts/create-admin.ts",
     "team:sync": "tsx scripts/sync-team.ts",
     "photos:sync": "tsx scripts/sync-discord-photos.ts",
     "docker:build": "docker build -t ieee-ncit .",

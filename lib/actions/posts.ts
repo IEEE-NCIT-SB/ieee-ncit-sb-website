@@ -4,10 +4,10 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { posts, tags, postTags } from "@/lib/db/schema";
 import { insertPostSchema } from "@/lib/validators";
-import { canAccessDashboard } from "@/lib/rbac";
+import { canAccessDashboard, type Role } from "@/lib/rbac";
 import { uploadImage } from "@/lib/rustfs";
 import { revalidatePath } from "next/cache";
-import { eq, and } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 function slugify(text: string): string {
   return text
@@ -36,12 +36,25 @@ async function upsertTags(tagNames: string[]): Promise<number[]> {
 
 export async function savePost(formData: FormData) {
   const session = await auth();
-  if (!session?.user || !canAccessDashboard(session.user.role as "member" | "officer" | "admin" | undefined)) {
+  if (!session?.user || !canAccessDashboard(session.user.role as Role | undefined)) {
     throw new Error("Unauthorized");
   }
 
   const id = formData.get("id") as string | null;
+  const existing =
+    id && id !== "new"
+      ? await db.query.posts.findFirst({
+          where: eq(posts.id, Number(id)),
+          columns: { id: true, coverImage: true, publishedAt: true, slug: true },
+        })
+      : null;
+
+  if (id && id !== "new" && !existing) {
+    throw new Error("Post not found");
+  }
+
   const rawData: Record<string, unknown> = {};
+  const hasTagsField = formData.has("tags");
   let tagsInput = "";
 
   for (const [key, value] of formData.entries()) {
@@ -51,10 +64,11 @@ export async function savePost(formData: FormData) {
       tagsInput = value as string;
       continue;
     }
+    if (value instanceof File) continue;
     rawData[key] = value;
   }
 
-  if (!rawData.slug || typeof rawData.slug === "string" && rawData.slug.trim() === "") {
+  if (!rawData.slug || (typeof rawData.slug === "string" && rawData.slug.trim() === "")) {
     rawData.slug = slugify(rawData.title as string);
   }
 
@@ -67,8 +81,11 @@ export async function savePost(formData: FormData) {
 
   const parsed = insertPostSchema.safeParse({
     ...rawData,
-    coverImage: coverImageUrl || rawData.coverImage || null,
-    publishedAt: rawData.status === "published" ? new Date() : null,
+    coverImage:
+      coverImageUrl ??
+      (typeof rawData.coverImage === "string" && rawData.coverImage.trim()
+        ? rawData.coverImage.trim()
+        : existing?.coverImage ?? null),
   });
 
   if (!parsed.success) {
@@ -76,28 +93,46 @@ export async function savePost(formData: FormData) {
   }
 
   const userId = session.user.id;
+  const nextPublishedAt =
+    parsed.data.status === "published"
+      ? existing?.publishedAt ?? new Date()
+      : parsed.data.status === "draft"
+        ? null
+        : existing?.publishedAt ?? null;
 
-  if (id && id !== "new") {
-    await db.update(posts)
-      .set({ ...parsed.data, updatedAt: new Date() } as typeof posts.$inferInsert)
-      .where(eq(posts.id, Number(id)));
+  if (existing) {
+    await db
+      .update(posts)
+      .set({
+        ...parsed.data,
+        publishedAt: nextPublishedAt,
+        updatedAt: new Date(),
+      } as typeof posts.$inferInsert)
+      .where(eq(posts.id, existing.id));
 
-    if (tagsInput) {
+    if (hasTagsField) {
       const tagNames = tagsInput.split(",").map((t) => t.trim()).filter(Boolean);
       const tagIds = await upsertTags(tagNames);
-      await db.delete(postTags).where(eq(postTags.postId, Number(id)));
+      await db.delete(postTags).where(eq(postTags.postId, existing.id));
       if (tagIds.length > 0) {
-        await db.insert(postTags).values(tagIds.map((tagId) => ({ postId: Number(id), tagId })));
+        await db.insert(postTags).values(tagIds.map((tagId) => ({ postId: existing.id, tagId })));
       }
     }
-  } else {
-    const [inserted] = await db.insert(posts).values({
-      ...parsed.data,
-      authorId: userId,
-      publishedAt: parsed.data.status === "published" ? new Date() : null,
-    } as typeof posts.$inferInsert).returning();
 
-    if (tagsInput) {
+    if (existing.slug !== parsed.data.slug) {
+      revalidatePath(`/blog/${existing.slug}`);
+    }
+  } else {
+    const [inserted] = await db
+      .insert(posts)
+      .values({
+        ...parsed.data,
+        authorId: userId,
+        publishedAt: nextPublishedAt,
+      } as typeof posts.$inferInsert)
+      .returning();
+
+    if (hasTagsField && tagsInput.trim()) {
       const tagNames = tagsInput.split(",").map((t) => t.trim()).filter(Boolean);
       const tagIds = await upsertTags(tagNames);
       if (tagIds.length > 0) {
@@ -106,12 +141,15 @@ export async function savePost(formData: FormData) {
     }
   }
 
+  revalidatePath("/");
   revalidatePath("/dashboard/posts");
+  revalidatePath("/blog");
+  revalidatePath(`/blog/${parsed.data.slug}`);
 }
 
 export async function getPost(id: number) {
   const session = await auth();
-  if (!session?.user || !canAccessDashboard(session.user.role as "member" | "officer" | "admin" | undefined)) {
+  if (!session?.user || !canAccessDashboard(session.user.role as Role | undefined)) {
     throw new Error("Unauthorized");
   }
 
@@ -133,10 +171,21 @@ export async function getPost(id: number) {
 
 export async function deletePost(id: number) {
   const session = await auth();
-  if (!session?.user || !canAccessDashboard(session.user.role as "member" | "officer" | "admin" | undefined)) {
+  if (!session?.user || !canAccessDashboard(session.user.role as Role | undefined)) {
     throw new Error("Unauthorized");
   }
 
+  const existing = await db.query.posts.findFirst({
+    where: eq(posts.id, id),
+    columns: { slug: true },
+  });
+
   await db.delete(posts).where(eq(posts.id, id));
+
+  revalidatePath("/");
   revalidatePath("/dashboard/posts");
+  revalidatePath("/blog");
+  if (existing?.slug) {
+    revalidatePath(`/blog/${existing.slug}`);
+  }
 }

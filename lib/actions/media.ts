@@ -28,13 +28,12 @@ export async function uploadMedia(formData: FormData) {
 
   try {
     const result = await uploadImage(file, folder);
-    const key = result.url.split(`/${process.env.RUSTFS_BUCKET}/`)[1] || result.url;
 
     const [row] = await db
       .insert(media)
       .values({
         url: result.url,
-        key,
+        key: result.key,
         thumbnail: result.thumbnail,
         alt,
         mime: file.type,

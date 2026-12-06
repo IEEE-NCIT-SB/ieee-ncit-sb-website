@@ -545,8 +545,14 @@ async function seed() {
     ]);
   }
 
-  // Homepage sections with rich announcements
-  await db.insert(schema.homepageSections).values([
+  // Homepage sections (idempotent: seed only when empty)
+  const existingSections = await db
+    .select({ id: schema.homepageSections.id })
+    .from(schema.homepageSections)
+    .limit(1);
+
+  if (existingSections.length === 0) {
+    await db.insert(schema.homepageSections).values([
     {
       type: "hero",
       title: "Hero",
@@ -585,7 +591,8 @@ async function seed() {
         cta: { label: "View membership guide", href: "/membership" },
       },
     },
-  ]);
+    ]);
+  }
 
   await db
     .insert(schema.siteSettings)

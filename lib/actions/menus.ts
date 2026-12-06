@@ -34,16 +34,28 @@ export async function getMenusWithItems() {
   });
 }
 
+function isSafeMenuHref(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed || /[\u0000-\u001f]/.test(trimmed)) return false;
+  if (/^\/(?![\\/])/.test(trimmed)) return true;
+  if (/^https?:\/\//i.test(trimmed)) return true;
+  if (/^mailto:[^\s@]+@[^\s@]+$/i.test(trimmed)) return true;
+  return false;
+}
+
 export async function saveMenuItem(formData: FormData) {
   await requireOfficer();
   const id = formData.get("id") as string | null;
   const menuId = Number(formData.get("menuId"));
-  const label = formData.get("label") as string;
-  const href = formData.get("href") as string;
+  const label = ((formData.get("label") as string) || "").trim();
+  const href = ((formData.get("href") as string) || "").trim();
   const displayOrder = Number(formData.get("displayOrder") || 0);
   const isExternal = formData.get("isExternal") === "on" || formData.get("isExternal") === "true";
 
   if (!label || !href || !menuId) throw new Error("Missing required fields");
+  if (!isSafeMenuHref(href)) {
+    throw new Error("Menu destination must be a site path (/...), http(s) URL, or mailto link.");
+  }
 
   if (id && id !== "new") {
     await db
