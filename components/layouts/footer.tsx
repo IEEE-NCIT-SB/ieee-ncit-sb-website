@@ -294,9 +294,10 @@ export function Footer(props: {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="IEEE Collabratec"
-                    className="rounded text-xs font-semibold text-ieee-cyan transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+                    className="inline-flex items-center gap-1 rounded text-xs font-semibold text-white/85 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
                   >
-                    IEEE Collabratec
+                    <span>IEEE Collabratec</span>
+                    <ArrowUpRight className="h-3 w-3 text-ieee-cyan" aria-hidden="true" />
                   </a>
                 </li>
               </ul>

@@ -126,10 +126,7 @@ export default async function EventRegisterPage({ params }: Props) {
         {/* Card Header */}
         <div className="rounded-2xl border border-site-line bg-white p-6 sm:p-8 shadow-sm">
           <div className="border-b border-site-line pb-5 mb-6">
-            <span className="rounded-md bg-brand-50 px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue border border-ieee-blue/20">
-              Event registration
-            </span>
-            <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold text-ieee-navy">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-ieee-navy">
               {event.title}
             </h1>
 

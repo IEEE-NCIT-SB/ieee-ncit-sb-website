@@ -1,6 +1,7 @@
 import React from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
-import { Target, Eye, Compass, ExternalLink } from "lucide-react";
+import { ArrowRight, Target, Eye, Compass, ExternalLink } from "lucide-react";
 import { resolveSite } from "@/lib/tenant/resolve";
 import { getAboutContent } from "@/lib/site-content";
 import { getSiteIcon } from "@/lib/site-content/icons";
@@ -49,10 +50,10 @@ export default function AboutPage() {
         description={content.intro.description}
       />
 
-      <section className="border-b border-site-line bg-site-canvas">
+      <section className="border-b border-site-line bg-site-tint/50">
         <dl className="mx-auto grid max-w-7xl divide-y divide-site-line px-4 sm:grid-cols-2 sm:divide-x sm:divide-y-0 sm:px-6 lg:grid-cols-4 lg:px-8">
           {branchSpecs.map((spec) => (
-            <div key={spec.label} className="py-4 sm:px-5 sm:first:pl-0 lg:px-6">
+            <div key={spec.label} className="py-5 sm:px-5 sm:first:pl-0 lg:px-6 lg:py-6">
               <dt className="text-sm font-semibold text-site-muted">{spec.label}</dt>
               <dd className="mt-1 font-display text-lg font-bold leading-snug text-site-ink">
                 {spec.value}
@@ -153,9 +154,9 @@ export default function AboutPage() {
       </section>
 
       {/* Core Pillars Grid */}
-      <section className="border-b border-site-line bg-surface py-20 sm:py-24">
+      <section className="border-b border-site-line bg-site-tint/40 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto mb-14 max-w-2xl text-center">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
             <h2 className="font-display text-3xl font-bold text-ieee-navy sm:text-4xl">
               {content.pillarsSection.title}
             </h2>
@@ -164,21 +165,21 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {content.pillarsSection.items.map((pillar) => {
               const Icon = getSiteIcon(pillar.icon);
               return (
                 <div
                   key={pillar.title}
-                  className="rounded-2xl border border-site-line bg-white p-7 shadow-sm transition-all hover:border-ieee-blue/40 hover:shadow-md"
+                  className="rounded-2xl border border-site-line bg-white p-6 shadow-2xs transition-all hover:border-ieee-blue/40 hover:shadow-sm"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-ieee-blue">
-                    <Icon className="h-6 w-6" />
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-ieee-blue">
+                    <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="mt-5 font-display text-xl font-bold text-ieee-navy">
                     {pillar.title}
                   </h3>
-                  <p className="mt-3 text-base leading-relaxed text-site-muted">
+                  <p className="mt-2.5 text-base leading-relaxed text-site-muted">
                     {pillar.description}
                   </p>
                 </div>
@@ -189,21 +190,32 @@ export default function AboutPage() {
       </section>
 
       {/* Action Banner */}
-      <section className="bg-body py-20 sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <h2 className="font-display text-4xl font-bold text-ieee-navy sm:text-5xl">
-            {content.cta.title}
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-site-muted sm:text-lg">
-            {content.cta.description}
-          </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Button href={content.cta.primaryCta.href} size="lg" variant="primary">
-              {content.cta.primaryCta.label}
-            </Button>
-            <Button href={content.cta.secondaryCta.href} size="lg" variant="outline">
-              {content.cta.secondaryCta.label}
-            </Button>
+      <section className="bg-body py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-6 rounded-2xl bg-ieee-blue px-6 py-10 text-white shadow-sm sm:px-10 sm:py-12 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                {content.cta.title}
+              </h2>
+              <p className="m-0 mt-3 text-base leading-relaxed text-white/90 sm:text-lg">
+                {content.cta.description}
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 shrink-0 sm:flex-row sm:flex-wrap sm:items-center">
+              <Link
+                href={content.cta.primaryCta.href}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-6 py-3 text-base font-semibold text-ieee-navy shadow-2xs transition-colors hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+              >
+                <span>{content.cta.primaryCta.label}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href={content.cta.secondaryCta.href}
+                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/35 bg-white/10 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+              >
+                {content.cta.secondaryCta.label}
+              </Link>
+            </div>
           </div>
         </div>
       </section>

@@ -39,9 +39,9 @@ export default function MembershipPage() {
       </IntroComponent>
 
       {/* Benefits Grid */}
-      <section className="border-b border-site-line bg-body py-12 sm:py-16">
+      <section className="border-b border-site-line bg-site-tint/50 py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 max-w-2xl">
+          <div className="mb-10 max-w-2xl">
             <h2 className="font-display text-3xl font-bold text-site-ink sm:text-4xl">
               {content.benefitsSection.title}
             </h2>
@@ -50,13 +50,18 @@ export default function MembershipPage() {
             </p>
           </div>
 
-          <div className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {content.benefitsSection.items.map((benefit) => {
               const Icon = getSiteIcon(benefit.icon);
               return (
-                <article key={benefit.title} className="border-t border-site-line py-5">
-                  <div className="flex items-start gap-3">
-                    <Icon aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-site-brand" />
+                <article
+                  key={benefit.title}
+                  className="rounded-2xl border border-site-line bg-white p-6 shadow-2xs transition-all hover:border-ieee-blue/40 hover:shadow-sm"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-ieee-blue">
+                      <Icon aria-hidden="true" className="h-5 w-5" />
+                    </span>
                     <h3 className="font-display text-lg font-bold text-site-ink">
                       {benefit.title}
                     </h3>
@@ -72,9 +77,9 @@ export default function MembershipPage() {
       </section>
 
       {/* Steps Guide & Dues Card */}
-      <section className="border-b border-site-line bg-surface py-20 sm:py-24">
+      <section className="border-b border-site-line bg-body py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="space-y-6 lg:col-span-7">
               <div>
                 <h2 className="font-display text-3xl font-bold text-site-ink sm:text-4xl">
@@ -85,15 +90,15 @@ export default function MembershipPage() {
                 </p>
               </div>
 
-              <ol className="divide-y divide-site-line border-y border-site-line">
+              <ol className="divide-y divide-site-line overflow-hidden rounded-2xl border border-site-line bg-white shadow-2xs">
                 {content.stepsSection.items.map((step) => (
                   <li
                     key={step.num}
-                    className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-3 py-5"
+                    className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-3 p-5 sm:p-6"
                   >
                     <span
                       aria-hidden="true"
-                      className="font-display text-2xl font-bold text-site-brand"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 font-mono text-sm font-bold text-ieee-blue"
                     >
                       {step.num}
                     </span>
@@ -101,7 +106,7 @@ export default function MembershipPage() {
                       <h3 className="font-display text-lg font-bold text-site-ink">
                         {step.title}
                       </h3>
-                      <p className="mt-2 text-base leading-relaxed text-site-muted">
+                      <p className="mt-1.5 text-base leading-relaxed text-site-muted">
                         {step.desc}
                       </p>
                     </div>
@@ -109,8 +114,8 @@ export default function MembershipPage() {
                 ))}
               </ol>
 
-              <aside className="mt-6 flex items-start gap-3 border-l-4 border-site-brand bg-site-tint p-5 text-site-muted">
-                <CreditCard className="mt-0.5 h-6 w-6 shrink-0 text-ieee-blue" />
+              <aside className="flex items-start gap-3.5 rounded-xl border border-site-line border-l-4 border-l-ieee-blue bg-site-tint/60 p-5 text-site-muted">
+                <CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-ieee-blue" />
                 <div className="text-base leading-relaxed">
                   <p className="font-bold text-ieee-navy">{content.paymentNotice.title}</p>
                   <p className="mt-1">{content.paymentNotice.body}</p>
@@ -118,12 +123,12 @@ export default function MembershipPage() {
               </aside>
             </div>
 
-            <div className="space-y-6 lg:col-span-5">
-              <div className="border-t-2 border-site-brand bg-site-canvas pt-5">
+            <div className="lg:sticky lg:top-28 lg:col-span-5">
+              <div className="rounded-2xl border border-site-line border-t-4 border-t-ieee-blue bg-white p-6 shadow-xs sm:p-7">
                 <h3 className="font-display text-2xl font-bold text-site-ink">
                   {content.duesCard.title}
                 </h3>
-                <p className="mt-2 text-base leading-relaxed text-site-muted">
+                <p className="mt-2.5 text-base leading-relaxed text-site-muted">
                   {content.duesCard.body}
                 </p>
 
@@ -153,7 +158,7 @@ export default function MembershipPage() {
       </section>
 
       {/* FAQ Accordion */}
-      <section className="bg-body py-12 sm:py-16">
+      <section className="bg-site-tint/40 py-14 sm:py-20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 max-w-2xl">
             <h2 className="font-display text-3xl font-bold text-site-ink sm:text-4xl">

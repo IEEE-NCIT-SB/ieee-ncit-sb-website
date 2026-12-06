@@ -1,16 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { resolveSite } from "@/lib/tenant/resolve";
 
 export default function NotFound() {
-  const site = resolveSite();
-
   return (
     <main className="flex min-h-[70vh] items-center justify-center bg-site-canvas px-4 py-16 text-site-ink">
-      <div className="mx-auto max-w-xl border-y border-site-line py-10 text-center sm:px-6">
-        <p className="text-sm font-semibold uppercase tracking-widest text-site-brand">
-          404 · {site.identity.shortName}
-        </p>
-        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-ieee-navy sm:text-4xl">
+      <div className="mx-auto max-w-xl rounded-2xl border border-site-line bg-white p-8 text-center shadow-xs sm:p-10">
+        <span className="inline-flex items-center rounded-md border border-ieee-blue/20 bg-brand-50 px-2.5 py-1 font-mono text-xs font-bold text-ieee-blue">
+          Error 404
+        </span>
+        <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-ieee-navy sm:text-4xl">
           Page not found
         </h1>
         <p className="mt-3 text-base leading-relaxed text-site-muted">

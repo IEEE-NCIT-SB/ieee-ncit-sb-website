@@ -61,6 +61,14 @@
   --text-display--line-height: var(--leading-tight);
   --text-hero: var(--type-hero);
   --text-hero--line-height: 1.12;
+
+  /* Override Astryx's 28px --radius-xl hijack with crisp institutional IEEE radii */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
 }
 
 @theme inline {

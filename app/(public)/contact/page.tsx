@@ -17,6 +17,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { redirect } from "next/navigation";
+import { ui } from "@/lib/design";
 import { PageIntro } from "@/components/marketing/page-intro";
 
 const site = resolveSite();
@@ -81,23 +82,23 @@ export default function ContactPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
             {/* Branch contact details */}
-            <div className="space-y-8 lg:col-span-5">
-              <div>
+            <div className="space-y-6 lg:col-span-5">
+              <div className="rounded-2xl border border-site-line bg-site-canvas p-6 shadow-2xs sm:p-7">
                 <h2 className="mb-6 font-display text-2xl font-bold text-site-ink">
                   {content.infoHeading}
                 </h2>
 
-                <div className="space-y-6">
+                <div className="space-y-5">
                   {/* Address */}
-                  <div className="flex items-start space-x-4">
-                    <div className="shrink-0 pt-1 text-site-brand">
+                  <div className="flex items-start gap-3.5">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-ieee-blue">
                       <MapPin aria-hidden="true" className="h-5 w-5" />
-                    </div>
+                    </span>
                     <div>
-                      <h3 className="text-sm font-bold uppercase tracking-wider text-site-muted">
+                      <h3 className="text-xs font-semibold text-site-muted">
                         Campus
                       </h3>
-                      <p className="mt-1 text-base font-medium leading-snug text-site-ink">
+                      <p className="mt-0.5 text-base font-semibold leading-snug text-site-ink">
                         {site.identity.college.fullName}
                       </p>
                       <p className="text-sm text-site-muted">{site.identity.contact.address}</p>
@@ -105,17 +106,17 @@ export default function ContactPage() {
                   </div>
 
                   {/* Email */}
-                  <div className="flex items-start space-x-4">
-                    <div className="shrink-0 pt-1 text-site-brand">
+                  <div className="flex items-start gap-3.5">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-ieee-blue">
                       <Mail aria-hidden="true" className="h-5 w-5" />
-                    </div>
+                    </span>
                     <div>
-                      <h3 className="text-sm font-bold uppercase tracking-wider text-site-muted">
+                      <h3 className="text-xs font-semibold text-site-muted">
                         Email
                       </h3>
                       <a
                         href={`mailto:${site.identity.contact.email}`}
-                        className="mt-1 block text-base font-semibold text-ieee-blue hover:underline"
+                        className="mt-0.5 block text-base font-semibold text-ieee-blue hover:underline"
                       >
                         {site.identity.contact.email}
                       </a>
@@ -123,17 +124,17 @@ export default function ContactPage() {
                   </div>
 
                   {/* Phone */}
-                  <div className="flex items-start space-x-4">
-                    <div className="shrink-0 pt-1 text-site-brand">
+                  <div className="flex items-start gap-3.5">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-ieee-blue">
                       <Phone aria-hidden="true" className="h-5 w-5" />
-                    </div>
+                    </span>
                     <div>
-                      <h3 className="text-sm font-bold uppercase tracking-wider text-site-muted">
+                      <h3 className="text-xs font-semibold text-site-muted">
                         Campus telephone
                       </h3>
                       <a
                         href={`tel:${site.identity.contact.phone}`}
-                        className="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-ieee-blue hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent"
+                        className="mt-0.5 inline-flex items-center text-base font-semibold text-ieee-blue hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
                       >
                         {site.identity.contact.phone}
                       </a>
@@ -143,41 +144,43 @@ export default function ContactPage() {
 
                 {/* Social channels */}
                 {socials.some((soc) => soc.link) ? (
-                  <div className="mt-8 border-t border-site-line pt-6">
-                    <h3 className="mb-3 text-sm font-semibold text-site-muted">Connect on social media</h3>
-                    <div className="flex items-center gap-3">
+                  <div className="mt-6 border-t border-site-line pt-5">
+                    <h3 className="mb-3 text-xs font-semibold text-site-muted">Connect on social media</h3>
+                    <div className="flex flex-wrap items-center gap-2.5">
                       {socials.map((soc) => {
                         const Icon = soc.icon;
                         if (!soc.link) return null;
                         return (
-                        <a
-                          key={soc.label}
-                          href={soc.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex h-10 w-10 items-center justify-center rounded-md text-site-muted transition-colors hover:bg-site-tint hover:text-site-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent"
-                          title={soc.label}
-                          aria-label={soc.label}
-                        >
-                          <Icon className="h-5 w-5" />
-                        </a>
+                          <a
+                            key={soc.label}
+                            href={soc.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={ui.chip}
+                            aria-label={soc.label}
+                          >
+                            <Icon className="h-4 w-4 text-ieee-blue" aria-hidden="true" />
+                            <span>{soc.label}</span>
+                          </a>
                         );
                       })}
                     </div>
                   </div>
                 ) : null}
-              </div>
 
-              <a
-                href={campusMapHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border-t border-site-line pt-5 text-sm font-semibold text-site-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-accent"
-              >
-                <MapPin aria-hidden="true" className="h-4 w-4" />
-                Open {site.identity.college.name} in Google Maps
-                <ExternalLink aria-hidden="true" className="h-4 w-4" />
-              </a>
+                <div className="mt-6 border-t border-site-line pt-5">
+                  <a
+                    href={campusMapHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={ui.chip}
+                  >
+                    <MapPin aria-hidden="true" className="h-4 w-4 text-ieee-blue" />
+                    <span>Open {site.identity.college.name} in Google Maps</span>
+                    <ExternalLink aria-hidden="true" className="h-3.5 w-3.5 text-site-muted" />
+                  </a>
+                </div>
+              </div>
             </div>
 
             {/* Contact inquiry form */}

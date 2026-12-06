@@ -17,6 +17,7 @@ import { getPagesContent } from "@/lib/site-content";
 import { siteOverrides } from "@/site/overrides";
 import { ui } from "@/lib/design";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { PageIntro } from "@/components/marketing/page-intro";
 
 const initialTeam = getPagesContent(resolveSite()).team;
@@ -190,6 +191,13 @@ export default async function TeamPage() {
   const teamContent = getPagesContent(site).team;
   const IntroComponent = siteOverrides.PageIntro ?? PageIntro;
 
+  const hasCurrentSections =
+    Boolean(facultyAdvisor) ||
+    execBoard.length > 0 ||
+    coordinators.length > 0 ||
+    committeesAndMembers.length > 0;
+  const isCompletelyEmpty = !hasCurrentSections && pastWithPeople.length === 0;
+
   return (
     <div className="min-h-screen w-full bg-white">
       <IntroComponent
@@ -199,45 +207,72 @@ export default async function TeamPage() {
           ? `Current student officers and faculty advisors for the ${currentBody.label} term.`
           : teamContent.intro.description}
       >
-        <nav aria-label="Jump to a leadership section" className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-          <span className="text-sm font-semibold text-site-muted">Jump to</span>
-          <div className="flex flex-wrap items-center gap-2">
-            {facultyAdvisor ? (
-              <a href="#faculty-advisor" className={ui.chip}>
-                <span>Branch Counselor</span>
-              </a>
-            ) : null}
-            {execBoard.length > 0 ? (
-              <a href="#executive-board" className={ui.chip}>
-                <span>Executive Board</span>
-                <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-ieee-blue">
-                  {execBoard.length}
-                </span>
-              </a>
-            ) : null}
-            {coordinators.length > 0 ? (
-              <a href="#coordinators" className={ui.chip}>
-                <span>Coordinators</span>
-                <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-ieee-blue">
-                  {coordinators.length}
-                </span>
-              </a>
-            ) : null}
-            {committeesAndMembers.length > 0 ? (
-              <a href="#committees" className={ui.chip}>
-                <span>Committees &amp; Members</span>
-                <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-ieee-blue">
-                  {committeesAndMembers.length}
-                </span>
-              </a>
-            ) : null}
-          </div>
-        </nav>
+        {hasCurrentSections ? (
+          <nav aria-label="Jump to a leadership section" className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+            <span className="text-sm font-semibold text-site-muted">Jump to</span>
+            <div className="flex flex-wrap items-center gap-2">
+              {facultyAdvisor ? (
+                <a href="#faculty-advisor" className={ui.chip}>
+                  <span>Branch Counselor</span>
+                </a>
+              ) : null}
+              {execBoard.length > 0 ? (
+                <a href="#executive-board" className={ui.chip}>
+                  <span>Executive Board</span>
+                  <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-ieee-blue">
+                    {execBoard.length}
+                  </span>
+                </a>
+              ) : null}
+              {coordinators.length > 0 ? (
+                <a href="#coordinators" className={ui.chip}>
+                  <span>Coordinators</span>
+                  <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-ieee-blue">
+                    {coordinators.length}
+                  </span>
+                </a>
+              ) : null}
+              {committeesAndMembers.length > 0 ? (
+                <a href="#committees" className={ui.chip}>
+                  <span>Committees &amp; Members</span>
+                  <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-ieee-blue">
+                    {committeesAndMembers.length}
+                  </span>
+                </a>
+              ) : null}
+            </div>
+          </nav>
+        ) : null}
       </IntroComponent>
 
       {/* 2. Main Content */}
       <section className="py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {isCompletelyEmpty ? (
+            <div className="mx-auto max-w-3xl rounded-2xl border border-site-line bg-site-canvas p-7 shadow-2xs sm:p-10">
+              <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-start sm:gap-5">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-ieee-blue">
+                  <Users className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="space-y-3">
+                  <h2 className="font-display text-xl font-bold text-site-ink sm:text-2xl">
+                    Committee roster is being updated
+                  </h2>
+                  <p className="max-w-xl text-base leading-relaxed text-site-muted">
+                    Profiles for the current {site.identity.shortName} executive committee and faculty counselor will appear here once published.
+                  </p>
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <Button href="/about" variant="primary" size="md">
+                      About the branch
+                    </Button>
+                    <Button href="/contact" variant="outline" size="md">
+                      Contact the branch
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : null}
           {/* Faculty Advisor Spotlight */}
           {facultyAdvisor ? (
             <div

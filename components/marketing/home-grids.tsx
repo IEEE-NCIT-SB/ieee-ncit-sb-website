@@ -132,11 +132,11 @@ export function HomeEventsSection({
                   Browse the archive or reach out to our officers for upcoming activities.
                 </p>
               </div>
-              <div className="flex w-full flex-wrap gap-3 sm:w-auto">
-                <Button href="/events" variant="outline" size="md" className="flex-1 sm:flex-initial">
+              <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-3">
+                <Button href="/events" variant="outline" size="md" className="w-full sm:w-auto">
                   Browse archive
                 </Button>
-                <Button href="/contact" variant="primary" size="md" className="flex-1 sm:flex-initial">
+                <Button href="/contact" variant="primary" size="md" className="w-full sm:w-auto">
                   Contact branch
                 </Button>
               </div>
