@@ -55,6 +55,7 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
+ENV HOME=/tmp
 
 RUN addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs
@@ -65,7 +66,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
 # Startup schema-sync & optional admin-bootstrap tooling (isolated from Next standalone)
 COPY --from=deps /app/node_modules ./tooling/node_modules
-COPY package.json drizzle.config.ts ./tooling/
+COPY package.json tsconfig.json drizzle.config.ts ./tooling/
 COPY lib/db ./tooling/lib/db
 COPY lib/auth/password.ts ./tooling/lib/auth/password.ts
 COPY scripts/create-admin.ts ./tooling/scripts/create-admin.ts
@@ -75,7 +76,7 @@ RUN chmod +x ./docker-entrypoint.sh
 USER nextjs
 EXPOSE 3000
 
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD node -e "const port = process.env.PORT || 3000; fetch('http://127.0.0.1:' + port + '/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 CMD ["./docker-entrypoint.sh"]
