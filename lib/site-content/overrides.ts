@@ -1,10 +1,21 @@
 import type { ComponentType, ReactNode } from "react";
 
+export type HeroNextEvent = {
+  title: string;
+  slug: string;
+  category: string;
+  startDate: string | Date;
+  venue: string | null;
+  isOnline: boolean;
+  mode?: "in_person" | "online" | "hybrid" | null;
+};
+
 export type HeroOverrideProps = {
   headline: string;
   subheadline: string;
   primaryCta: { label: string; href: string };
   secondaryCta?: { label: string; href: string };
+  nextEvent?: HeroNextEvent | null;
 };
 
 export type JoinOverrideProps = {

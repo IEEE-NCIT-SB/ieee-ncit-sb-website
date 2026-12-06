@@ -8,13 +8,14 @@ import {
 } from "../../config/navigation.config";
 import { isKnownRoute, toPathname } from "../nav/route-registry";
 
-describe("navigationConfig — five-group hierarchy", () => {
-  it("has exactly the five binding groups in order", () => {
+describe("navigationConfig — clean six-group hierarchy", () => {
+  it("has the six top-level navigation groups in order", () => {
     expect(navigationConfig.groups.map((g) => g.label)).toEqual([
+      "Home",
       "Events",
-      "Get involved",
-      "Projects & updates",
-      "Our branch",
+      "Membership",
+      "Updates",
+      "About",
       "Contact",
     ]);
   });
@@ -27,27 +28,27 @@ describe("navigationConfig — five-group hierarchy", () => {
     }
   });
 
-  it("renders Contact as a plain link and the rest as dropdowns", () => {
+  it("renders Home, Events, Membership, and Contact as plain links and Updates and About as dropdowns", () => {
     const contact = navigationConfig.groups.find((g) => g.label === "Contact");
     expect(contact?.href).toBe("/contact");
     expect(contact?.items).toBeUndefined();
 
+    const plainLinks = navigationConfig.groups.filter((g) => Boolean(g.href));
+    expect(plainLinks.map((g) => g.label)).toEqual(["Home", "Events", "Membership", "Contact"]);
+
     const dropdownGroups = navigationConfig.groups.filter((g) => g.items);
-    expect(dropdownGroups).toHaveLength(4);
+    expect(dropdownGroups).toHaveLength(2);
   });
 
-  it("maps the fixed IA items", () => {
+  it("maps the non-overlapping IA items", () => {
     const byLabel = Object.fromEntries(
       navigationConfig.groups.map((g) => [g.label, g.items?.map((i) => i.href) ?? g.href]),
     );
-    expect(byLabel.Events).toEqual([
-      "/events",
-      "/events?filter=upcoming",
-      "/events?filter=completed",
-    ]);
-    expect(byLabel["Get involved"]).toEqual(["/membership", "/contact"]);
-    expect(byLabel["Projects & updates"]).toEqual(["/blog", "/gallery"]);
-    expect(byLabel["Our branch"]).toEqual(["/about", "/team", "/achievements"]);
+    expect(byLabel.Home).toBe("/");
+    expect(byLabel.Events).toBe("/events");
+    expect(byLabel.Membership).toBe("/membership");
+    expect(byLabel.Updates).toEqual(["/blog", "/gallery"]);
+    expect(byLabel.About).toEqual(["/about", "/team", "/achievements"]);
     expect(byLabel.Contact).toBe("/contact");
   });
 
@@ -56,7 +57,8 @@ describe("navigationConfig — five-group hierarchy", () => {
       .filter((g) => g.items)
       .map((g) => navGroupId(g.label));
     expect(new Set(ids).size).toBe(ids.length);
-    expect(navGroupId("Projects & updates")).toBe("nav-group-projects-updates");
+    expect(navGroupId("Updates")).toBe("nav-group-updates");
+    expect(navGroupId("About")).toBe("nav-group-about");
   });
 });
 
@@ -122,20 +124,20 @@ describe("resolveNavigationGroups — feature gating", () => {
       enableBlog: true,
       enableGallery: true,
     });
-    const projects = groups.find((g) => g.label === "Projects & updates");
-    expect(projects?.items?.map((i) => i.href)).toEqual(["/blog", "/gallery"]);
+    const updates = groups.find((g) => g.label === "Updates");
+    expect(updates?.items?.map((i) => i.href)).toEqual(["/blog", "/gallery"]);
   });
 
   it("hides the Blog item when enableBlog is false", () => {
     const groups = resolveNavigationGroups(navigationConfig, { enableBlog: false });
-    const projects = groups.find((g) => g.label === "Projects & updates");
-    expect(projects?.items?.map((i) => i.href)).toEqual(["/gallery"]);
+    const updates = groups.find((g) => g.label === "Updates");
+    expect(updates?.items?.map((i) => i.href)).toEqual(["/gallery"]);
   });
 
   it("hides the Gallery item when enableGallery is false", () => {
     const groups = resolveNavigationGroups(navigationConfig, { enableGallery: false });
-    const projects = groups.find((g) => g.label === "Projects & updates");
-    expect(projects?.items?.map((i) => i.href)).toEqual(["/blog"]);
+    const updates = groups.find((g) => g.label === "Updates");
+    expect(updates?.items?.map((i) => i.href)).toEqual(["/blog"]);
   });
 
   it("drops the whole group when both of its items are gated off", () => {
@@ -143,13 +145,13 @@ describe("resolveNavigationGroups — feature gating", () => {
       enableBlog: false,
       enableGallery: false,
     });
-    expect(groups.some((g) => g.label === "Projects & updates")).toBe(false);
-    expect(groups).toHaveLength(4);
+    expect(groups.some((g) => g.label === "Updates")).toBe(false);
+    expect(groups).toHaveLength(5);
   });
 
   it("keeps ungated groups untouched", () => {
     const groups = resolveNavigationGroups(navigationConfig, {});
-    expect(groups).toHaveLength(5);
+    expect(groups).toHaveLength(6);
   });
 });
 

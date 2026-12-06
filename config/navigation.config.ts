@@ -51,37 +51,56 @@ export function navGroupId(label: string): string {
   return `nav-group-${slug}`;
 }
 
-/** The five-group hierarchy (binding — see the fixed IA table). */
+/** The six-group hierarchy (clean IA without duplicate Contact links). */
 export const navigationConfig: NavConfig = {
   groups: [
     {
+      label: "Home",
+      href: "/",
+    },
+    {
       label: "Events",
+      href: "/events",
+    },
+    {
+      label: "Membership",
+      href: "/membership",
+    },
+    {
+      label: "Updates",
       items: [
-        { label: "All events", href: "/events" },
-        { label: "Upcoming", href: "/events?filter=upcoming" },
-        { label: "Past events", href: "/events?filter=completed" },
+        {
+          label: "Articles & blog",
+          href: "/blog",
+          description: "Technical articles and branch updates",
+          feature: "enableBlog",
+        },
+        {
+          label: "Photo gallery",
+          href: "/gallery",
+          description: "Highlights from workshops and campus events",
+          feature: "enableGallery",
+        },
       ],
     },
     {
-      label: "Get involved",
+      label: "About",
       items: [
-        { label: "Membership guide", href: "/membership" },
-        { label: "Contact the branch", href: "/contact" },
-      ],
-    },
-    {
-      label: "Projects & updates",
-      items: [
-        { label: "Student articles", href: "/blog", feature: "enableBlog" },
-        { label: "Photo gallery", href: "/gallery", feature: "enableGallery" },
-      ],
-    },
-    {
-      label: "Our branch",
-      items: [
-        { label: "About the branch", href: "/about" },
-        { label: "Team", href: "/team" },
-        { label: "Awards & recognition", href: "/achievements" },
+        {
+          label: "About the branch",
+          href: "/about",
+          description: "Mission, history, and IEEE affiliation",
+        },
+        {
+          label: "Executive team",
+          href: "/team",
+          description: "Current officers, coordinators, and advisor",
+        },
+        {
+          label: "Awards & recognition",
+          href: "/achievements",
+          description: "Verified branch honors and milestones",
+        },
       ],
     },
     {

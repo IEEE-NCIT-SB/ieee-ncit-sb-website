@@ -145,6 +145,27 @@ export default async function HomePage() {
       : Promise.resolve([]),
   ]);
 
+  const showingRecentFallback = upcomingEvents.length === 0;
+  const displayedEvents = showingRecentFallback
+    ? await db
+        .select()
+        .from(events)
+        .where(eq(events.status, "published"))
+        .orderBy(desc(events.startDate))
+        .limit(eventsLimit)
+    : upcomingEvents;
+  const heroNextEvent = upcomingEvents[0]
+    ? {
+        title: upcomingEvents[0].title,
+        slug: upcomingEvents[0].slug,
+        category: upcomingEvents[0].category,
+        startDate: upcomingEvents[0].startDate,
+        venue: upcomingEvents[0].venue,
+        isOnline: upcomingEvents[0].isOnline,
+        mode: upcomingEvents[0].mode,
+      }
+    : null;
+
   const dbHero = getSection(sections, "hero");
   const dbAnnouncements = getSection(sections, "announcements");
   const dbEventsSection = getSection(sections, "events_preview");
@@ -206,6 +227,7 @@ export default async function HomePage() {
                   heroContent.secondaryCta ||
                   section.secondaryCta || { label: "See events", href: "/events" }
                 }
+                nextEvent={heroNextEvent}
               />
             );
           }
@@ -235,7 +257,8 @@ export default async function HomePage() {
               <HomeEventsSection
                 key={key}
                 title={dbEventsSection?.title || section.title || "Upcoming Events"}
-                events={upcomingEvents.map((e) => ({
+                showingRecentFallback={showingRecentFallback}
+                events={displayedEvents.map((e) => ({
                   id: e.id,
                   title: e.title,
                   slug: e.slug,

@@ -60,17 +60,23 @@ function formatMonthDay(date: string | Date) {
   };
 }
 
-/** Upcoming events — light surfaces throughout */
+/** Upcoming events (with fallback to recent published activities) */
 export function HomeEventsSection({
   events,
   title,
+  showingRecentFallback = false,
 }: {
   events: EventItem[];
   title: string;
+  showingRecentFallback?: boolean;
 }) {
   const [featured, ...rest] = events;
   const site = resolveSite();
   const track = useTrack();
+  const headingTitle =
+    showingRecentFallback && title === "Upcoming Events"
+      ? "Recent Events & Activities"
+      : title;
 
   const featuredMode = featured ? resolveEventMode(featured) : "in_person";
   const featuredState = featured
@@ -92,36 +98,52 @@ export function HomeEventsSection({
         site.features.enableEventRegistration,
       )
     : null;
+  const featuredBadge = featured
+    ? `${featuredState?.isPast ? "Completed" : "Next up"} · ${featured.category}`
+    : "";
 
   return (
     <Reveal>
-      <section className="border-b border-site-line bg-site-canvas py-20 sm:py-24">
+      <section className="border-b border-site-line bg-site-tint py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-12 flex flex-col gap-5 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mb-10 flex flex-col gap-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
               <h2 className="font-display text-section font-bold tracking-tight text-site-ink">
-                {title}
+                {headingTitle}
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-site-muted sm:text-lg">
-              Only confirmed event listings appear here, with a link to the full details.
+              <p className="mt-3 text-base leading-relaxed text-site-muted sm:text-lg">
+                {showingRecentFallback
+                  ? "Highlights from recent branch workshops, seminars, and student activities."
+                  : "Confirmed branch events with dates, venue details, and registration."}
               </p>
             </div>
-            <Button href="/events" variant="outline" size="lg">
+            <Button href="/events" variant="outline" size="lg" className="w-full sm:w-auto">
               All events
             </Button>
           </div>
 
           {events.length === 0 ? (
-            <p className="border-t border-site-line py-12 text-base text-site-muted">
-              No upcoming events have been published yet. For information about branch activities,{" "}
-              <Link href="/contact" className="font-semibold text-ieee-blue hover:underline">
-                contact the branch
-              </Link>
-              .
-            </p>
+            <div className="flex flex-col items-start justify-between gap-5 rounded-2xl border border-site-line bg-white p-6 shadow-2xs sm:flex-row sm:items-center sm:p-8">
+              <div>
+                <p className="font-display text-lg font-bold text-site-ink">
+                  No upcoming events have been published yet
+                </p>
+                <p className="mt-1 text-base text-site-muted">
+                  Browse the archive or reach out to our officers for upcoming activities.
+                </p>
+              </div>
+              <div className="flex w-full flex-wrap gap-3 sm:w-auto">
+                <Button href="/events" variant="outline" size="md" className="flex-1 sm:flex-initial">
+                  Browse archive
+                </Button>
+                <Button href="/contact" variant="primary" size="md" className="flex-1 sm:flex-initial">
+                  Contact branch
+                </Button>
+              </div>
+            </div>
           ) : (
             <div className="space-y-4">
-              <article className="grid overflow-hidden rounded-2xl border border-site-line bg-site-canvas shadow-2xs lg:grid-cols-[0.618fr_1fr]">
+              <article className="grid overflow-hidden rounded-2xl border border-site-line bg-white shadow-2xs lg:grid-cols-[0.618fr_1fr]">
                 <div className="relative min-h-[14rem] border-b border-site-line bg-site-tint lg:min-h-[20rem] lg:border-b-0 lg:border-r">
                   {featured.coverImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -131,13 +153,13 @@ export function HomeEventsSection({
                       className="absolute inset-0 h-full w-full object-cover"
                     />
                   ) : (
-                    <div aria-hidden className="absolute inset-0 flex items-center justify-center bg-site-tint">
+                    <div aria-hidden className="absolute inset-0 flex items-center justify-center bg-brand-50">
                       <Calendar className="h-10 w-10 text-site-brand/50" />
                     </div>
                   )}
-                  <div className="absolute bottom-5 left-5">
-                    <p className="rounded-md border border-site-line bg-white px-3 py-2 text-sm font-bold uppercase tracking-[0.14em] text-site-brand">
-                      Next up · {featured.category}
+                  <div className="absolute bottom-4 left-4 sm:bottom-5 sm:left-5">
+                    <p className="rounded-lg border border-site-line bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-site-brand shadow-2xs">
+                      {featuredBadge}
                     </p>
                   </div>
                 </div>
@@ -245,48 +267,76 @@ export function HomeEventsSection({
 export function HomePostsSection({ posts, title }: { posts: PostItem[]; title: string }) {
   return (
     <Reveal>
-      <section className="border-b border-site-line bg-site-tint py-20 sm:py-24">
+      <section className="border-b border-site-line bg-site-canvas py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-12 flex flex-col gap-5 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mb-10 flex flex-col gap-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
               <h2 className="font-display text-section font-bold tracking-tight text-site-ink">
                 {title}
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-site-muted sm:text-lg">
+              <p className="mt-3 text-base leading-relaxed text-site-muted sm:text-lg">
                 Articles and project reports published by the student branch.
               </p>
             </div>
-            <Button href="/blog" variant="outline" size="lg">
+            <Button href="/blog" variant="outline" size="lg" className="w-full sm:w-auto">
               All posts
             </Button>
           </div>
 
           {posts.length === 0 ? (
-            <p className="border-t border-site-line py-12 text-base text-site-muted">
-              No articles have been published yet. Verified writing will appear here when it is ready.
-            </p>
+            <div className="rounded-2xl border border-site-line bg-site-tint/50 p-6 sm:p-8">
+              <p className="font-display text-lg font-bold text-site-ink">
+                No articles have been published yet
+              </p>
+              <p className="mt-1 text-base text-site-muted">
+                Verified technical writing and branch reports will appear here when published.
+              </p>
+            </div>
           ) : (
-            <Stagger className="divide-y divide-site-line overflow-hidden rounded-2xl border border-site-line bg-site-canvas shadow-2xs">
+            <Stagger className="grid grid-cols-1 gap-5 md:grid-cols-2">
               {posts.map((post) => (
                 <StaggerItem key={post.id}>
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="group grid gap-4 px-4 py-6 transition-colors hover:bg-site-tint focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ieee-cyan sm:grid-cols-[1fr_auto] sm:items-center sm:px-8 sm:py-8"
+                    className={cn(ui.interactiveCard, "group flex h-full flex-col overflow-hidden")}
                   >
-                    <div className="min-w-0">
-                      <h3 className="font-display text-heading font-bold leading-tight text-site-ink transition group-hover:text-site-brand">
-                        {post.title}
-                      </h3>
-                      {post.excerpt && (
-                        <p className="mt-2.5 max-w-2xl text-base leading-relaxed text-site-muted line-clamp-2 sm:mt-3">
-                          {post.excerpt}
-                        </p>
-                      )}
+                    {post.coverImage ? (
+                      <div className="aspect-[16/9] w-full overflow-hidden border-b border-site-line bg-site-tint">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={post.coverImage}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                        />
+                      </div>
+                    ) : null}
+                    <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                      <div>
+                        {post.publishedAt ? (
+                          <p className="text-xs font-semibold text-site-muted">
+                            {new Date(post.publishedAt).toLocaleDateString("en-US", {
+                              timeZone: "Asia/Kathmandu",
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                            })}
+                          </p>
+                        ) : null}
+                        <h3 className="mt-1.5 font-display text-heading font-bold leading-snug text-site-ink transition-colors group-hover:text-ieee-blue">
+                          {post.title}
+                        </h3>
+                        {post.excerpt ? (
+                          <p className="mt-2.5 line-clamp-2 text-base leading-relaxed text-site-muted">
+                            {post.excerpt}
+                          </p>
+                        ) : null}
+                      </div>
+                      <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-ieee-blue group-hover:underline">
+                        <span>Read article</span>
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      </span>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ieee-blue group-hover:underline">
-                      Read
-                      <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-                    </span>
                   </Link>
                 </StaggerItem>
               ))}
@@ -391,21 +441,33 @@ export function HomeJoinSection({
   const track = useTrack();
   return (
     <Reveal>
-      <section className="relative overflow-hidden border-b border-site-line bg-site-canvas py-20 sm:py-24">
-        <div className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6">
-          <h2 className="font-display text-section font-bold tracking-tight text-site-ink">
-            {headline}
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-site-muted sm:text-lg">{body}</p>
-          <div className="mt-10 flex justify-center">
-            <Button
-              href={cta.href}
-              size="lg"
-              variant="primary"
-              onClick={() => track({ name: "cta_click", props: { target: "join", location: "home_membership" } })}
-            >
-              {cta.label}
-            </Button>
+      <section className="bg-site-canvas py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-6 rounded-2xl bg-ieee-blue px-6 py-10 text-white shadow-sm sm:px-10 sm:py-12 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-section font-bold tracking-tight text-white">
+                {headline}
+              </h2>
+              <p className="m-0 mt-3 text-base leading-relaxed text-white/90 sm:text-lg">
+                {body}
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 shrink-0 sm:flex-row sm:flex-wrap sm:items-center">
+              <Link
+                href={cta.href}
+                onClick={() => track({ name: "cta_click", props: { target: "join", location: "home_membership" } })}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-6 py-3 text-base font-semibold text-ieee-navy shadow-2xs transition-colors hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+              >
+                <span>{cta.label}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/35 bg-white/10 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+              >
+                Contact us
+              </Link>
+            </div>
           </div>
         </div>
       </section>

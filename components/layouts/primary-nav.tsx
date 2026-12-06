@@ -24,7 +24,7 @@ import { navGroupId, type NavGroup } from "@/config/navigation.config";
 import { cn } from "@/lib/utils";
 
 const TOP_ITEM_CLASS =
-  "relative flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-2 py-3.5 text-center text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ieee-cyan xl:px-4 xl:py-4 xl:text-sm xl:tracking-[0.12em]";
+  "relative inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap px-4 py-3 text-sm font-semibold text-white/95 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ieee-cyan";
 
 function isActiveHref(pathname: string, href: string): boolean {
   const path = href.split("?")[0];
@@ -35,7 +35,7 @@ function isActiveHref(pathname: string, href: string): boolean {
 export function PrimaryNav({ groups }: { groups: NavGroup[] }) {
   return (
     <nav aria-label="Main navigation" className="hidden bg-ieee-blue lg:block">
-      <div className="mx-auto flex max-w-7xl items-stretch justify-between px-2 sm:px-4 lg:px-6">
+      <div className="mx-auto flex max-w-7xl items-stretch gap-1 px-4 sm:px-6 lg:px-8">
         {groups.map((group) =>
           group.items && group.items.length > 0 ? (
             <NavDropdown key={group.label} group={group} />
@@ -58,11 +58,11 @@ function NavTopLink({ label, href }: { label: string; href: string }) {
       href={href}
       onClick={() => track({ name: "nav_click", props: { item: label } })}
       aria-current={active ? "page" : undefined}
-      className={cn(TOP_ITEM_CLASS, active && "bg-white/10")}
+      className={cn(TOP_ITEM_CLASS, active && "bg-white/12 text-white")}
     >
       {label}
       {active && (
-        <span aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 bg-ieee-cyan xl:inset-x-5" />
+        <span aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 bg-ieee-cyan" />
       )}
     </Link>
   );
@@ -127,7 +127,7 @@ function NavDropdown({ group }: { group: NavGroup }) {
   };
 
   return (
-    <div ref={containerRef} className="relative flex flex-1 items-stretch">
+    <div ref={containerRef} className="relative flex items-stretch">
       <button
         ref={triggerRef}
         type="button"
@@ -147,7 +147,7 @@ function NavDropdown({ group }: { group: NavGroup }) {
             setOpen(false);
           }
         }}
-        className={cn(TOP_ITEM_CLASS, active && "bg-white/10")}
+        className={cn(TOP_ITEM_CLASS, (active || open) && "bg-white/12 text-white")}
       >
         {group.label}
         <ChevronDown
@@ -155,14 +155,14 @@ function NavDropdown({ group }: { group: NavGroup }) {
           className={cn("h-3.5 w-3.5 transition-transform duration-200", open && "rotate-180")}
         />
         {active && (
-          <span aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 bg-ieee-cyan xl:inset-x-5" />
+          <span aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 bg-ieee-cyan" />
         )}
       </button>
 
       <ul
         id={panelId}
         hidden={!open}
-        className="absolute left-0 top-full z-50 min-w-[15rem] rounded-b-lg border border-ieee-blue/20 bg-white py-1.5 shadow-xl"
+        className="absolute left-0 top-full z-50 mt-1 min-w-[17rem] rounded-xl border border-site-line bg-white p-1.5 shadow-xl"
       >
         {items.map((item, index) => {
           const itemActive = isActiveHref(pathname, item.href);
@@ -198,13 +198,16 @@ function NavDropdown({ group }: { group: NavGroup }) {
                   }
                 }}
                 className={cn(
-                  "block px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ieee-cyan",
+                  "block rounded-lg px-3.5 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ieee-cyan",
                   itemActive
-                    ? "bg-brand-50 font-semibold text-ieee-blue"
+                    ? "bg-brand-50 text-ieee-blue"
                     : "text-site-ink hover:bg-site-tint hover:text-ieee-blue",
                 )}
               >
-                {item.label}
+                <span className="block text-sm font-semibold">{item.label}</span>
+                {item.description ? (
+                  <span className="mt-0.5 block text-xs text-site-muted">{item.description}</span>
+                ) : null}
               </Link>
             </li>
           );
