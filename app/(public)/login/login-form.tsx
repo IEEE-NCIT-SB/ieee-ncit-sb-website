@@ -129,6 +129,13 @@ export function LoginForm() {
 
       <div className="border-t border-site-line pt-4 text-left space-y-2">
         <p className="text-sm leading-relaxed text-site-muted">
+          <strong>Forgot your password?</strong> Automated reset emails are disabled. Ask a branch admin to issue a one-time temporary password from the dashboard, or reach out via{" "}
+          <Link href="/contact" className="font-semibold text-site-brand hover:underline">
+            the contact page
+          </Link>
+          .
+        </p>
+        <p className="text-sm leading-relaxed text-site-muted">
           This is the {site.identity.name} branch portal. It is separate from your IEEE membership account and {site.identity.college.name} single sign-on.
         </p>
         <p className="text-sm text-site-muted">

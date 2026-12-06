@@ -3,6 +3,7 @@ import { getCurrentProfile, updateProfile } from "@/lib/actions/profile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { PasswordForm } from "./password-form";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,8 @@ export default async function ProfilePage() {
         <Input name="image" label="Avatar URL" defaultValue={profile.image ?? ""} />
         <Button type="submit">Save Profile</Button>
       </form>
+
+      <PasswordForm />
     </div>
   );
 }

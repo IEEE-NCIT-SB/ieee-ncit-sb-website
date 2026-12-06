@@ -47,8 +47,9 @@ Copy `.env.example` → `.env` and set:
 - `DATABASE_URL`
 - `AUTH_SECRET`
 - `RUSTFS_*` (or compatible S3)
-- `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAIL` (optional locally — links log to console)
-- `NEXT_PUBLIC_APP_URL`
+- `NEXT_PUBLIC_APP_URL` / `AUTH_URL`
+
+*(Outbound email is disabled — contact messages, event registrations, and mailing list signups are stored directly in PostgreSQL and viewed in `/dashboard`.)*
 
 See [docs/reference/environment.md](./docs/reference/environment.md).
 

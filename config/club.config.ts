@@ -55,7 +55,7 @@ export const clubConfig = {
     enableMemberDirectory: true,
     enableEventRegistration: true,
     enableContactForm: true,
-    enableNewsletter: false,
+    enableNewsletter: true,
   },
 
   seo: {

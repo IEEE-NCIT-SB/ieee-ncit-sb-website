@@ -305,6 +305,16 @@ export const contactMessages = pgTable("contact_messages", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const mailingListSubscribers = pgTable("mailing_list_subscribers", {
+  id: serial("id").primaryKey(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  name: varchar("name", { length: 100 }),
+  source: varchar("source", { length: 50 }).notNull().default("website"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("mailing_list_email_idx").on(t.email),
+]);
+
 export const usersRelations = relations(users, ({ many }) => ({
   posts: many(posts),
   eventsCreated: many(events),
@@ -373,3 +383,5 @@ export type HomepageSection = typeof homepageSections.$inferSelect;
 export type SiteSetting = typeof siteSettings.$inferSelect;
 export type ContactMessage = typeof contactMessages.$inferSelect;
 export type NewContactMessage = typeof contactMessages.$inferInsert;
+export type MailingListSubscriber = typeof mailingListSubscribers.$inferSelect;
+export type NewMailingListSubscriber = typeof mailingListSubscribers.$inferInsert;

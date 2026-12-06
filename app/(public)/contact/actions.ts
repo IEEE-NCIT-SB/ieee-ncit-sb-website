@@ -4,7 +4,6 @@ import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { contactMessages } from "@/lib/db/schema";
 import { contactFormSchema } from "@/lib/validators";
-import { sendContactNotification } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { clubConfig } from "@/config/club.config";
 
@@ -50,12 +49,7 @@ export async function submitContactForm(_prev: FormState, formData: FormData): P
 
   try {
     await db.insert(contactMessages).values(parsed.data);
-    try {
-      await sendContactNotification(parsed.data);
-    } catch {
-      // Persist message even if email fails
-    }
-    return { success: true, message: "Message sent successfully!", errors: {} };
+    return { success: true, message: "Message saved! Our officers will review it in the branch inbox.", errors: {} };
   } catch {
     return { success: false, message: "Something went wrong. Please try again.", errors: {} };
   }

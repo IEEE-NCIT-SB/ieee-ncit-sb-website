@@ -15,6 +15,7 @@ import {
 import BranchLogo from "@/components/branding/BranchLogo";
 import { clubConfig } from "@/config/club.config";
 import { TrackedLink } from "@/components/analytics/tracked-link";
+import { MailingListForm } from "@/components/marketing/mailing-list-form";
 import type { ResolvedSite } from "@/lib/tenant/types";
 
 type FooterItem = { label: string; href: string };
@@ -64,6 +65,12 @@ export function Footer(props: {
 
   return (
     <footer className="w-full">
+      {site.features.enableNewsletter ? (
+        <section aria-label="Mailing list signup" className="border-t border-site-line bg-site-tint text-site-ink">
+          <MailingListForm source="footer" branchName={identity.shortName} />
+        </section>
+      ) : null}
+
       {/* 1. Branch Primary Footer */}
       <div className="border-t border-white/15 bg-ieee-navy text-white/80">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">

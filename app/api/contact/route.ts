@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { contactMessages } from "@/lib/db/schema";
 import { contactFormSchema } from "@/lib/validators";
-import { sendContactNotification } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
@@ -40,10 +39,6 @@ export async function POST(request: NextRequest) {
         message: parsed.data.message,
       })
       .returning();
-
-    await sendContactNotification(parsed.data).catch((err) => {
-      console.error("Failed to send contact notification email:", err);
-    });
 
     return NextResponse.json(
       { message: "Your message has been received. We'll get back to you soon.", id: message.id },

@@ -35,8 +35,8 @@ High-level map for contributors. Prefer small modules with one job each.
 | `config.ts` | Full Auth.js Node config (Credentials provider, rate-limited `authorize`, DB role/active refresh) |
 | `edge.ts` | Edge-safe JWT Auth.js config imported by `middleware.ts` |
 | `password.ts` | `scrypt` password hashing and constant-time verification |
+| `temp-password.ts` | Readable one-time temporary password generator for zero-email resets |
 | `allowed-email.ts` | College domain allowlist helper |
-| `magic-link.ts` | Parked email-link helper |
 | `index.ts` | Exports `auth`, `handlers`, `signIn`, `signOut` |
 
 Import with `@/lib/auth`.
@@ -50,7 +50,9 @@ Import with `@/lib/auth`.
 | `lib/events/` | Event registration policy & state machine (`deriveRegistrationState`) |
 | `lib/analytics/` | Fail-closed analytics provider and transport |
 | `lib/seo/` | JSON-LD schema builders (`organizationJsonLd`, `eventJsonLd`, `articleJsonLd`, `breadcrumbJsonLd`) |
-| `lib/email.ts` | Escaped HTML email helpers via Resend |
+| `lib/email.ts` | HTML escaping helper (outbound email disabled) |
+| `lib/mailing-list-csv.ts` | CSV formatter with formula-injection protection for mailing list exports |
+| `lib/events/attendees-csv.ts` | CSV formatter for event attendee exports |
 | `lib/rustfs.ts` | S3/RustFS upload, Sharp WebP resizing, and safe deletion |
 | `lib/rate-limit.ts` | Self-pruning in-memory rate limiter |
 | `lib/sanitize.ts`, `lib/content.ts` | TipTap HTML / GFM Markdown sanitization (`sanitizeHtml`, `contentToSafeHtml`) |

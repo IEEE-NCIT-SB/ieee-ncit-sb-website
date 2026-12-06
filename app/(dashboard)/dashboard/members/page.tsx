@@ -1,15 +1,24 @@
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
-import { canAccessDashboard, canManageRoles } from "@/lib/rbac";
+import { canAccessDashboard, canManageRoles, type Role } from "@/lib/rbac";
 import { redirect } from "next/navigation";
 import { asc, desc, ilike, or, sql } from "drizzle-orm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DashboardActionForm, DashboardSubmitButton, PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
-import { updateMemberRole } from "@/lib/actions/members";
+import {
+  DashboardActionButton,
+  DashboardActionForm,
+  DashboardSubmitButton,
+  DataTable,
+  EmptyState,
+  PageHeader,
+  Panel,
+} from "@/components/dashboard";
+import { setMemberActive, updateMemberRole } from "@/lib/actions/members";
 import { ui } from "@/lib/design";
 import { cn } from "@/lib/utils";
+import { CreateMemberPanel, MemberPasswordResetButton } from "./member-admin-controls";
 
 export default async function MembersPage({
   searchParams,
@@ -17,12 +26,12 @@ export default async function MembersPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const session = await auth();
-  if (!session?.user || !canAccessDashboard(session.user.role as "member" | "officer" | "admin" | undefined)) {
+  if (!session?.user || !canAccessDashboard(session.user.role as Role | undefined)) {
     redirect("/login");
   }
 
   const { q } = await searchParams;
-  const isAdmin = canManageRoles(session.user.role as "member" | "officer" | "admin" | undefined);
+  const isAdmin = canManageRoles(session.user.role as Role | undefined);
 
   // Admins first, then officers, then members — clearer role separation in the list
   const allMembers = await db.query.users.findMany({
@@ -43,7 +52,7 @@ export default async function MembersPage({
     <div className="space-y-6">
       <PageHeader
         title="Members"
-        description="Browse branch members and manage roles when you have admin access."
+        description="Browse branch accounts, provision new members, or issue temporary password resets."
         actions={
           <form className="flex flex-wrap items-center gap-2">
             <input
@@ -63,6 +72,8 @@ export default async function MembersPage({
         }
       />
 
+      {isAdmin ? <CreateMemberPanel /> : null}
+
       <Panel>
         {allMembers.length === 0 ? (
           <EmptyState
@@ -76,9 +87,10 @@ export default async function MembersPage({
                 <th>Name</th>
                 <th>Email</th>
                 <th>Role</th>
+                <th>Status</th>
                 <th>Batch</th>
                 <th>Branch</th>
-                {isAdmin ? <th className="text-right">Change Role</th> : null}
+                {isAdmin ? <th className="text-right">Manage Account</th> : null}
               </tr>
             </thead>
             <tbody>
@@ -112,6 +124,11 @@ export default async function MembersPage({
                           : "Member"}
                     </Badge>
                   </td>
+                  <td>
+                    <Badge variant={member.isActive ? "success" : "warning"}>
+                      {member.isActive ? "Active" : "Inactive"}
+                    </Badge>
+                  </td>
                   <td>{member.batch || "—"}</td>
                   <td>{member.branch || "—"}</td>
                   {isAdmin ? (
@@ -119,25 +136,45 @@ export default async function MembersPage({
                       {member.id === session.user.id ? (
                         <span className="text-sm text-site-muted">You</span>
                       ) : (
-                        <DashboardActionForm
-                          action={updateMemberRole}
-                          successTitle="Member role updated"
-                          successMessage={`${member.name ?? "The member"}’s access has been updated.`}
-                          errorMessage="The member’s role could not be changed. Refresh and try again."
-                          className="flex items-center justify-end gap-2"
-                        >
-                          <input type="hidden" name="userId" value={member.id} />
-                          <select
-                            name="role"
-                            defaultValue={member.role}
-                            className={cn(ui.selectControl, "max-w-[9rem] py-1.5 text-sm")}
-                          >
-                            <option value="member">Member</option>
-                            <option value="officer">Officer</option>
-                            <option value="admin">Admin</option>
-                          </select>
-                          <DashboardSubmitButton size="sm" variant="outline" pendingLabel="Saving…">Save</DashboardSubmitButton>
-                        </DashboardActionForm>
+                        <div className="flex flex-col items-end gap-2">
+                          <div className="flex flex-wrap items-center justify-end gap-2">
+                            <DashboardActionForm
+                              action={updateMemberRole}
+                              successTitle="Member role updated"
+                              successMessage={`${member.name ?? "The member"}’s access has been updated.`}
+                              errorMessage="The member’s role could not be changed. Refresh and try again."
+                              className="flex items-center gap-2"
+                            >
+                              <input type="hidden" name="userId" value={member.id} />
+                              <select
+                                name="role"
+                                defaultValue={member.role}
+                                className={cn(ui.selectControl, "max-w-[9rem] py-1.5 text-sm")}
+                              >
+                                <option value="member">Member</option>
+                                <option value="officer">Officer</option>
+                                <option value="admin">Admin</option>
+                              </select>
+                              <DashboardSubmitButton size="sm" variant="outline" pendingLabel="Saving…">
+                                Save
+                              </DashboardSubmitButton>
+                            </DashboardActionForm>
+                            <DashboardActionButton
+                              action={setMemberActive.bind(null, member.id, !member.isActive)}
+                              successTitle={member.isActive ? "Account deactivated" : "Account reactivated"}
+                              successMessage={`${member.name || member.email} is now ${member.isActive ? "inactive" : "active"}.`}
+                              errorMessage="Could not update account status. Refresh and try again."
+                              variant={member.isActive ? "danger" : "outline"}
+                              pendingLabel="Updating…"
+                            >
+                              {member.isActive ? "Deactivate" : "Activate"}
+                            </DashboardActionButton>
+                          </div>
+                          <MemberPasswordResetButton
+                            userId={member.id}
+                            memberName={member.name || member.email}
+                          />
+                        </div>
                       )}
                     </td>
                   ) : null}

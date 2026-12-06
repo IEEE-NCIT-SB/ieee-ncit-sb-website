@@ -15,13 +15,9 @@ Copy [`.env.example`](../../.env.example) to `.env`. Docker Compose injects inte
 | `RUSTFS_PUBLIC_URL` | Browser-accessible HTTPS base URL for the public media bucket |
 | `STORAGE_MIGRATION_MODE` | `empty` for a fresh install or `copy` for a one-time MinIO/legacy cutover |
 
-## Email (Resend)
+## Email
 
-| Variable | Purpose |
-|----------|---------|
-| `RESEND_API_KEY` | Resend API key for contact and registration confirmation emails |
-| `EMAIL_FROM` | From header, e.g. `IEEE NCIT <noreply@ncit.edu.np>` |
-| `ADMIN_EMAIL` | Recipient for contact-form notifications |
+Outbound email sending is disabled in this deployment (no SMTP or Resend credentials are needed). Contact messages are stored in `/dashboard/messages`, mailing list signups are stored in `/dashboard/mailing-list`, and password resets are issued in `/dashboard/members`.
 
 ## Media (RustFS / S3)
 

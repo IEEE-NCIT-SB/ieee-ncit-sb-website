@@ -147,9 +147,6 @@ services:
       RUSTFS_BUCKET: ${RUSTFS_BUCKET:-ieee-ncit-media}
       RUSTFS_REGION: ${RUSTFS_REGION:-us-east-1}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?Set NEXT_PUBLIC_APP_URL to the public HTTPS site URL}
-      RESEND_API_KEY: ${RESEND_API_KEY:-}
-      EMAIL_FROM: ${EMAIL_FROM:-IEEE NCIT <noreply@ncit.edu.np>}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-ieee@ncit.edu.np}
     depends_on:
       postgres:
         condition: service_healthy

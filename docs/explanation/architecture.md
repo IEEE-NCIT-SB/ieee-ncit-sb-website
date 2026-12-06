@@ -16,8 +16,9 @@ Browser
       → Server actions (lib/actions/*)
   → Postgres (Drizzle ORM)
   → RustFS (S3-compatible media storage + Sharp WebP variants)
-  → Resend (optional transactional email)
 ```
+
+Outbound email is intentionally disabled: contact messages, event registrations (with on-screen `REG-...` references), and mailing list signups are stored directly in PostgreSQL and managed inside `/dashboard`.
 
 ## Auth model
 

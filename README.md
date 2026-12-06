@@ -9,22 +9,25 @@ Official public portal and structured officer CMS for the **IEEE NCIT Student Br
 - **Database:** PostgreSQL 16 + Drizzle ORM
 - **Authentication & RBAC:** Auth.js v5 (Credentials with `scrypt` password hashing, Edge JWT middleware, `member` / `officer` / `admin` roles)
 - **Media Storage:** RustFS (S3-compatible object storage with Sharp WebP resizing)
-- **Rich Text & Email:** TipTap / Markdown (GFM) sanitized via `sanitize-html`, Resend for transactional email
+- **Rich Text & Sanitization:** TipTap / Markdown (GFM) sanitized via `sanitize-html` (outbound email disabled; inbox, attendees, and mailing list managed in `/dashboard`)
 - **Testing & CI:** Vitest, Playwright, Docker Compose, GitHub Actions → GHCR
 
 ## Features
 
 ### Public Site
 - **CMS-driven homepage** (hero, scheduled announcements/banners, upcoming events, latest articles, join CTA)
-- **Events & registration** (`/events`, `/events/[slug]`, `/events/[slug]/register`) with transactional capacity locking and member/guest registration
+- **Events & registration** (`/events`, `/events/[slug]`, `/events/[slug]/register`) with transactional capacity locking, durable `REG-...` check-in references, and member/guest registration
 - **Articles & blog** (`/blog`, `/blog/[slug]`) supporting TipTap HTML and Markdown
 - **Team & leadership** (`/team`) organized by academic-year bodies and role hierarchy
+- **Mailing list signup** in the site footer saved directly to PostgreSQL
 - **Gallery, search, membership, achievements, contact, and custom pages** (`/p/[slug]`)
+- **Member profile & self-service password change** (`/profile`)
 - **Multi-tenant rebrand layer** via `config/club.config.ts` and `NEXT_PUBLIC_*` environment variables
 - **Dynamic SEO** (`sitemap.xml`, `robots.txt`, OpenGraph metadata, and JSON-LD structured data)
 
 ### Officer & Admin CMS (`/dashboard`)
-- CRUD management for **events, posts, pages, team members/bodies/roles, media library, navigation menus, homepage sections, contact messages, members, and settings**
+- CRUD management for **events (with attendee check-in & CSV export), posts, pages, team members/bodies/roles, media library, navigation menus, homepage sections, contact messages, mailing list (with CSV export), members, and settings**
+- **Zero-email user management (admin):** provision accounts and issue one-time temporary password resets directly in `/dashboard/members`
 - Dedicated admin shell isolated from public marketing chrome
 
 ## Quick Start

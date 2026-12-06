@@ -86,16 +86,9 @@ export function RegisterForm({
             ) : null}
           </div>
         </div>
-        {state.emailRequested ? (
-          state.emailDelivered ? (
-            <p className="text-sm">A confirmation email has been sent to your address.</p>
-          ) : (
-            <p className="text-sm">
-              Your registration is saved, but we could not confirm the confirmation email. Quote your
-              reference above if you contact the branch.
-            </p>
-          )
-        ) : null}
+        <p className="text-sm">
+          Save or screenshot this reference for event check-in. No automated email is sent.
+        </p>
       </div>
     );
   }

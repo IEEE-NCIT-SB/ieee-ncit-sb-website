@@ -14,6 +14,7 @@ import {
   Menu,
   Home,
   Mail,
+  MailPlus,
   Users,
   Settings,
   ExternalLink,
@@ -46,6 +47,7 @@ const links: {
   { href: "/dashboard/menus", label: "Menus", roles: ["officer", "admin"], icon: Menu, section: "content" },
   { href: "/dashboard/homepage", label: "Homepage", roles: ["officer", "admin"], icon: Home, section: "content" },
   { href: "/dashboard/messages", label: "Messages", roles: ["officer", "admin"], icon: Mail, section: "manage" },
+  { href: "/dashboard/mailing-list", label: "Mailing List", roles: ["officer", "admin"], icon: MailPlus, section: "manage" },
   { href: "/dashboard/members", label: "Members", roles: ["officer", "admin"], icon: Users, section: "manage" },
   { href: "/dashboard/settings", label: "Settings", roles: ["admin"], icon: Settings, section: "manage" },
 ];

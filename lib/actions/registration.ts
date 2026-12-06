@@ -3,7 +3,6 @@
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { events, eventAttendees, users } from "@/lib/db/schema";
-import { sendEventRegistrationConfirmation } from "@/lib/email";
 import { clubConfig } from "@/config/club.config";
 import { rateLimit } from "@/lib/rate-limit";
 import { canAccessDashboard, type Role } from "@/lib/rbac";
@@ -203,19 +202,6 @@ export async function registerForEvent(
       return { success: false, message: result.message, fieldErrors: result.fieldErrors };
     }
 
-    // Report "saved" and "email delivered" as SEPARATE states — never claim an
-    // email was sent unless delivery is actually confirmed.
-    const emailRequested = Boolean(result.email);
-    let emailDelivered = false;
-    if (result.email) {
-      try {
-        await sendEventRegistrationConfirmation(result.email, result.title);
-        emailDelivered = true;
-      } catch {
-        emailDelivered = false;
-      }
-    }
-
     revalidatePath(`/events/${result.slug}`);
     revalidatePath(`/events/${result.slug}/register`);
     revalidatePath(`/dashboard/events/${eventId}/attendees`);
@@ -223,8 +209,8 @@ export async function registerForEvent(
       success: true,
       message: `Your registration for ${result.title} has been saved.`,
       reference: result.reference,
-      emailRequested,
-      emailDelivered,
+      emailRequested: false,
+      emailDelivered: false,
     };
   } catch {
     return { success: false, message: "Registration could not be saved. Please try again." };
