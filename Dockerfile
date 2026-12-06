@@ -17,6 +17,7 @@ COPY drizzle.config.ts ./
 COPY lib ./lib
 COPY scripts ./scripts
 COPY config ./config
+COPY site ./site
 COPY data ./data
 RUN corepack enable pnpm
 ENV NODE_ENV=production

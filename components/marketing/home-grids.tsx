@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Bell, Building2, Calendar, Mail, MapPin, Ticket, Users, Video } from "lucide-react";
+import { ArrowRight, Bell, Building2, Calendar, MapPin, Ticket, Users, Video } from "lucide-react";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { useTrack } from "@/lib/analytics";
 import { resolveSite } from "@/lib/tenant/resolve";
+import { getSiteIcon, type SiteIconName } from "@/lib/site-content/icons";
 import {
   deriveRegistrationState,
   resolveEventMode,
@@ -301,41 +302,60 @@ export function HomePostsSection({ posts, title }: { posts: PostItem[]; title: s
   );
 }
 
-export function HomeWaysToTakePart() {
+export function HomeWaysToTakePart({
+  eyebrow = "Take part",
+  title = "Find your next step",
+  description = "Start with current information, then contact the branch if you need help choosing where to begin.",
+  items,
+}: {
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  items?: {
+    href: string;
+    label: string;
+    detail: string;
+    icon: SiteIconName;
+  }[];
+} = {}) {
   const track = useTrack();
-  const paths = [
-    {
-      href: "/events",
-      label: "Attend an event",
-      detail: "See activities with confirmed dates and registration details.",
-      icon: Calendar,
-    },
-    {
-      href: "/membership",
-      label: "Explore membership",
-      detail: "Understand IEEE student membership and how to get involved.",
-      icon: Users,
-    },
-    {
-      href: "/contact",
-      label: "Bring an idea",
-      detail: "Ask the branch about projects, volunteering, or collaboration.",
-      icon: Mail,
-    },
-  ];
+  const paths = items && items.length > 0
+    ? items
+    : [
+        {
+          href: "/events",
+          label: "Attend an event",
+          detail: "See activities with confirmed dates and registration details.",
+          icon: "calendar" as SiteIconName,
+        },
+        {
+          href: "/membership",
+          label: "Explore membership",
+          detail: "Understand IEEE student membership and how to get involved.",
+          icon: "users" as SiteIconName,
+        },
+        {
+          href: "/contact",
+          label: "Bring an idea",
+          detail: "Ask the branch about projects, volunteering, or collaboration.",
+          icon: "mail" as SiteIconName,
+        },
+      ];
   return (
     <Reveal>
       <section className="border-b border-site-line bg-site-canvas py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 max-w-2xl sm:mb-10">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-site-brand">Take part</p>
-            <h2 className="mt-2 font-display text-section font-bold tracking-tight text-site-ink">Find your next step</h2>
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-site-brand">{eyebrow}</p>
+            <h2 className="mt-2 font-display text-section font-bold tracking-tight text-site-ink">{title}</h2>
             <p className="mt-3 text-base leading-relaxed text-site-muted">
-              Start with current information, then contact the branch if you need help choosing where to begin.
+              {description}
             </p>
           </div>
           <div className="grid divide-y divide-site-line border-y border-site-line md:grid-cols-3 md:divide-x md:divide-y-0">
-            {paths.map(({ href, label, detail, icon: Icon }) => (
+            {paths.map(({ href, label, detail, icon }) => {
+              const Icon = getSiteIcon(icon);
+              return (
               <Link
                 key={href}
                 href={href}
@@ -353,7 +373,8 @@ export function HomeWaysToTakePart() {
                   <span className="mt-2 block text-base leading-relaxed text-site-muted">{detail}</span>
                 </span>
               </Link>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -362,10 +383,12 @@ export function HomeWaysToTakePart() {
 }
 
 export function HomeJoinSection({
+  eyebrow = "Membership",
   headline,
   body,
   cta,
 }: {
+  eyebrow?: string;
   headline: string;
   body: string;
   cta: { label: string; href: string };
@@ -375,7 +398,7 @@ export function HomeJoinSection({
     <Reveal>
       <section className="relative overflow-hidden border-b border-site-line bg-site-canvas py-20 sm:py-24">
         <div className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-site-brand">Membership</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-site-brand">{eyebrow}</p>
           <h2 className="mt-3 font-display text-section font-bold tracking-tight text-site-ink">
             {headline}
           </h2>

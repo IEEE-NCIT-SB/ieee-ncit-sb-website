@@ -12,13 +12,16 @@ import {
   Users,
   Briefcase,
 } from "lucide-react";
-import { clubConfig } from "@/config/club.config";
+import { resolveSite } from "@/lib/tenant/resolve";
+import { getPagesContent } from "@/lib/site-content";
+import { siteOverrides } from "@/site/overrides";
 import { PageIntro } from "@/components/marketing/page-intro";
 
+const initialTeam = getPagesContent(resolveSite()).team;
+
 export const metadata: Metadata = {
-  title: "Branch team",
-  description:
-    "Meet the student officers, branch coordinators, and faculty advisors of the IEEE NCIT Student Branch (STB98471).",
+  title: initialTeam.metadata.title,
+  description: initialTeam.metadata.description,
 };
 
 export const dynamic = "force-dynamic";
@@ -178,14 +181,18 @@ export default async function TeamPage() {
   );
   const pastWithPeople = pastSections.filter((s) => s.members.length > 0);
 
+  const site = resolveSite();
+  const teamContent = getPagesContent(site).team;
+  const IntroComponent = siteOverrides.PageIntro ?? PageIntro;
+
   return (
     <div className="min-h-screen w-full bg-white">
-      <PageIntro
-        eyebrow="Current team · STB98471"
-        title="Meet the branch team"
+      <IntroComponent
+        eyebrow={teamContent.intro.eyebrow}
+        title={teamContent.intro.title}
         description={currentBody
           ? `Current student officers and faculty advisors for the ${currentBody.label} term.`
-          : `Current student officers and faculty advisors at ${clubConfig.college.fullName}.`}
+          : teamContent.intro.description}
       >
         <nav aria-label="Jump to a leadership section" className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <span className="text-sm font-semibold text-site-muted">Jump to</span>
@@ -222,7 +229,7 @@ export default async function TeamPage() {
               </a>
             ) : null}
         </nav>
-      </PageIntro>
+      </IntroComponent>
 
       {/* 2. Main Content */}
       <section className="py-16 sm:py-20">

@@ -1,0 +1,7 @@
+/**
+ * Fork-only CSS overrides (`site/theme.css`).
+ * ------------------------------------------------------------------
+ * Imported last in `app/globals.css`. Keep empty in upstream so downstream
+ * forks (IEEE CS, IEEE WIE, other chapters) can customize typography, spacing,
+ * or surface styling here without touching upstream `styles/` or `app/globals.css`.
+ */

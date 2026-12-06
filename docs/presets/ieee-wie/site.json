@@ -1,0 +1,128 @@
+{
+  "name": "IEEE WIE NCIT Affinity Group",
+  "shortName": "IEEE WIE NCIT",
+  "slug": "ieee-wie-ncit",
+  "parentOrg": {
+    "name": "IEEE WIE",
+    "fullName": "IEEE Women in Engineering",
+    "url": "https://wie.ieee.org",
+    "logo": "/parent-logo.svg"
+  },
+  "college": {
+    "name": "NCIT",
+    "fullName": "Nepal College of Information Technology",
+    "url": "https://ncit.edu.np",
+    "location": "Balkumari, Lalitpur"
+  },
+  "branding": {
+    "primaryColor": "#772583",
+    "navyColor": "#002855",
+    "secondaryColor": "#981D97",
+    "accentColor": "#981D97",
+    "logo": "/images/logo-ieee-ncit.svg",
+    "ieeeWordmark": "/images/logo-ieee.svg",
+    "favicon": "/images/logo-ieee-ncit.svg",
+    "footerBackground": "/images/ieee/footer-bkg.png"
+  },
+  "contact": {
+    "email": "wie@ncit.edu.np",
+    "phone": "+977-1-5186059",
+    "address": "Balkumari, Lalitpur, Nepal"
+  },
+  "branch": {
+    "code": "STB98471 · SBA",
+    "region": "Region 10",
+    "section": "Nepal Section"
+  },
+  "social": {
+    "facebook": "",
+    "instagram": "",
+    "linkedin": "",
+    "twitter": "",
+    "github": "",
+    "discord": ""
+  },
+  "features": {
+    "enableBlog": true,
+    "enableGallery": true,
+    "enableMemberDirectory": true,
+    "enableEventRegistration": true,
+    "enableContactForm": true,
+    "enableNewsletter": true
+  },
+  "seo": {
+    "title": "IEEE WIE NCIT Student Branch Affinity Group",
+    "description": "Official portal of the IEEE Women in Engineering Student Branch Affinity Group at NCIT — mentorship, technical leadership, and STEM outreach.",
+    "keywords": ["IEEE", "IEEE WIE", "Women in Engineering", "NCIT", "STEM", "Nepal"],
+    "ogImage": "/og-image.png"
+  },
+  "auth": {
+    "allowedDomains": ["ncit.edu.np"],
+    "enableGuestRegistration": true
+  },
+  "strings": {
+    "branchTitle": "IEEE Women in Engineering NCIT Affinity Group",
+    "branchTitleSuffix": "Affinity Group",
+    "heroEyebrow": "IEEE Women in Engineering · NCIT",
+    "footerTagline": "Supporting women and allies in engineering and computing at NCIT through mentorship, workshops, and outreach.",
+    "searchLabel": "Search IEEE WIE NCIT",
+    "organizerLine": "Organized by IEEE WIE NCIT Affinity Group",
+    "locationLine": "Balkumari, Lalitpur, Nepal",
+    "campusName": "NCIT Campus",
+    "affiliationLine": "IEEE Women in Engineering · Region 10 · Nepal Section"
+  },
+  "ieeeChrome": {
+    "utility": [
+      { "label": "IEEE.org", "href": "https://www.ieee.org" },
+      { "label": "IEEE WIE", "href": "https://wie.ieee.org" },
+      { "label": "IEEE Xplore Digital Library", "href": "https://ieeexplore.ieee.org" },
+      { "label": "IEEE Spectrum", "href": "https://spectrum.ieee.org" },
+      { "label": "More Sites", "href": "https://www.ieee.org/sitemap.html" }
+    ],
+    "corporate": [
+      { "label": "Home", "href": "https://www.ieee.org/" },
+      { "label": "Sitemap", "href": "https://www.ieee.org/sitemap.html" },
+      { "label": "Accessibility", "href": "https://www.ieee.org/accessibility-statement.html" },
+      { "label": "Nondiscrimination Policy", "href": "https://www.ieee.org/about/corporate/governance/p9-26.html" },
+      { "label": "IEEE Ethics Reporting", "href": "https://secure.ethicspoint.com/domain/media/en/gui/20410/index.html" },
+      { "label": "IEEE Privacy Policy", "href": "https://www.ieee.org/security-privacy.html" },
+      { "label": "Terms", "href": "https://www.ieee.org/about/help/site-terms-conditions.html" }
+    ],
+    "socials": [
+      { "label": "Twitter", "href": "https://twitter.com/IEEEorg", "icon": "twitter" },
+      { "label": "Facebook", "href": "https://www.facebook.com/IEEE.org/", "icon": "facebook" },
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/company/ieee", "icon": "linkedin" },
+      { "label": "YouTube", "href": "https://www.youtube.com/user/IEEEorg", "icon": "youtube" },
+      { "label": "Instagram", "href": "https://www.instagram.com/ieeeorg/", "icon": "instagram" }
+    ]
+  },
+  "navigation": {
+    "header": [
+      { "label": "Home", "href": "/" },
+      { "label": "About", "href": "/about" },
+      { "label": "Events", "href": "/events" },
+      { "label": "Membership", "href": "/membership" },
+      { "label": "Team", "href": "/team" },
+      { "label": "Achievements", "href": "/achievements" },
+      { "label": "Gallery", "href": "/gallery" },
+      { "label": "Blog", "href": "/blog" },
+      { "label": "Contact", "href": "/contact" }
+    ],
+    "footer": {
+      "quickLinks": [
+        { "label": "About IEEE WIE", "href": "/about" },
+        { "label": "Events & Leadership", "href": "/events" },
+        { "label": "WIE Membership", "href": "/membership" },
+        { "label": "Executive Committee", "href": "/team" },
+        { "label": "Awards & Recognition", "href": "/achievements" }
+      ],
+      "resources": [
+        { "label": "Photo Gallery", "href": "/gallery" },
+        { "label": "Stories & Articles", "href": "/blog" },
+        { "label": "Contact Us", "href": "/contact" },
+        { "label": "IEEE WIE Global", "href": "https://wie.ieee.org" },
+        { "label": "IEEE Xplore Library", "href": "https://ieeexplore.ieee.org" }
+      ]
+    }
+  }
+}

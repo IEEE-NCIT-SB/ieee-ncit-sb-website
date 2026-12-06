@@ -1,0 +1,69 @@
+{
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero",
+      "enabled": true,
+      "headline": "Learn and build with {{shortName}}",
+      "subheadline": "Workshops, student projects, and IEEE activities at {{collegeFullName}}.",
+      "primaryCta": { "label": "Membership guide", "href": "/membership" },
+      "secondaryCta": { "label": "See events", "href": "/events" }
+    },
+    {
+      "id": "announcements",
+      "type": "announcements",
+      "enabled": true
+    },
+    {
+      "id": "events",
+      "type": "events",
+      "enabled": true,
+      "title": "Upcoming Events",
+      "limit": 4
+    },
+    {
+      "id": "posts",
+      "type": "posts",
+      "enabled": true,
+      "title": "From the branch",
+      "limit": 4
+    },
+    {
+      "id": "ways-to-take-part",
+      "type": "ways_to_take_part",
+      "enabled": true,
+      "eyebrow": "Take part",
+      "title": "Find your next step",
+      "description": "Start with current information, then contact the branch if you need help choosing where to begin.",
+      "items": [
+        {
+          "href": "/events",
+          "label": "Attend an event",
+          "detail": "See activities with confirmed dates and registration details.",
+          "icon": "calendar"
+        },
+        {
+          "href": "/membership",
+          "label": "Explore membership",
+          "detail": "Understand IEEE student membership and how to get involved.",
+          "icon": "users"
+        },
+        {
+          "href": "/contact",
+          "label": "Bring an idea",
+          "detail": "Ask the branch about projects, volunteering, or collaboration.",
+          "icon": "mail"
+        }
+      ]
+    },
+    {
+      "id": "join-cta",
+      "type": "cta",
+      "enabled": true,
+      "eyebrow": "Membership",
+      "headline": "Ready to join {{shortName}}?",
+      "body": "Explore membership options and find out how to take part in {{shortName}} activities.",
+      "cta": { "label": "Membership guide", "href": "/membership" }
+    }
+  ]
+}

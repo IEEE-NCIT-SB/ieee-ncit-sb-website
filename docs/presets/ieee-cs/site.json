@@ -1,0 +1,128 @@
+{
+  "name": "IEEE Computer Society NCIT",
+  "shortName": "IEEE CS NCIT",
+  "slug": "ieee-cs-ncit",
+  "parentOrg": {
+    "name": "IEEE Computer Society",
+    "fullName": "IEEE Computer Society",
+    "url": "https://www.computer.org",
+    "logo": "/parent-logo.svg"
+  },
+  "college": {
+    "name": "NCIT",
+    "fullName": "Nepal College of Information Technology",
+    "url": "https://ncit.edu.np",
+    "location": "Balkumari, Lalitpur"
+  },
+  "branding": {
+    "primaryColor": "#00629B",
+    "navyColor": "#002855",
+    "secondaryColor": "#FFA300",
+    "accentColor": "#FFA300",
+    "logo": "/images/logo-ieee-ncit.svg",
+    "ieeeWordmark": "/images/logo-ieee.svg",
+    "favicon": "/images/logo-ieee-ncit.svg",
+    "footerBackground": "/images/ieee/footer-bkg.png"
+  },
+  "contact": {
+    "email": "ieeecs@ncit.edu.np",
+    "phone": "+977-1-5186059",
+    "address": "Balkumari, Lalitpur, Nepal"
+  },
+  "branch": {
+    "code": "STB98471 · SBC",
+    "region": "Region 10",
+    "section": "Nepal Section"
+  },
+  "social": {
+    "facebook": "",
+    "instagram": "",
+    "linkedin": "",
+    "twitter": "",
+    "github": "",
+    "discord": ""
+  },
+  "features": {
+    "enableBlog": true,
+    "enableGallery": true,
+    "enableMemberDirectory": true,
+    "enableEventRegistration": true,
+    "enableContactForm": true,
+    "enableNewsletter": true
+  },
+  "seo": {
+    "title": "IEEE Computer Society NCIT Student Branch Chapter",
+    "description": "Official portal of the IEEE Computer Society Student Branch Chapter at NCIT — computing workshops, competitive programming, systems, and AI.",
+    "keywords": ["IEEE", "IEEE Computer Society", "NCIT", "computing", "Nepal"],
+    "ogImage": "/og-image.png"
+  },
+  "auth": {
+    "allowedDomains": ["ncit.edu.np"],
+    "enableGuestRegistration": true
+  },
+  "strings": {
+    "branchTitle": "IEEE Computer Society NCIT Student Branch Chapter",
+    "branchTitleSuffix": "Student Branch Chapter",
+    "heroEyebrow": "IEEE Computer Society · NCIT Chapter",
+    "footerTagline": "A computing community at NCIT for software engineering, algorithms, systems, and AI.",
+    "searchLabel": "Search IEEE CS NCIT",
+    "organizerLine": "Organized by IEEE Computer Society NCIT",
+    "locationLine": "Balkumari, Lalitpur, Nepal",
+    "campusName": "NCIT Campus",
+    "affiliationLine": "IEEE Computer Society · Region 10 · Nepal Section"
+  },
+  "ieeeChrome": {
+    "utility": [
+      { "label": "IEEE.org", "href": "https://www.ieee.org" },
+      { "label": "Computer.org", "href": "https://www.computer.org" },
+      { "label": "IEEE Xplore Digital Library", "href": "https://ieeexplore.ieee.org" },
+      { "label": "IEEE Spectrum", "href": "https://spectrum.ieee.org" },
+      { "label": "More Sites", "href": "https://www.ieee.org/sitemap.html" }
+    ],
+    "corporate": [
+      { "label": "Home", "href": "https://www.ieee.org/" },
+      { "label": "Sitemap", "href": "https://www.ieee.org/sitemap.html" },
+      { "label": "Accessibility", "href": "https://www.ieee.org/accessibility-statement.html" },
+      { "label": "Nondiscrimination Policy", "href": "https://www.ieee.org/about/corporate/governance/p9-26.html" },
+      { "label": "IEEE Ethics Reporting", "href": "https://secure.ethicspoint.com/domain/media/en/gui/20410/index.html" },
+      { "label": "IEEE Privacy Policy", "href": "https://www.ieee.org/security-privacy.html" },
+      { "label": "Terms", "href": "https://www.ieee.org/about/help/site-terms-conditions.html" }
+    ],
+    "socials": [
+      { "label": "Twitter", "href": "https://twitter.com/IEEEorg", "icon": "twitter" },
+      { "label": "Facebook", "href": "https://www.facebook.com/IEEE.org/", "icon": "facebook" },
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/company/ieee", "icon": "linkedin" },
+      { "label": "YouTube", "href": "https://www.youtube.com/user/IEEEorg", "icon": "youtube" },
+      { "label": "Instagram", "href": "https://www.instagram.com/ieeeorg/", "icon": "instagram" }
+    ]
+  },
+  "navigation": {
+    "header": [
+      { "label": "Home", "href": "/" },
+      { "label": "About", "href": "/about" },
+      { "label": "Events", "href": "/events" },
+      { "label": "Membership", "href": "/membership" },
+      { "label": "Team", "href": "/team" },
+      { "label": "Achievements", "href": "/achievements" },
+      { "label": "Gallery", "href": "/gallery" },
+      { "label": "Blog", "href": "/blog" },
+      { "label": "Contact", "href": "/contact" }
+    ],
+    "footer": {
+      "quickLinks": [
+        { "label": "About the Chapter", "href": "/about" },
+        { "label": "Events & Bootcamps", "href": "/events" },
+        { "label": "CS Membership", "href": "/membership" },
+        { "label": "Executive Committee", "href": "/team" },
+        { "label": "Awards & Recognition", "href": "/achievements" }
+      ],
+      "resources": [
+        { "label": "Photo Gallery", "href": "/gallery" },
+        { "label": "Technical Articles", "href": "/blog" },
+        { "label": "Contact Us", "href": "/contact" },
+        { "label": "IEEE Computer Society", "href": "https://www.computer.org" },
+        { "label": "IEEE Xplore Library", "href": "https://ieeexplore.ieee.org" }
+      ]
+    }
+  }
+}

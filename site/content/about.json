@@ -1,0 +1,89 @@
+{
+  "metadata": {
+    "title": "About the IEEE student branch",
+    "description": "Learn about {{shortName}}, its place within IEEE, and the activities available to students at {{collegeFullName}}."
+  },
+  "intro": {
+    "eyebrow": "{{name}}",
+    "title": "Advancing Technology for Humanity",
+    "description": "{{shortName}} is the student branch at {{collegeFullName}}. Members meet to learn, build projects, and take part in IEEE activities."
+  },
+  "specs": {
+    "branchCodeSub": "IEEE directory identifier",
+    "regionSub": "IEEE geographic region",
+    "sectionSub": "Country-level IEEE section",
+    "institutionLabel": "Host Institution"
+  },
+  "storySections": [
+    {
+      "eyebrow": "IEEE",
+      "heading": "What is IEEE?",
+      "paragraphs": [
+        "IEEE is a technical professional organization focused on advancing technology for humanity. It connects engineers, researchers, and students through professional communities, publications, conferences, and standards work.",
+        "Its work spans fields including computing, communications, energy, robotics, and biomedical engineering."
+      ],
+      "link": {
+        "label": "Explore IEEE.org",
+        "href": "https://www.ieee.org"
+      }
+    },
+    {
+      "eyebrow": "At {{collegeName}}",
+      "heading": "The {{collegeName}} Student Branch",
+      "paragraphs": [
+        "The IEEE Student Branch at {{collegeFullName}} connects students through technical activities and professional development.",
+        "Branch activities can include IEEE Xtreme, IEEE Day, IEEE SIGHT projects, and Women in Engineering events. See the Events page for current activities."
+      ]
+    }
+  ],
+  "vision": {
+    "title": "Our Vision",
+    "body": "A campus where students can learn together, build useful technology, and share it with the community."
+  },
+  "mission": {
+    "title": "Our Mission",
+    "body": "Create opportunities for technical learning, peer collaboration, and responsible engineering through student-led activities."
+  },
+  "objectivesTitle": "Core Objectives",
+  "objectives": [
+    "Practice software, electronics, and other engineering skills through hands-on activities.",
+    "Create opportunities for student projects, open-source work, and technical events.",
+    "Connect students with peers, alumni, and IEEE professionals.",
+    "Promote ethical engineering and responsible use of technology.",
+    "Support inclusion in engineering through IEEE Women in Engineering activities."
+  ],
+  "pillarsSection": {
+    "eyebrow": "Branch activities",
+    "title": "What members can do",
+    "description": "The branch brings members together to learn, take responsibility, and work on technical projects.",
+    "items": [
+      {
+        "icon": "cpu",
+        "title": "Technical Excellence",
+        "description": "Workshops and projects give members a place to practice engineering concepts."
+      },
+      {
+        "icon": "users",
+        "title": "Professional Leadership",
+        "description": "Plan activities, work in teams, and take on responsibilities in the branch."
+      },
+      {
+        "icon": "book-open",
+        "title": "Research & Publications",
+        "description": "Explore technical writing and research resources, including IEEE Xplore."
+      },
+      {
+        "icon": "award",
+        "title": "Community & Humanitarian Tech",
+        "description": "Take part in technology projects that respond to community needs, including IEEE SIGHT activities when available."
+      }
+    ]
+  },
+  "cta": {
+    "eyebrow": "Get Involved",
+    "title": "Join the {{shortName}} branch",
+    "description": "Learn how membership works or see what the branch is doing next.",
+    "primaryCta": { "label": "Membership guide", "href": "/membership" },
+    "secondaryCta": { "label": "Upcoming events", "href": "/events" }
+  }
+}

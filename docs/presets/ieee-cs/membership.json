@@ -1,0 +1,95 @@
+{
+  "metadata": {
+    "title": "Membership",
+    "description": "How to join the IEEE Computer Society Student Branch Chapter at {{collegeFullName}}."
+  },
+  "intro": {
+    "eyebrow": "IEEE Computer Society · {{branchCode}}",
+    "title": "Join IEEE Computer Society",
+    "description": "Add the IEEE Computer Society to your IEEE student membership or join our open chapter sessions at {{collegeName}}."
+  },
+  "primaryCta": {
+    "label": "Join IEEE Computer Society",
+    "href": "https://www.computer.org/membership"
+  },
+  "secondaryCta": {
+    "label": "See chapter events",
+    "href": "/events"
+  },
+  "benefitsSection": {
+    "eyebrow": "Society Benefits",
+    "title": "Why add Computer Society?",
+    "description": "Focused computing libraries, career resources, and community programs.",
+    "items": [
+      {
+        "icon": "book-open",
+        "title": "CS Digital Library",
+        "description": "Access Computer Society magazines, proceedings, and computing standards according to your membership tier."
+      },
+      {
+        "icon": "code",
+        "title": "Hands-on Workshops",
+        "description": "Take part in chapter bootcamps covering web systems, algorithms, Linux, and applied AI."
+      },
+      {
+        "icon": "award",
+        "title": "CS Scholarships & Awards",
+        "description": "Eligible student members can apply for Computer Society scholarships and chapter awards."
+      }
+    ]
+  },
+  "stepsSection": {
+    "eyebrow": "Enrollment Steps",
+    "title": "How to join",
+    "description": "Connect your IEEE Student Membership with {{shortName}}.",
+    "items": [
+      {
+        "num": "01",
+        "title": "Hold an active IEEE Student Membership",
+        "desc": "Start at IEEE.org and select Student Membership for {{collegeName}}."
+      },
+      {
+        "num": "02",
+        "title": "Add IEEE Computer Society",
+        "desc": "In the Society Membership catalog, select Computer Society (often discounted for student members)."
+      },
+      {
+        "num": "03",
+        "title": "Confirm your branch affiliation",
+        "desc": "Ensure your profile lists {{collegeFullName}} ({{branchCode}}) so chapter updates reach you."
+      }
+    ]
+  },
+  "paymentNotice": {
+    "title": "Need guidance on society dues?",
+    "body": "Reach out to the chapter officers via the Contact page before paying if you have questions about student society rates."
+  },
+  "duesCard": {
+    "eyebrow": "Society Dues",
+    "title": "Check Computer Society rates",
+    "body": "Student add-on dues are shown in your IEEE cart based on your region and grade.",
+    "primaryCta": {
+      "label": "View Computer Society options",
+      "href": "https://www.computer.org/membership"
+    },
+    "secondaryCta": {
+      "label": "Contact chapter officers",
+      "href": "/contact"
+    }
+  },
+  "faqSection": {
+    "eyebrow": "Questions",
+    "title": "Frequently asked questions",
+    "description": "Common questions about joining {{shortName}}.",
+    "items": [
+      {
+        "q": "Can I attend {{shortName}} workshops before becoming a paid member?",
+        "a": "Yes, unless an event listing specifically notes member-only eligibility. Check each event page for details."
+      },
+      {
+        "q": "Do I need an IEEE Student Membership before joining Computer Society?",
+        "a": "Yes. IEEE Computer Society is a technical society add-on to an active IEEE Student Membership."
+      }
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero",
+      "enabled": true,
+      "headline": "Inspire, engage, and advance with {{shortName}}",
+      "subheadline": "Mentorship, technical workshops, career panels, and STEM outreach at {{collegeFullName}}.",
+      "primaryCta": { "label": "Join IEEE WIE", "href": "/membership" },
+      "secondaryCta": { "label": "Upcoming events", "href": "/events" }
+    },
+    {
+      "id": "announcements",
+      "type": "announcements",
+      "enabled": true
+    },
+    {
+      "id": "wie-initiatives",
+      "type": "cards_grid",
+      "enabled": true,
+      "eyebrow": "Affinity Group Focus",
+      "title": "WIE Initiatives at {{collegeName}}",
+      "description": "Programs designed to build technical confidence, peer mentorship, and community impact.",
+      "columns": 3,
+      "tone": "tint",
+      "items": [
+        {
+          "icon": "heart",
+          "title": "Mentorship & Allyship",
+          "description": "Peer circles connecting students with alumni, researchers, and engineering leaders.",
+          "href": "/team",
+          "linkLabel": "Meet our leaders"
+        },
+        {
+          "icon": "sparkles",
+          "title": "Technical Workshops",
+          "description": "Inclusive hands-on sessions in software engineering, hardware, and research tools.",
+          "href": "/events",
+          "linkLabel": "Browse workshops"
+        },
+        {
+          "icon": "globe",
+          "title": "STAR & STEM Outreach",
+          "description": "School outreach and community workshops inspiring younger students in engineering.",
+          "href": "/blog",
+          "linkLabel": "Read outreach stories"
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "type": "events",
+      "enabled": true,
+      "title": "Upcoming WIE Events",
+      "limit": 4
+    },
+    {
+      "id": "posts",
+      "type": "posts",
+      "enabled": true,
+      "title": "Stories & Community Notes",
+      "limit": 4
+    },
+    {
+      "id": "join-cta",
+      "type": "cta",
+      "enabled": true,
+      "eyebrow": "IEEE Women in Engineering",
+      "headline": "Ready to get involved with {{shortName}}?",
+      "body": "IEEE Student Members can add WIE membership at no extra cost in many cases—see how to connect and participate.",
+      "cta": { "label": "WIE membership guide", "href": "/membership" }
+    }
+  ]
+}

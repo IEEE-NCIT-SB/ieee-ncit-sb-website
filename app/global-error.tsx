@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { resolveSite } from "@/lib/tenant/resolve";
 
 export default function GlobalError({
   reset,
@@ -8,6 +9,7 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const site = resolveSite();
   return (
     <html lang="en">
       <body
@@ -44,7 +46,7 @@ export default function GlobalError({
               color: "#00629B",
             }}
           >
-            IEEE NCIT Student Branch
+            {site.identity.name}
           </p>
           <h1
             style={{

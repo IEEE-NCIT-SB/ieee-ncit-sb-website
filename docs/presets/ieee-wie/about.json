@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "title": "About {{shortName}}",
+    "description": "Learn about the IEEE Women in Engineering Student Branch Affinity Group at {{collegeFullName}}."
+  },
+  "intro": {
+    "eyebrow": "{{name}}",
+    "title": "Inspiring & Empowering Engineers",
+    "description": "{{shortName}} is dedicated to promoting women engineers and scientists and inspiring technical careers across {{collegeFullName}}."
+  },
+  "specs": {
+    "branchCodeSub": "Student branch & affinity group ID",
+    "regionSub": "IEEE geographic region",
+    "sectionSub": "Country-level IEEE section",
+    "institutionLabel": "Host Institution"
+  },
+  "storySections": [
+    {
+      "eyebrow": "IEEE WIE",
+      "heading": "What is IEEE Women in Engineering?",
+      "paragraphs": [
+        "IEEE Women in Engineering (WIE) is a global network of IEEE members and volunteers dedicated to promoting women engineers and scientists and inspiring girls around the world to follow their academic interests in a career in engineering and science.",
+        "All IEEE members—regardless of gender—are welcome to participate in WIE programs and support inclusive technical communities."
+      ],
+      "link": {
+        "label": "Explore wie.ieee.org",
+        "href": "https://wie.ieee.org"
+      }
+    },
+    {
+      "eyebrow": "At {{collegeName}}",
+      "heading": "The {{shortName}} Affinity Group",
+      "paragraphs": [
+        "Our campus affinity group creates welcoming technical spaces through hands-on workshops, leadership panels, and school STEM outreach.",
+        "Students collaborate on projects, practice public speaking and leadership, and connect with mentors across Nepal Section and Region 10."
+      ]
+    }
+  ],
+  "vision": {
+    "title": "Our Vision",
+    "body": "A diverse and supportive engineering community at {{collegeName}} where every student has the mentorship and skills to lead."
+  },
+  "mission": {
+    "title": "Our Mission",
+    "body": "Connect, retain, and empower students in engineering and technology through technical programming, outreach, and leadership."
+  },
+  "objectivesTitle": "Core Objectives",
+  "objectives": [
+    "Provide inclusive technical workshops and project-building cohorts.",
+    "Connect students with women engineering leaders, mentors, and alumni.",
+    "Organize STEM outreach programs for local schools and communities.",
+    "Celebrate student achievements, research, and leadership."
+  ],
+  "pillarsSection": {
+    "eyebrow": "Affinity Group Pillars",
+    "title": "What we focus on",
+    "description": "Four pillars shaping our campus programs and community outreach.",
+    "items": [
+      {
+        "icon": "sparkles",
+        "title": "Technical Confidence",
+        "description": "Beginner-friendly and intermediate labs in coding, electronics, and design."
+      },
+      {
+        "icon": "users",
+        "title": "Leadership & Mentorship",
+        "description": "Opportunities to lead teams, moderate panels, and mentor peers."
+      },
+      {
+        "icon": "globe",
+        "title": "Community Outreach",
+        "description": "STEM awareness and hands-on demonstrations with local schools."
+      },
+      {
+        "icon": "award",
+        "title": "Recognition & Growth",
+        "description": "Highlighting student research, scholarships, and WIE fellowships."
+      }
+    ]
+  },
+  "cta": {
+    "eyebrow": "Get Involved",
+    "title": "Join {{shortName}}",
+    "description": "See how IEEE WIE membership works or explore upcoming campus sessions.",
+    "primaryCta": { "label": "WIE membership guide", "href": "/membership" },
+    "secondaryCta": { "label": "Upcoming events", "href": "/events" }
+  }
+}

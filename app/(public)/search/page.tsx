@@ -15,18 +15,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { PageIntro } from "@/components/marketing/page-intro";
 import { useTrack } from "@/lib/analytics";
+import { resolveSite } from "@/lib/tenant/resolve";
+import { getPagesContent } from "@/lib/site-content";
 import type { SearchResult } from "@/lib/search";
 
-const QUICK_SEARCH_SUGGESTIONS = [
-  "Hackathon",
-  "Quantum",
-  "Workshop",
-  "Chair",
-  "Research",
-  "Robotics",
-  "Membership",
-  "Coordinator",
-];
 const PAGE_SIZE = 10;
 
 function readSearchType(value: string | null): "all" | "events" | "posts" | "members" {
@@ -158,12 +150,14 @@ function SearchContent() {
     router.replace(`/search?${params.toString()}`);
   }
 
+  const searchContent = getPagesContent(resolveSite()).search;
+
   return (
     <div className="min-h-screen w-full bg-body">
       <PageIntro
-        eyebrow="Search the branch site"
-        title="Search IEEE NCIT"
-        description="Find events, articles, and branch team profiles."
+        eyebrow={searchContent.intro.eyebrow}
+        title={searchContent.intro.title}
+        description={searchContent.intro.description}
       >
         <form onSubmit={handleFormSubmit} className="flex max-w-2xl flex-col gap-2 sm:flex-row">
           <div className="relative min-w-0 flex-1">
@@ -198,7 +192,7 @@ function SearchContent() {
 
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
           <span className="text-sm font-semibold text-site-muted">Popular searches</span>
-          {QUICK_SEARCH_SUGGESTIONS.map((tag) => (
+          {searchContent.suggestions.map((tag) => (
             <button
               key={tag}
               type="button"

@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "title": "Contact the branch",
+    "description": "Get in touch with the {{name}} leadership, committee chairs, or counselors."
+  },
+  "intro": {
+    "eyebrow": "Get in touch",
+    "title": "Contact the branch",
+    "description": "Questions about membership, events, or the branch? Send us a message."
+  },
+  "infoHeading": "Branch Information",
+  "formEyebrow": "CONTACT FORM",
+  "formTitle": "Send Us a Message",
+  "formDescription": "Tell us what you need help with and we'll pass your message to the right branch contact."
+}

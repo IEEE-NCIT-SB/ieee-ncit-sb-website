@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { resolveSite } from "@/lib/tenant/resolve";
+import { getContactContent } from "@/lib/site-content";
+import { siteOverrides } from "@/site/overrides";
 import { ContactForm } from "./contact-form";
 import { JsonLdScript } from "@/components/seo/json-ld";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
@@ -18,14 +20,19 @@ import { redirect } from "next/navigation";
 import { PageIntro } from "@/components/marketing/page-intro";
 
 const site = resolveSite();
+const initialContact = getContactContent(site);
 
 export const metadata: Metadata = {
-  title: "Contact the branch",
-  description: `Get in touch with the ${site.identity.name} leadership, committee chairs, or counselors.`,
+  title: initialContact.metadata.title,
+  description: initialContact.metadata.description,
 };
 
 export default function ContactPage() {
-  if (!site.features.enableContactForm) {
+  const currentSite = resolveSite();
+  const content = getContactContent(currentSite);
+  const IntroComponent = siteOverrides.PageIntro ?? PageIntro;
+
+  if (!currentSite.features.enableContactForm) {
     redirect("/");
   }
 
@@ -63,10 +70,10 @@ export default function ContactPage() {
   return (
     <div className="w-full bg-body min-h-screen">
       <JsonLdScript data={breadcrumbLd} />
-      <PageIntro
-        eyebrow="Get in touch"
-        title="Contact the branch"
-        description="Questions about membership, events, or the branch? Send us a message."
+      <IntroComponent
+        eyebrow={content.intro.eyebrow}
+        title={content.intro.title}
+        description={content.intro.description}
       />
 
       {/* 2. Main Content Grid */}
@@ -77,7 +84,7 @@ export default function ContactPage() {
             <div className="space-y-8 lg:col-span-5">
               <div>
                 <h2 className="mb-6 font-display text-2xl font-bold text-site-ink">
-                  Branch Information
+                  {content.infoHeading}
                 </h2>
 
                 <div className="space-y-6">
@@ -178,13 +185,13 @@ export default function ContactPage() {
               <div>
                 <div className="mb-6">
                   <span className="font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue">
-                    CONTACT FORM
+                    {content.formEyebrow}
                   </span>
                   <h2 className="mt-1 font-display text-2xl font-bold text-ieee-navy sm:text-3xl">
-                    Send Us a Message
+                    {content.formTitle}
                   </h2>
                   <p className="mt-2 text-base text-site-muted">
-                    Tell us what you need help with and we&apos;ll pass your message to the right branch contact.
+                    {content.formDescription}
                   </p>
                 </div>
 

@@ -29,6 +29,7 @@ import type { LucideIcon } from "lucide-react";
 import BranchLogo from "@/components/branding/BranchLogo";
 import { cn } from "@/lib/utils";
 import { canAccessDashboard, isAdmin } from "@/lib/rbac";
+import { resolveSite } from "@/lib/tenant/resolve";
 import { DashboardFeedbackProvider } from "@/components/dashboard";
 
 const links: {
@@ -110,6 +111,7 @@ function NavLink({
 }
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
+  const site = resolveSite();
   const pathname = usePathname();
   const { data: session } = useSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -155,8 +157,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <BranchLogo className="h-9 w-9 shrink-0" />
             <div className="min-w-0 leading-tight">
               <p className="truncate font-display text-base font-bold text-ieee-navy sm:text-lg">
-                <span className="sm:hidden">IEEE NCIT</span>
-                <span className="hidden sm:inline">IEEE NCIT Admin</span>
+                <span className="sm:hidden">{site.identity.shortName}</span>
+                <span className="hidden sm:inline">{site.identity.shortName} Admin</span>
               </p>
               <p className="hidden text-xs font-medium text-site-muted sm:block">{roleLabel(role)} workspace</p>
             </div>

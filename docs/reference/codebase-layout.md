@@ -14,11 +14,24 @@ High-level map for contributors. Prefer small modules with one job each.
 | `app/robots.ts`, `app/sitemap.ts` | Dynamic `robots.txt` and `sitemap.xml` |
 | `middleware.ts` | Edge JWT guard for `/dashboard*` and `/profile` |
 
+## Fork Overlay (`site/` & `public/site/`)
+
+Downstream chapter forks (IEEE CS, IEEE WIE, etc.) customize only these files so upstream merges stay conflict-free:
+
+| Path | Responsibility |
+|------|----------------|
+| `site/site.json` | Identity, brand colors, logos, feature flags, strings, default navigation |
+| `site/content/*.json` | Zod-validated copy & section layout for `home`, `about`, `membership`, `achievements`, `contact`, `pages` |
+| `site/theme.css` | Optional fork-only CSS overrides (imported last in `app/globals.css`) |
+| `site/overrides/index.tsx` | Optional React overrides (`HomeHero`, `HomeJoinSection`, `PageIntro`, `customSections`) |
+| `docs/presets/` | Validated starter manifests for `ieee-cs` and `ieee-wie` |
+
 ## Config, Design Tokens & Multi-Tenant Brand
 
 | Path | Responsibility |
 |------|----------------|
-| `config/club.config.ts` | Default club identity, feature flags, strings, IEEE chrome |
+| `config/club.config.ts` | Re-exports typed config from `site/site.json` |
+| `lib/site-content/` | Zod schemas, icon registry, token interpolation, and component override types |
 | `config/navigation.config.ts` | Structured top-level & grouped navigation schema |
 | `lib/tenant/` | Isomorphic tenant resolver (`resolveSite`), color scale generator, theme CSS builder |
 | `styles/tokens/` | Single source of truth for foundations, colors, typography (`17px` base), and density |

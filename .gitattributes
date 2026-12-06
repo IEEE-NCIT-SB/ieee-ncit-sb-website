@@ -1,0 +1,6 @@
+# Fork Overlay vs. Upstream Core boundary
+# Downstream forks (IEEE CS, IEEE WIE, other branches) customize only `site/` and `public/site/`.
+# See FORKING.md for the optional `git config merge.ours.driver true` workflow
+# so `git merge upstream/main` keeps fork content intact while pulling core upgrades.
+site/** text=auto
+public/site/** binary

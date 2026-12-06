@@ -1,0 +1,127 @@
+{
+  "metadata": {
+    "title": "Membership",
+    "description": "How IEEE student membership works, benefits, and step-by-step registration with {{shortName}} ({{branchCode}})."
+  },
+  "intro": {
+    "eyebrow": "IEEE student membership · {{branchCode}}",
+    "title": "Become an IEEE student member",
+    "description": "IEEE student membership and taking part in branch activities are separate decisions. Check IEEE's current eligibility and dues, then use each event listing for its registration rules at {{collegeName}}."
+  },
+  "primaryCta": {
+    "label": "Check IEEE membership options",
+    "href": "https://www.ieee.org/membership/join/index.html"
+  },
+  "secondaryCta": {
+    "label": "See branch events",
+    "href": "/events"
+  },
+  "benefitsSection": {
+    "eyebrow": "Membership benefits",
+    "title": "Why join IEEE?",
+    "description": "Explore IEEE resources and meet students through branch activities.",
+    "items": [
+      {
+        "icon": "book-open",
+        "title": "IEEE Xplore Digital Library",
+        "description": "Find journals, conference papers, and standards through IEEE Xplore. Access depends on your membership and institution."
+      },
+      {
+        "icon": "globe",
+        "title": "IEEE community",
+        "description": "Meet engineers, researchers, and students through local activities and IEEE communities."
+      },
+      {
+        "icon": "user-round",
+        "title": "IEEE account",
+        "description": "Use your IEEE account to manage your membership and access available IEEE services."
+      },
+      {
+        "icon": "award",
+        "title": "Scholarships and grants",
+        "description": "Some IEEE societies and programs offer scholarships, travel support, or project funding. Check each program for current calls and eligibility."
+      },
+      {
+        "icon": "graduation-cap",
+        "title": "Technical societies",
+        "description": "Explore IEEE societies in areas such as computing, signal processing, robotics, and power and energy."
+      },
+      {
+        "icon": "trophy",
+        "title": "Competitions and events",
+        "description": "Find student activities such as IEEEXtreme and local branch events. Eligibility and registration rules vary."
+      }
+    ]
+  },
+  "stepsSection": {
+    "eyebrow": "Membership process",
+    "title": "How to register",
+    "description": "Use these steps to apply for membership and connect your account with the {{collegeName}} branch.",
+    "items": [
+      {
+        "num": "01",
+        "title": "Start online",
+        "desc": "Open the IEEE membership portal and choose the student membership option."
+      },
+      {
+        "num": "02",
+        "title": "Choose your student grade",
+        "desc": "Select the grade that matches your studies and enter {{collegeName}} as your institution."
+      },
+      {
+        "num": "03",
+        "title": "Link to the {{collegeName}} branch",
+        "desc": "Use branch code {{branchCode}} when prompted so IEEE can associate your membership with our student branch."
+      },
+      {
+        "num": "04",
+        "title": "Review dues and pay",
+        "desc": "Check the current dues and payment options shown by IEEE before completing your application."
+      }
+    ]
+  },
+  "paymentNotice": {
+    "title": "Questions about payment?",
+    "body": "Contact the branch to ask what payment assistance is currently available."
+  },
+  "duesCard": {
+    "eyebrow": "Membership dues",
+    "title": "Check the current rate",
+    "body": "IEEE shows dues based on your student grade and region during registration. Confirm the total on the IEEE portal before paying.",
+    "primaryCta": {
+      "label": "View IEEE membership options",
+      "href": "https://www.ieee.org/membership/join/index.html"
+    },
+    "secondaryCta": {
+      "label": "Ask the branch",
+      "href": "/contact"
+    }
+  },
+  "faqSection": {
+    "eyebrow": "Membership questions",
+    "title": "Frequently asked questions",
+    "description": "Answers about dues, registration, and branch participation.",
+    "items": [
+      {
+        "q": "How much does IEEE Student Membership cost in Nepal?",
+        "a": "Dues depend on your membership grade, region, and any optional society memberships. IEEE shows the current total during registration; confirm it there before paying."
+      },
+      {
+        "q": "What if I do not have an international credit or dollar card for payment?",
+        "a": "Payment options can change. Contact the branch to ask what assistance is currently available."
+      },
+      {
+        "q": "Do I have to be a Computer Science or Electrical student to join?",
+        "a": "IEEE student membership is open to students in eligible technical fields. Check the IEEE membership requirements for your program, or contact the branch if you are unsure."
+      },
+      {
+        "q": "How do I access IEEE Xplore and IEEE Collabratec after joining?",
+        "a": "Use your IEEE account to sign in to IEEE services. Available content and features depend on your membership and institution."
+      },
+      {
+        "q": "How does membership help my career and higher studies?",
+        "a": "Membership can help you find technical resources, events, and peer communities. Opportunities vary by program, and membership does not guarantee a career or admissions outcome."
+      }
+    ]
+  }
+}

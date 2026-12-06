@@ -1,95 +1,138 @@
-# Forking this site for another club
+# Forking this Template (IEEE CS, IEEE WIE & Other Chapters)
 
-Goal: rebrand and deploy in under 30 minutes without changing core CMS logic.
+This repository is structured into **two clean zones** so downstream chapters and societies can customize **content, branding, layout order, and even custom React components** while still pulling core bugfixes and features from upstream cleanly:
 
-## 1. Clone / use as template
+| Zone | Paths | Who edits it |
+|---|---|---|
+| **Fork Overlay** | `site/`, `public/site/` | **Your chapter/branch** (identity, colors, page JSON, section order, CSS & component overrides, logos) |
+| **Upstream Core** | `app/`, `components/`, `lib/`, `styles/tokens/`, `config/`, `scripts/` | **Upstream template** (CMS, Auth, APIs, SEO, database, UI primitives) |
 
-```bash
-gh repo create my-club-website --template <this-repo> --private
-# or: git clone … && rm -rf .git && git init
-```
+If your fork only edits `site/` and `public/site/`, `git fetch upstream && git merge upstream/main` pulls new features without merge conflicts in core files.
 
-## 2. Club identity
+---
 
-Edit [`config/club.config.ts`](./config/club.config.ts):
+## 1. Create Your Chapter Repo from This Template
 
-- `name`, `shortName`, `slug`
-- `college`, `contact`, `social`
-- `branding` colors (`primaryColor`, `navyColor`, `secondaryColor`), logo/wordmark/favicon paths, `footerBackground`
-- `strings` — all tenant copy (`branchTitle`, `heroEyebrow`, `footerTagline`, `searchLabel`, `organizerLine`, `locationLine`, `campusName`, `affiliationLine`)
-- `ieeeChrome` — IEEE-fixed corporate chrome (utility bar, corporate footer, socials)
-- `features` toggles (blog, gallery, registration, …)
-- `auth.allowedDomains`
-- default `navigation` (overridden by CMS menus once seeded)
-
-Any of the identity values above can also be overridden per-deployment via
-`NEXT_PUBLIC_SITE_*` / `NEXT_PUBLIC_BRAND_*` / identity env vars — see
-[`docs/how-to/rebranding.md`](./docs/how-to/rebranding.md).
-
-## 3. Theme & colours
-
-- IEEE defaults live in [`styles/tokens/colors.css`](./styles/tokens/colors.css)
-  (static tokens — **never edited**) and are bridged to Tailwind in
-  [`app/globals.css`](./app/globals.css) (`@theme inline`).
-- To rebrand, change the three fork hexes (`branding.primaryColor` / `navyColor` /
-  `secondaryColor`) or set `NEXT_PUBLIC_BRAND_PRIMARY` / `_NAVY` / `_ACCENT`.
-  Runtime overrides are injected as a `:root{…}` block by
-  [`components/tenant/tenant-theme.tsx`](./components/tenant/tenant-theme.tsx)
-  (SSR) — **do not** write runtime overrides into `colors.css`.
-- When nothing is configured the resolved palette equals the IEEE defaults and no
-  override is emitted, so the output is byte-identical to today.
-- Full checklist: [`docs/how-to/rebranding.md`](./docs/how-to/rebranding.md).
-
-## 4. Environment
-
-Copy `.env.example` → `.env` and set:
-
-- `DATABASE_URL`
-- `AUTH_SECRET`
-- `RUSTFS_*` (or compatible S3)
-- `NEXT_PUBLIC_APP_URL` / `AUTH_URL`
-
-*(Outbound email is disabled — contact messages, event registrations, and mailing list signups are stored directly in PostgreSQL and viewed in `/dashboard`.)*
-
-See [docs/reference/environment.md](./docs/reference/environment.md).
-
-## 5. Database, seed & first admin
+Create a new repo from GitHub **Use this template** (or clone + add `upstream`):
 
 ```bash
-pnpm db:migrate
-pnpm db:seed           # local development only (disabled in production)
+git clone <your-fork-url>
+cd <your-fork-dir>
+git remote add upstream https://github.com/IEEE-NCIT-SB/ieee-ncit-sb-website.git
 ```
 
-For production (or to create additional accounts), provision an admin or officer directly:
+---
+
+## 2. Quick-Start from a Built-In Chapter Preset
+
+Starter manifests for **IEEE Computer Society (`docs/presets/ieee-cs/`)** and **IEEE Women in Engineering (`docs/presets/ieee-wie/`)** are included and CI-validated against the same Zod schemas:
+
+### Option A — IEEE Computer Society Chapter
 
 ```bash
-USER_EMAIL=chair@example.edu USER_PASSWORD='choose-a-strong-password' USER_ROLE=admin pnpm user:create
+cp docs/presets/ieee-cs/site.json site/site.json
+cp docs/presets/ieee-cs/home.json site/content/home.json
+cp docs/presets/ieee-cs/about.json site/content/about.json
+cp docs/presets/ieee-cs/membership.json site/content/membership.json
+pnpm site:validate
 ```
 
-Sign in at `/login` with your email and password, and manage further member roles from `/dashboard/members`.
-
-### Optional: sync Discord photo albums
-
-Export your club `#photos` channel to HTML (DiscordChatExporter), then:
+### Option B — IEEE Women in Engineering Affinity Group
 
 ```bash
-pnpm photos:sync -- --dry-run
-pnpm photos:sync -- path/to/export.html
+cp docs/presets/ieee-wie/site.json site/site.json
+cp docs/presets/ieee-wie/home.json site/content/home.json
+cp docs/presets/ieee-wie/about.json site/content/about.json
+cp docs/presets/ieee-wie/membership.json site/content/membership.json
+pnpm site:validate
 ```
 
-Tune event titles in `scripts/discord-photo-events.json`. Images are re-hosted to RustFS (Discord CDN links expire).
+*(Then replace the logo/OG images in `public/images/` or point `branding.logo` / `seo.ogImage` in `site/site.json` to `/site/...` under `public/site/`.)*
 
-## 6. Deploy
+---
+
+## 3. Customize Content, Layout Structure & Branding (`site/`)
+
+### A. Identity, colors, and features — `site/site.json`
+Edit `site/site.json`:
+- `name`, `shortName`, `slug`, `college`, `contact`, `branch`, `social`
+- `branding` colors (`primaryColor`, `navyColor`, `secondaryColor`, `accentColor`) and asset paths
+- `strings` (eyebrow, footer tagline, organizer line, search label)
+- `features` toggles (`enableBlog`, `enableGallery`, `enableEventRegistration`, `enableContactForm`, `enableNewsletter`)
+- `ieeeChrome` and `navigation` defaults
+
+Per-deployment overrides via `NEXT_PUBLIC_*` env vars still work on top of `site/site.json` — see [docs/how-to/rebranding.md](./docs/how-to/rebranding.md).
+
+### B. Page content & homepage layout order — `site/content/*.json`
+Every public page reads validated JSON manifests from `site/content/`:
+- `site/content/home.json` — **controls homepage section order, visibility, and extra blocks**:
+  - Built-in sections: `hero`, `announcements`, `events`, `posts`, `ways_to_take_part`, `cta`
+  - Composable JSON blocks: `cards_grid` (2/3/4 columns with Lucide icon keys) and `highlight_band`
+  - Custom React block: `{ "type": "custom", "id": "my-block", "component": "MyCustomSection" }`
+- `site/content/about.json` — About story, vision, mission, objectives, pillars, CTA
+- `site/content/membership.json` — Benefits, enrollment steps, dues card, FAQs
+- `site/content/achievements.json` — Verified awards timeline (`records` array or empty state)
+- `site/content/contact.json` — Contact page headings & copy
+- `site/content/pages.json` — Intros & metadata for Team, Gallery, and Search suggestions
+
+String tokens like `{{shortName}}`, `{{name}}`, `{{collegeName}}`, `{{collegeFullName}}`, `{{branchCode}}`, `{{region}}`, and `{{section}}` are automatically interpolated from the resolved site config.
+
+Validate edits anytime with:
+```bash
+pnpm site:validate
+```
+
+### C. Custom CSS — `site/theme.css`
+Add fork-specific CSS rules or token overrides in `site/theme.css` (imported last in `app/globals.css`). Never edit `styles/tokens/colors.css` or `app/globals.css` directly in a fork.
+
+### D. Custom React components — `site/overrides/index.tsx`
+Want a completely different Hero, Join CTA, PageIntro, or a custom homepage widget?
+Add your component under `site/overrides/` and register it in `site/overrides/index.tsx`:
+
+```tsx
+import { CustomTracks } from "./custom-tracks";
+import type { SiteOverrides } from "@/lib/site-content/overrides";
+
+export const siteOverrides: SiteOverrides = {
+  // HomeHero: MyCustomHero,
+  customSections: {
+    CustomTracks,
+  },
+};
+```
+Then reference `"component": "CustomTracks"` inside `site/content/home.json` (`"type": "custom"`).
+
+---
+
+## 4. Pulling Upstream Improvements Cleanly
+
+When upstream adds new CMS features, security fixes, or performance updates:
 
 ```bash
-pnpm docker:build
-# or deploy directly from Dockerfile / docker-compose.yml on your host
+git fetch upstream
+git merge upstream/main
+pnpm site:validate
+pnpm typecheck && pnpm test
 ```
 
-## Do not change (for a simple fork)
+> **Tip:** If your fork customized `site/` heavily and you want `git merge` to keep your `site/` files on conflict:
+> ```bash
+> git config merge.ours.driver true
+> ```
+> (Then check `.gitattributes` or resolve any `site/` conflict by keeping your fork's version.)
 
-- `lib/db/schema.ts` structure
-- Auth / RBAC core
-- Dashboard route structure
+---
 
-Add custom public pages under `app/(public)/` only when needed.
+## 5. Environment, Database & Deployment
+
+1. Copy `.env.example` → `.env` and set `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_APP_URL`, and `RUSTFS_*` (outbound email is disabled; inbox, attendees, and mailing list are managed in `/dashboard`).
+2. Push schema & create your first admin:
+   ```bash
+   pnpm db:migrate
+   pnpm db:seed           # local development only (disabled in production)
+   ```
+   For production:
+   ```bash
+   USER_EMAIL=chair@example.edu USER_PASSWORD='choose-a-strong-password' USER_ROLE=admin pnpm user:create
+   ```
+3. Deploy via `Dockerfile` or `docker-compose.yml` (`pnpm docker:build`).

@@ -1,0 +1,95 @@
+{
+  "metadata": {
+    "title": "Membership",
+    "description": "How to join the IEEE Women in Engineering Affinity Group at {{collegeFullName}}."
+  },
+  "intro": {
+    "eyebrow": "IEEE Women in Engineering · {{branchCode}}",
+    "title": "Join IEEE WIE",
+    "description": "IEEE WIE is open to all IEEE members and allies who support inclusive engineering at {{collegeName}}."
+  },
+  "primaryCta": {
+    "label": "Join IEEE WIE",
+    "href": "https://wie.ieee.org/membership/"
+  },
+  "secondaryCta": {
+    "label": "See WIE events",
+    "href": "/events"
+  },
+  "benefitsSection": {
+    "eyebrow": "Membership Benefits",
+    "title": "Why join IEEE WIE?",
+    "description": "Access global leadership networks, awards, and campus mentorship.",
+    "items": [
+      {
+        "icon": "users",
+        "title": "Global Mentorship Network",
+        "description": "Connect with IEEE WIE members, affinity groups, and regional leaders worldwide."
+      },
+      {
+        "icon": "award",
+        "title": "WIE Awards & Travel Grants",
+        "description": "Apply for WIE affinity group awards, leadership summit grants, and fellowships."
+      },
+      {
+        "icon": "sparkles",
+        "title": "Leadership Experience",
+        "description": "Organize workshops, outreach events, and technical symposiums at {{collegeName}}."
+      }
+    ]
+  },
+  "stepsSection": {
+    "eyebrow": "Enrollment Steps",
+    "title": "How to join",
+    "description": "Connect your IEEE Student Membership with {{shortName}}.",
+    "items": [
+      {
+        "num": "01",
+        "title": "Hold an IEEE Student Membership",
+        "desc": "Sign up or renew your IEEE Student Membership on IEEE.org with {{collegeName}}."
+      },
+      {
+        "num": "02",
+        "title": "Add IEEE Women in Engineering",
+        "desc": "Add WIE in your IEEE membership cart—IEEE WIE membership is complimentary for IEEE Student Members in eligible grades."
+      },
+      {
+        "num": "03",
+        "title": "Connect with the NCIT Affinity Group",
+        "desc": "Subscribe to our mailing list or attend our next event to join organizing committees."
+      }
+    ]
+  },
+  "paymentNotice": {
+    "title": "Questions about WIE student rates?",
+    "body": "IEEE displays exact student WIE pricing (often complimentary for Student Members) in your IEEE checkout cart before confirmation."
+  },
+  "duesCard": {
+    "eyebrow": "WIE Membership",
+    "title": "Check WIE eligibility",
+    "body": "Confirm your current student rate and benefits directly on the official IEEE WIE membership page.",
+    "primaryCta": {
+      "label": "View IEEE WIE membership",
+      "href": "https://wie.ieee.org/membership/"
+    },
+    "secondaryCta": {
+      "label": "Ask our officers",
+      "href": "/contact"
+    }
+  },
+  "faqSection": {
+    "eyebrow": "Questions",
+    "title": "Frequently asked questions",
+    "description": "Common questions about {{shortName}}.",
+    "items": [
+      {
+        "q": "Who can join IEEE WIE?",
+        "a": "All IEEE members and students interested in supporting diversity and inclusion in engineering are welcome to join and participate."
+      },
+      {
+        "q": "Is there an extra fee for IEEE Student Members?",
+        "a": "IEEE WIE membership is complimentary for IEEE Student Members in most membership categories—confirm your cart total on IEEE.org."
+      }
+    ]
+  }
+}

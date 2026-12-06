@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "title": "Awards and recognition",
+    "description": "Recognition records published by {{name}}, with dates and supporting sources."
+  },
+  "intro": {
+    "eyebrow": "Branch and member recognition",
+    "title": "Awards and recognition",
+    "description": "Recognition is listed here when the branch can provide a date and a supporting source."
+  },
+  "emptyState": {
+    "title": "No recognition records are published yet",
+    "body": "We are keeping this page clear until the branch has records it can verify. Check current activities and student work in the meantime.",
+    "links": [
+      { "label": "Browse events", "href": "/events" },
+      { "label": "Read student articles", "href": "/blog" }
+    ]
+  },
+  "records": []
+}

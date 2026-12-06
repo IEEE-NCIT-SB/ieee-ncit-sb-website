@@ -70,6 +70,7 @@ pnpm dev               # Start Next.js with Turbopack at http://localhost:3000
 | `pnpm build` / `pnpm start` | Build and start production server |
 | `pnpm lint` | Run ESLint |
 | `pnpm typecheck` | Run TypeScript type checks (`tsc --noEmit`) |
+| `pnpm site:validate` | Validate `site/site.json` and `site/content/*.json` schemas |
 | `pnpm test` | Run Vitest unit tests |
 | `pnpm test:e2e` | Run Playwright end-to-end tests |
 | `pnpm db:generate` | Generate Drizzle SQL migrations |

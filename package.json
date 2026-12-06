@@ -10,6 +10,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "site:validate": "tsx scripts/validate-site.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

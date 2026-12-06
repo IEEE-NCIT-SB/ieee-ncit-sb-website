@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { resolveSite } from "@/lib/tenant/resolve";
 
 type BranchLogoProps = {
   className?: string;
@@ -7,17 +8,21 @@ type BranchLogoProps = {
 };
 
 /**
- * Primary IEEE NCIT Student Branch circular mark (transparent outside the circle).
+ * Primary branch circular mark configured in `site/site.json` (`branding.logo`)
+ * or `NEXT_PUBLIC_BRAND_LOGO`.
  */
 export default function BranchLogo({
   className = "h-10 w-10",
-  title = "IEEE NCIT Student Branch",
+  title,
 }: BranchLogoProps) {
+  const site = resolveSite();
+  const label = title ?? site.identity.name;
+
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/images/logo-ieee-ncit.svg"
-      alt={title}
+      src={site.branding.logo}
+      alt={label}
       className={cn("aspect-square select-none object-contain", className)}
       draggable={false}
     />

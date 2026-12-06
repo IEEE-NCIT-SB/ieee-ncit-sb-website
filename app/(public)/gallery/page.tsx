@@ -4,18 +4,26 @@ import { events } from "@/lib/db/schema";
 import { eq, and, isNotNull } from "drizzle-orm";
 import { GalleryClient } from "./gallery-client";
 import { PageIntro } from "@/components/marketing/page-intro";
-import { clubConfig } from "@/config/club.config";
+import { resolveSite } from "@/lib/tenant/resolve";
+import { getPagesContent } from "@/lib/site-content";
+import { siteOverrides } from "@/site/overrides";
 import { redirect } from "next/navigation";
 
+const initialGallery = getPagesContent(resolveSite()).gallery;
+
 export const metadata: Metadata = {
-  title: "Gallery",
-  description: "Browse photos from IEEE NCIT events and activities",
+  title: initialGallery.metadata.title,
+  description: initialGallery.metadata.description,
 };
 
 export const dynamic = "force-dynamic";
 
 export default async function GalleryPage() {
-  if (!clubConfig.features.enableGallery) redirect("/");
+  const site = resolveSite();
+  if (!site.features.enableGallery) redirect("/");
+
+  const content = getPagesContent(site).gallery;
+  const IntroComponent = siteOverrides.PageIntro ?? PageIntro;
 
   const galleryEvents = await db
     .select({
@@ -28,15 +36,15 @@ export default async function GalleryPage() {
     .from(events)
     .where(and(eq(events.status, "published"), isNotNull(events.gallery)))
     .then((rows) =>
-      rows.filter((r) => r.gallery && (r.gallery as string[]).length > 0)
+      rows.filter((r) => r.gallery && (r.gallery as string[]).length > 0),
     );
 
   return (
     <>
-      <PageIntro
-        eyebrow="IEEE NCIT activities"
-        title="Photo gallery"
-        description="Photos shared with published event listings from the student branch."
+      <IntroComponent
+        eyebrow={content.intro.eyebrow}
+        title={content.intro.title}
+        description={content.intro.description}
       />
       <GalleryClient events={galleryEvents} />
     </>

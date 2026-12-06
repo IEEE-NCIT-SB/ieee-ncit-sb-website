@@ -1,0 +1,74 @@
+{
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero",
+      "enabled": true,
+      "headline": "Build computing foundations with {{shortName}}",
+      "subheadline": "Hands-on workshops, competitive programming, open-source sprints, and computing talks at {{collegeFullName}}.",
+      "primaryCta": { "label": "Join the chapter", "href": "/membership" },
+      "secondaryCta": { "label": "Upcoming events", "href": "/events" }
+    },
+    {
+      "id": "announcements",
+      "type": "announcements",
+      "enabled": true
+    },
+    {
+      "id": "focus-tracks",
+      "type": "cards_grid",
+      "enabled": true,
+      "eyebrow": "Chapter Focus",
+      "title": "Core Computing Tracks",
+      "description": "Student-led peer learning groups organized across core areas of computing.",
+      "columns": 3,
+      "tone": "tint",
+      "items": [
+        {
+          "icon": "code",
+          "title": "Algorithms & IEEEXtreme",
+          "description": "Problem-solving sessions, complexity workshops, and team preparation for IEEEXtreme.",
+          "href": "/events",
+          "linkLabel": "See practice sessions"
+        },
+        {
+          "icon": "layers",
+          "title": "Systems & Cloud Engineering",
+          "description": "Linux fundamentals, container workflows, backend architecture, and DevOps labs.",
+          "href": "/blog",
+          "linkLabel": "Read technical notes"
+        },
+        {
+          "icon": "cpu",
+          "title": "AI, Data & Research",
+          "description": "Reading groups, applied machine learning demos, and IEEE Xplore literature workshops.",
+          "href": "/membership",
+          "linkLabel": "Explore IEEE CS benefits"
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "type": "events",
+      "enabled": true,
+      "title": "Upcoming Chapter Events",
+      "limit": 4
+    },
+    {
+      "id": "posts",
+      "type": "posts",
+      "enabled": true,
+      "title": "Engineering Notes & Articles",
+      "limit": 4
+    },
+    {
+      "id": "join-cta",
+      "type": "cta",
+      "enabled": true,
+      "eyebrow": "IEEE Computer Society",
+      "headline": "Ready to build with {{shortName}}?",
+      "body": "Learn how to add the IEEE Computer Society membership to your IEEE student account and join our next workshop.",
+      "cta": { "label": "Chapter membership guide", "href": "/membership" }
+    }
+  ]
+}

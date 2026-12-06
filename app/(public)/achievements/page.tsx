@@ -1,46 +1,95 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Award, ArrowRight } from "lucide-react";
+import { Award, ArrowRight, CheckCircle2, ExternalLink } from "lucide-react";
+import { resolveSite } from "@/lib/tenant/resolve";
+import { getAchievementsContent } from "@/lib/site-content";
+import { siteOverrides } from "@/site/overrides";
+import { Badge } from "@/components/ui/badge";
 import { PageIntro } from "@/components/marketing/page-intro";
 
+const site = resolveSite();
+const initialAchievements = getAchievementsContent(site);
+
 export const metadata: Metadata = {
-  title: "Awards and recognition",
-  description:
-    "Recognition records published by the IEEE NCIT Student Branch, with dates and supporting sources.",
+  title: initialAchievements.metadata.title,
+  description: initialAchievements.metadata.description,
 };
 
 export default function AchievementsPage() {
+  const content = getAchievementsContent(resolveSite());
+  const IntroComponent = siteOverrides.PageIntro ?? PageIntro;
+
   return (
     <div className="min-h-screen w-full bg-body">
-      <PageIntro
-        eyebrow="Branch and member recognition"
-        title="Awards and recognition"
-        description="Recognition is listed here when the branch can provide a date and a supporting source."
+      <IntroComponent
+        eyebrow={content.intro.eyebrow}
+        title={content.intro.title}
+        description={content.intro.description}
       />
 
       <section className="border-b border-site-line bg-site-canvas py-12 sm:py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-start gap-4 border-y border-site-line py-7 sm:py-9">
-            <span className="mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-ieee-blue">
-              <Award className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="font-display text-xl font-bold text-site-ink sm:text-2xl">
-                No recognition records are published yet
-              </h2>
-              <p className="mt-3 max-w-2xl text-base leading-relaxed text-site-muted">
-                We are keeping this page clear until the branch has records it can verify. Check current activities and student work in the meantime.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
-                <Link href="/events" className="inline-flex items-center gap-2 font-semibold text-site-brand hover:underline">
-                  Browse events <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <Link href="/blog" className="inline-flex items-center gap-2 font-semibold text-site-brand hover:underline">
-                  Read student articles <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+          {content.records.length === 0 ? (
+            <div className="flex items-start gap-4 border-y border-site-line py-7 sm:py-9">
+              <span className="mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-ieee-blue">
+                <Award className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="font-display text-xl font-bold text-site-ink sm:text-2xl">
+                  {content.emptyState.title}
+                </h2>
+                <p className="mt-3 max-w-2xl text-base leading-relaxed text-site-muted">
+                  {content.emptyState.body}
+                </p>
+                <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+                  {content.emptyState.links.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className="inline-flex items-center gap-2 font-semibold text-site-brand hover:underline"
+                    >
+                      {link.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <div className="divide-y divide-site-line border-y border-site-line">
+              {content.records.map((record) => (
+                <article key={`${record.year}-${record.title}`} className="py-7 sm:py-8">
+                  <div className="flex flex-wrap items-center gap-2.5 text-sm">
+                    <Badge variant="info">{record.year}</Badge>
+                    <Badge variant="default">{record.category}</Badge>
+                    {record.verified ? (
+                      <span className="inline-flex items-center gap-1 font-semibold text-status-success-strong">
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        Verified Record
+                      </span>
+                    ) : null}
+                  </div>
+                  <h2 className="mt-3 font-display text-xl font-bold text-site-ink sm:text-2xl">
+                    {record.title}
+                  </h2>
+                  <p className="mt-1 text-sm font-semibold text-site-brand">{record.issuer}</p>
+                  <p className="mt-3 max-w-3xl text-base leading-relaxed text-site-muted">
+                    {record.summary}
+                  </p>
+                  {record.sourceUrl ? (
+                    <a
+                      href={record.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-site-brand hover:underline"
+                    >
+                      <span>View supporting source</span>
+                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </div>

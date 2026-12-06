@@ -16,6 +16,7 @@
 @import "../styles/tokens/index.css";
 @import "../styles/ieee-theme.css";
 @import "../styles/dashboard.css";
+@import "../site/theme.css";
 @import "@astryxdesign/core/tailwind-theme.css";
 @import "tailwindcss";
 

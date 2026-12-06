@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "title": "About {{shortName}}",
+    "description": "Learn about the IEEE Computer Society Student Branch Chapter at {{collegeFullName}}."
+  },
+  "intro": {
+    "eyebrow": "{{name}}",
+    "title": "Advancing Computing & Software Engineering",
+    "description": "{{shortName}} connects students at {{collegeFullName}} through hands-on software engineering, algorithms, systems, and research communities."
+  },
+  "specs": {
+    "branchCodeSub": "Student branch & chapter identifier",
+    "regionSub": "IEEE geographic region",
+    "sectionSub": "Country-level IEEE section",
+    "institutionLabel": "Host Institution"
+  },
+  "storySections": [
+    {
+      "eyebrow": "IEEE Computer Society",
+      "heading": "What is IEEE Computer Society?",
+      "paragraphs": [
+        "The IEEE Computer Society is the premier global source for computing and information technology professionals, researchers, and students.",
+        "It publishes leading computing periodicals, sponsors technical conferences, and supports student branch chapters worldwide."
+      ],
+      "link": {
+        "label": "Explore Computer.org",
+        "href": "https://www.computer.org"
+      }
+    },
+    {
+      "eyebrow": "At {{collegeName}}",
+      "heading": "The {{shortName}} Chapter",
+      "paragraphs": [
+        "Our student branch chapter focuses on practical software craftsmanship, competitive programming, systems design, and open-source collaboration.",
+        "Students of all semesters are welcome to attend workshops, propose study circles, and collaborate on technical projects."
+      ]
+    }
+  ],
+  "vision": {
+    "title": "Chapter Vision",
+    "body": "A collaborative computing community at {{collegeName}} where students master fundamentals and ship meaningful software."
+  },
+  "mission": {
+    "title": "Chapter Mission",
+    "body": "Bridge classroom theory and industry-grade engineering through peer workshops, coding contests, and open-source projects."
+  },
+  "objectivesTitle": "Core Objectives",
+  "objectives": [
+    "Host practical coding, systems, and architecture workshops led by students and alumni.",
+    "Prepare student teams for IEEEXtreme and regional computing competitions.",
+    "Maintain open-source campus tools and publish clear technical tutorials.",
+    "Connect members with IEEE Computer Society publications and mentors."
+  ],
+  "pillarsSection": {
+    "eyebrow": "Chapter Pillars",
+    "title": "How members grow",
+    "description": "Four focus areas guiding every semester of chapter programming.",
+    "items": [
+      {
+        "icon": "code",
+        "title": "Software Craft",
+        "description": "Clean code, testing, version control, and real-world deployment practices."
+      },
+      {
+        "icon": "trophy",
+        "title": "Competitive Problem Solving",
+        "description": "Algorithm drills, data structures, and timed team problem-solving."
+      },
+      {
+        "icon": "book-open",
+        "title": "Research Literacy",
+        "description": "Reading papers, summarizing benchmarks, and writing technical articles."
+      },
+      {
+        "icon": "users",
+        "title": "Peer Mentorship",
+        "description": "Senior students guiding juniors through first projects and open source."
+      }
+    ]
+  },
+  "cta": {
+    "eyebrow": "Get Involved",
+    "title": "Build with {{shortName}}",
+    "description": "Check how Computer Society student membership works or RSVP to our next session.",
+    "primaryCta": { "label": "Membership guide", "href": "/membership" },
+    "secondaryCta": { "label": "Upcoming events", "href": "/events" }
+  }
+}

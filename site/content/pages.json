@@ -1,0 +1,41 @@
+{
+  "team": {
+    "metadata": {
+      "title": "Branch team",
+      "description": "Meet the student officers, branch coordinators, and faculty advisors of {{name}} ({{branchCode}})."
+    },
+    "intro": {
+      "eyebrow": "Current team · {{branchCode}}",
+      "title": "Meet our team",
+      "description": "Student officers, coordinators, and faculty advisors guiding {{shortName}}."
+    }
+  },
+  "gallery": {
+    "metadata": {
+      "title": "Gallery",
+      "description": "Browse photos from {{shortName}} events and activities."
+    },
+    "intro": {
+      "eyebrow": "{{shortName}} activities",
+      "title": "Photo gallery",
+      "description": "Photos shared with published event listings from the student branch."
+    }
+  },
+  "search": {
+    "intro": {
+      "eyebrow": "Search the branch site",
+      "title": "Search {{shortName}}",
+      "description": "Find events, articles, and branch team profiles."
+    },
+    "suggestions": [
+      "Hackathon",
+      "Quantum",
+      "Workshop",
+      "Chair",
+      "Research",
+      "Robotics",
+      "Membership",
+      "Coordinator"
+    ]
+  }
+}
