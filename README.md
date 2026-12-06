@@ -10,7 +10,7 @@ Official public portal and structured officer CMS for the **IEEE NCIT Student Br
 - **Authentication & RBAC:** Auth.js v5 (Credentials with `scrypt` password hashing, Edge JWT middleware, `member` / `officer` / `admin` roles)
 - **Media Storage:** RustFS (S3-compatible object storage with Sharp WebP resizing)
 - **Rich Text & Sanitization:** TipTap / Markdown (GFM) sanitized via `sanitize-html` (outbound email disabled; inbox, attendees, and mailing list managed in `/dashboard`)
-- **Testing & CI:** Vitest, Playwright, Docker Compose, GitHub Actions → GHCR
+- **Testing & CI:** Vitest, Playwright, Docker / Docker Compose, GitHub Actions CI checks
 
 ## Features
 

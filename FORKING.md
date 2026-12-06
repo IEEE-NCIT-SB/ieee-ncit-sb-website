@@ -83,7 +83,7 @@ Tune event titles in `scripts/discord-photo-events.json`. Images are re-hosted t
 
 ```bash
 pnpm docker:build
-# or use existing GitHub Actions → GHCR → VPS docker compose
+# or deploy directly from Dockerfile / docker-compose.yml on your host
 ```
 
 ## Do not change (for a simple fork)

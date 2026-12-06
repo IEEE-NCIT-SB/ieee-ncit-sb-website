@@ -18,4 +18,4 @@ Security controls, authentication flows, RBAC enforcement, input sanitization, a
 
 ## Supported Versions
 
-Security fixes are applied to the `main` branch and deployed continuously via GitHub Actions.
+Security fixes are applied to the `main` branch and verified via GitHub Actions CI.
