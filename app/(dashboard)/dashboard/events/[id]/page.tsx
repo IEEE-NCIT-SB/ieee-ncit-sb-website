@@ -221,9 +221,16 @@ export default function EventFormPage() {
         title={isNew ? "Create Event" : "Edit Event"}
         description="Schedule, venue, and registration details for a branch event."
         actions={
-          <Button href="/dashboard/events" variant="outline">
-            Back
-          </Button>
+          <div className="flex items-center gap-2">
+            {!isNew ? (
+              <Button href={`/dashboard/events/${id}/attendees`} variant="outline">
+                Attendees
+              </Button>
+            ) : null}
+            <Button href="/dashboard/events" variant="outline">
+              Back
+            </Button>
+          </div>
         }
       />
 

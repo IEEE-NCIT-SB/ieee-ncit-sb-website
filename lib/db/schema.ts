@@ -246,10 +246,12 @@ export const eventAttendees = pgTable("event_attendees", {
   userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
   guestName: varchar("guest_name", { length: 100 }),
   guestEmail: varchar("guest_email", { length: 320 }),
+  reference: varchar("reference", { length: 40 }),
   registeredAt: timestamp("registered_at", { withTimezone: true }).notNull().defaultNow(),
   attended: boolean("attended").notNull().default(false),
 }, (t) => [
   uniqueIndex("event_attendees_unique_idx").on(t.eventId, t.userId),
+  index("event_attendees_event_idx").on(t.eventId),
 ]);
 
 export const menus = pgTable("menus", {

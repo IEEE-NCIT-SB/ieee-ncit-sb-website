@@ -134,7 +134,7 @@ jobs:
             printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_USERNAME" --password-stdin
             docker compose -f docker-compose.yml -f "$DEPLOY_OVERRIDE" pull app migrate rustfs-next rustfs-next-init
             docker compose -f docker-compose.yml -f "$DEPLOY_OVERRIDE" stop app || true
-            if ! docker compose -f docker-compose.yml -f "$DEPLOY_OVERRIDE" up -d --no-build app; then
+            if ! docker compose -f docker-compose.yml -f "$DEPLOY_OVERRIDE" up -d --no-build --wait app; then
               docker compose -f docker-compose.yml -f "$DEPLOY_OVERRIDE" start app || true
               exit 1
             fi

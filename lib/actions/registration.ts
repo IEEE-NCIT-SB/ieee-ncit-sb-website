@@ -2,13 +2,15 @@
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { events, eventAttendees } from "@/lib/db/schema";
+import { events, eventAttendees, users } from "@/lib/db/schema";
 import { sendEventRegistrationConfirmation } from "@/lib/email";
 import { clubConfig } from "@/config/club.config";
 import { rateLimit } from "@/lib/rate-limit";
+import { canAccessDashboard, type Role } from "@/lib/rbac";
 import { deriveRegistrationState } from "@/lib/events/registration-policy";
+import { formatAttendeesCsv, type EventAttendeeRow } from "@/lib/events/attendees-csv";
 import { revalidatePath } from "next/cache";
-import { and, count, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { headers } from "next/headers";
 
@@ -62,6 +64,14 @@ function fieldErrorsFrom(error: z.ZodError): Record<string, string> {
     if (!fieldErrors[field]) fieldErrors[field] = issue.message;
   }
   return fieldErrors;
+}
+
+async function requireOfficer() {
+  const session = await auth();
+  if (!session?.user || !canAccessDashboard(session.user.role as Role | undefined)) {
+    throw new Error("Unauthorized");
+  }
+  return session;
 }
 
 export async function registerForEvent(
@@ -148,6 +158,8 @@ export async function registerForEvent(
         return { ok: false, message: "This event is full." };
       }
 
+      const reference = makeReference(eventId);
+
       if (userId) {
         const [existing] = await tx
           .select({ id: eventAttendees.id })
@@ -157,7 +169,7 @@ export async function registerForEvent(
         if (existing) {
           return { ok: false, message: "You are already registered for this event." };
         }
-        await tx.insert(eventAttendees).values({ eventId, userId });
+        await tx.insert(eventAttendees).values({ eventId, userId, reference });
       } else if (guest) {
         const [existing] = await tx
           .select({ id: eventAttendees.id })
@@ -174,6 +186,7 @@ export async function registerForEvent(
           eventId,
           guestName: guest.guestName,
           guestEmail: guest.guestEmail,
+          reference,
         });
       }
 
@@ -182,7 +195,7 @@ export async function registerForEvent(
         title: event.title,
         slug: event.slug,
         email: userId ? session?.user?.email ?? null : guest?.guestEmail ?? null,
-        reference: makeReference(eventId),
+        reference,
       };
     });
 
@@ -205,6 +218,7 @@ export async function registerForEvent(
 
     revalidatePath(`/events/${result.slug}`);
     revalidatePath(`/events/${result.slug}/register`);
+    revalidatePath(`/dashboard/events/${eventId}/attendees`);
     return {
       success: true,
       message: `Your registration for ${result.title} has been saved.`,
@@ -217,11 +231,56 @@ export async function registerForEvent(
   }
 }
 
-export async function listEventAttendees(eventId: number) {
-  const session = await auth();
-  const { canAccessDashboard } = await import("@/lib/rbac");
-  if (!session?.user || !canAccessDashboard(session.user.role as "member" | "officer" | "admin" | undefined)) {
-    throw new Error("Unauthorized");
-  }
-  return db.select().from(eventAttendees).where(eq(eventAttendees.eventId, eventId));
+export async function listEventAttendees(eventId: number): Promise<EventAttendeeRow[]> {
+  await requireOfficer();
+
+  const rows = await db
+    .select({
+      id: eventAttendees.id,
+      eventId: eventAttendees.eventId,
+      userId: eventAttendees.userId,
+      guestName: eventAttendees.guestName,
+      guestEmail: eventAttendees.guestEmail,
+      reference: eventAttendees.reference,
+      attended: eventAttendees.attended,
+      registeredAt: eventAttendees.registeredAt,
+      userName: users.name,
+      userEmail: users.email,
+    })
+    .from(eventAttendees)
+    .leftJoin(users, eq(eventAttendees.userId, users.id))
+    .where(eq(eventAttendees.eventId, eventId))
+    .orderBy(desc(eventAttendees.registeredAt));
+
+  return rows.map((row) => ({
+    id: row.id,
+    eventId: row.eventId,
+    userId: row.userId,
+    name: row.userId ? row.userName || "Member" : row.guestName || "Guest",
+    email: row.userId ? row.userEmail || "" : row.guestEmail || "",
+    type: row.userId ? "member" : "guest",
+    reference: row.reference,
+    attended: row.attended,
+    registeredAt: row.registeredAt,
+  }));
+}
+
+export async function toggleAttendeeCheckIn(
+  eventId: number,
+  attendeeId: number,
+  attended: boolean,
+) {
+  await requireOfficer();
+
+  await db
+    .update(eventAttendees)
+    .set({ attended })
+    .where(and(eq(eventAttendees.id, attendeeId), eq(eventAttendees.eventId, eventId)));
+
+  revalidatePath(`/dashboard/events/${eventId}/attendees`);
+}
+
+export async function exportEventAttendeesCsv(eventId: number): Promise<string> {
+  const rows = await listEventAttendees(eventId);
+  return formatAttendeesCsv(rows);
 }

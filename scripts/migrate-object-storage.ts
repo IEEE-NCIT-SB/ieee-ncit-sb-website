@@ -23,26 +23,29 @@ const targetEndpoint = process.env.RUSTFS_ENDPOINT;
 const bucket = process.env.RUSTFS_BUCKET || "ieee-ncit-media";
 const accessKeyId = process.env.RUSTFS_ACCESS_KEY;
 const secretAccessKey = process.env.RUSTFS_SECRET_KEY;
+const sourceAccessKeyId = process.env.STORAGE_MIGRATION_SOURCE_ACCESS_KEY || accessKeyId;
+const sourceSecretAccessKey = process.env.STORAGE_MIGRATION_SOURCE_SECRET_KEY || secretAccessKey;
 const sourcePublicUrl = process.env.STORAGE_MIGRATION_SOURCE_PUBLIC_URL;
 const targetPublicUrl = process.env.RUSTFS_PUBLIC_URL;
 const databaseUrl = process.env.DATABASE_URL;
 
 if (!sourceEndpoint || !targetEndpoint || !accessKeyId || !secretAccessKey ||
+    !sourceAccessKeyId || !sourceSecretAccessKey ||
     !sourcePublicUrl || !targetPublicUrl || !databaseUrl) {
   throw new Error("Object storage copy requires endpoints, credentials, public URLs, and DATABASE_URL.");
 }
 
-function client(endpoint: string) {
+function client(endpoint: string, keyId: string, secret: string) {
   return new S3Client({
     endpoint,
     region: process.env.RUSTFS_REGION || "us-east-1",
-    credentials: { accessKeyId: accessKeyId!, secretAccessKey: secretAccessKey! },
+    credentials: { accessKeyId: keyId, secretAccessKey: secret },
     forcePathStyle: true,
   });
 }
 
-const source = client(sourceEndpoint);
-const target = client(targetEndpoint);
+const source = client(sourceEndpoint, sourceAccessKeyId, sourceSecretAccessKey);
+const target = client(targetEndpoint, accessKeyId, secretAccessKey);
 const markerKey = ".ieee-ncit-minio-migration-v1.json";
 const db = postgres(databaseUrl, { max: 1 });
 
