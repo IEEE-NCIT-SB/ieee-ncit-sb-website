@@ -61,7 +61,7 @@ export default function AchievementsPage() {
               {content.records.map((record) => (
                 <article
                   key={`${record.year}-${record.title}`}
-                  className="rounded-2xl border border-site-line bg-white p-5 shadow-2xs transition-all hover:border-ieee-blue/40 hover:shadow-sm sm:p-7"
+                  className="rounded-2xl border border-site-line bg-white p-5 shadow-2xs transition-[border-color,box-shadow] duration-150 hover:border-ieee-blue/40 hover:shadow-sm motion-reduce:transition-none sm:p-7"
                 >
                   <div className="flex flex-wrap items-center gap-2.5 text-sm">
                     <Badge variant="info">{record.year}</Badge>

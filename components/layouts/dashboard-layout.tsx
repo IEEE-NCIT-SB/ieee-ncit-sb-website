@@ -54,7 +54,7 @@ const links: {
 ];
 
 const topActionClass =
-  "inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-1";
+  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-1";
 
 const navFocusClass =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ieee-cyan/60 focus-visible:ring-offset-1";
@@ -171,7 +171,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               onClick={() => setMobileMenuOpen((open) => !open)}
               className={cn(
                 topActionClass,
-                "max-w-32 text-ieee-blue hover:bg-brand-50 md:hidden",
+                "max-w-44 text-ieee-blue hover:bg-brand-50 md:hidden",
               )}
             >
               {mobileMenuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}

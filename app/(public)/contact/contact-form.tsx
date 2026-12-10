@@ -32,7 +32,7 @@ export function ContactForm() {
   }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} className="space-y-4" noValidate>
       <div>
         <Input
           label="Name"

@@ -116,7 +116,7 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
       <section className="py-8 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-site-line bg-site-tint/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-            <p className="flex items-center gap-2 text-base font-semibold text-site-ink" aria-live="polite">
+            <p className="flex shrink-0 items-center gap-2 whitespace-nowrap text-base font-semibold text-site-ink" aria-live="polite">
               <ImageIcon className="h-5 w-5 text-ieee-blue" aria-hidden="true" />
               {filteredGallery.length} {filteredGallery.length === 1 ? "photo" : "photos"}
             </p>
@@ -180,7 +180,7 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
               {filteredGallery.map((img, idx) => (
                 <figure
                   key={`${img.eventSlug}-${idx}`}
-                  className="overflow-hidden rounded-xl border border-site-line bg-white shadow-2xs transition-all hover:border-ieee-blue/50 hover:shadow-sm"
+                  className="overflow-hidden rounded-xl border border-site-line bg-white shadow-2xs transition-[border-color,box-shadow] duration-150 hover:border-ieee-blue/50 hover:shadow-sm motion-reduce:transition-none"
                 >
                   <button
                     ref={triggerRef}
@@ -200,7 +200,7 @@ export function GalleryClient({ events }: { events: GalleryEvent[] }) {
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                     />
-                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ieee-navy/90 to-transparent px-4 pb-3 pt-10 text-left text-base font-semibold text-white">
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ieee-navy/90 to-transparent px-4 pb-3 pt-10 text-left text-base font-semibold text-white break-words">
                       {img.eventName}
                     </span>
                   </button>

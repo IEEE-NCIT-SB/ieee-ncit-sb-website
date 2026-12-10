@@ -56,7 +56,7 @@ export default function MembershipPage() {
               return (
                 <article
                   key={benefit.title}
-                  className="rounded-2xl border border-site-line bg-white p-6 shadow-2xs transition-all hover:border-ieee-blue/40 hover:shadow-sm"
+                  className="rounded-2xl border border-site-line bg-white p-6 shadow-2xs transition-[border-color,box-shadow] duration-150 hover:border-ieee-blue/40 hover:shadow-sm motion-reduce:transition-none"
                 >
                   <div className="flex items-center gap-3">
                     <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-ieee-blue">

@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { DashboardActionButton, PageHeader, Panel, EmptyState } from "@/components/dashboard";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
+import { Inbox } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,7 @@ export default async function MessagesPage() {
       {messages.length === 0 ? (
         <Panel>
           <EmptyState
+            icon={Inbox}
             title="No messages yet"
             description="Contact form submissions will appear here."
           />

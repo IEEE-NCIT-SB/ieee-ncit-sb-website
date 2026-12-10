@@ -133,11 +133,11 @@ export default async function BlogPage({
                 name="query"
                 placeholder="Search articles..."
                 defaultValue={searchQuery}
-                className="h-11 w-full rounded-lg border border-site-ink/25 bg-white pl-3.5 pr-11 text-base text-site-ink shadow-2xs transition-colors placeholder:text-site-muted hover:border-site-ink/40 focus:border-ieee-blue focus:outline-none focus:ring-2 focus:ring-ieee-cyan/35"
+                className="h-12 w-full rounded-lg border border-site-ink/25 bg-white pl-3.5 pr-12 text-base text-site-ink shadow-2xs transition-colors placeholder:text-site-muted hover:border-site-ink/40 focus:border-ieee-blue focus:outline-none focus:ring-2 focus:ring-ieee-cyan/35"
               />
               <button
                 type="submit"
-                className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-site-muted transition-colors hover:bg-site-tint hover:text-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+                className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-site-muted transition-colors hover:bg-site-tint hover:text-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
                 aria-label="Search"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
@@ -146,7 +146,7 @@ export default async function BlogPage({
           </div>
 
           {blogPosts.length === 0 ? (
-            <div className="rounded-2xl border border-site-line bg-white p-8 text-site-muted shadow-2xs sm:p-10">
+            <div className="mb-14 rounded-2xl border border-site-line bg-white p-8 text-site-muted shadow-2xs sm:p-10">
               <BookOpen className="mb-3 h-8 w-8 text-site-brand" />
               <h2 className="font-display text-xl font-bold text-site-ink">No articles found</h2>
               <p className="mt-1 text-base text-site-muted">No publications matched your search.</p>
@@ -165,7 +165,7 @@ export default async function BlogPage({
                 return (
                   <article
                     key={post.id}
-                    className="rounded-2xl border border-site-line bg-white p-4 shadow-2xs transition-all hover:border-ieee-blue/40 hover:shadow-sm sm:p-6"
+                    className="rounded-2xl border border-site-line bg-white p-4 shadow-2xs transition-[border-color,box-shadow] duration-150 hover:border-ieee-blue/40 hover:shadow-sm motion-reduce:transition-none sm:p-6"
                   >
                     <div
                       className={cn(

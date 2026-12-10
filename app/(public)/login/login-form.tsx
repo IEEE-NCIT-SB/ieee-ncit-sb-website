@@ -29,6 +29,8 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | undefined>(undefined);
+  const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     if (status === "authenticated" && session?.user?.id) {
@@ -41,8 +43,16 @@ export function LoginForm() {
     setFormError(null);
 
     const value = email.trim().toLowerCase();
-    if (!value || !password) {
-      setFormError("Enter your email and password.");
+    const nextEmailError = !value
+      ? "Enter your email address."
+      : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+        ? "Enter a valid email address."
+        : undefined;
+    const nextPasswordError = !password ? "Enter your password." : undefined;
+    setEmailError(nextEmailError);
+    setPasswordError(nextPasswordError);
+    if (nextEmailError || nextPasswordError) {
+      document.getElementById(nextEmailError ? "email" : "password")?.focus();
       return;
     }
 
@@ -95,35 +105,44 @@ export function LoginForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4 text-left">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4 text-left">
         <Input
           type="email"
           name="email"
           label="Email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="admin@ncit.edu.np"
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (emailError) setEmailError(undefined);
+          }}
+          placeholder="you@ncit.edu.np"
           required
           autoComplete="email"
+          error={emailError}
         />
         <Input
           type="password"
           name="password"
           label="Password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="••••••••"
+          onChange={(e) => {
+            setPassword(e.target.value);
+            if (passwordError) setPasswordError(undefined);
+          }}
+          placeholder="Enter your password"
           required
           autoComplete="current-password"
+          error={passwordError}
         />
         <Button
           type="submit"
           variant="primary"
           className="w-full"
           loading={pending}
+          loadingLabel="Signing in…"
           disabled={pending}
         >
-          {pending ? "Signing in…" : "Sign in"}
+          Sign in
         </Button>
       </form>
 

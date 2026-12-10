@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { JsonLdScript } from "@/components/seo/json-ld";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { absoluteSiteUrl } from "@/lib/site-url";
+import { htmlToPlainText } from "@/lib/content";
 import {
   deriveRegistrationState,
   resolveEventMode,
@@ -204,7 +205,7 @@ export default async function EventsPage({
                 return (
                   <article
                     key={event.id}
-                    className="rounded-2xl border border-site-line bg-white p-4 shadow-2xs transition-all hover:border-ieee-blue/40 hover:shadow-sm sm:p-6"
+                    className="rounded-2xl border border-site-line bg-white p-4 shadow-2xs transition-[border-color,box-shadow] duration-150 hover:border-ieee-blue/40 hover:shadow-sm motion-reduce:transition-none sm:p-6"
                   >
                     <div
                       className={cn(
@@ -286,7 +287,7 @@ export default async function EventsPage({
                         </div>
                         {event.shortDescription || event.description ? (
                           <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-site-muted sm:text-base">
-                            {event.shortDescription || event.description}
+                            {htmlToPlainText(event.shortDescription || event.description)}
                           </p>
                         ) : null}
                       </div>

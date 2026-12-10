@@ -39,7 +39,7 @@ export function MailingListForm({
         </div>
 
         <div className="lg:col-span-7">
-          <form ref={formRef} action={formAction} className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <form ref={formRef} action={formAction} className="flex flex-col gap-2.5 sm:flex-row sm:items-center" noValidate suppressHydrationWarning>
             <input type="hidden" name="source" value={source} />
             <label htmlFor={emailInputId} className="sr-only">
               Email address
@@ -52,7 +52,7 @@ export function MailingListForm({
               maxLength={320}
               autoComplete="email"
               placeholder="Enter your email address"
-              className="h-11 min-w-0 flex-1 rounded-lg border border-white/25 bg-white px-3.5 text-base text-site-ink placeholder:text-site-muted focus:border-ieee-cyan focus:outline-none focus:ring-2 focus:ring-ieee-cyan/50"
+              className="min-h-11 w-full min-w-0 rounded-lg border border-white/25 bg-white px-3.5 py-2 text-base leading-normal text-site-ink placeholder:text-site-muted focus:border-ieee-cyan focus:outline-none focus:ring-2 focus:ring-ieee-cyan/50 sm:w-auto sm:flex-1"
             />
             <Button
               type="submit"
@@ -103,7 +103,7 @@ export function MailingListForm({
 
         <div className="lg:col-span-7">
           <div className="rounded-2xl border border-site-line bg-white p-5 shadow-xs sm:p-6">
-            <form ref={formRef} action={formAction}>
+            <form ref={formRef} action={formAction} noValidate suppressHydrationWarning>
               <input type="hidden" name="source" value={source} />
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-12">
                 <div className="min-w-0 sm:col-span-5">

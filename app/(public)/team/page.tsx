@@ -57,7 +57,7 @@ function OfficerCard({ member }: { member: MemberCard }) {
     "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-site-line bg-white text-site-muted transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan";
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-site-line bg-white shadow-2xs transition-all hover:border-ieee-blue/40 hover:shadow-sm">
+    <article className="flex flex-col overflow-hidden rounded-xl border border-site-line bg-white shadow-2xs transition-[border-color,box-shadow] duration-150 hover:border-ieee-blue/40 hover:shadow-sm motion-reduce:transition-none">
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-site-tint sm:aspect-[4/5]">
         {member.photo ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -76,7 +76,7 @@ function OfficerCard({ member }: { member: MemberCard }) {
 
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
         <div className="space-y-1.5">
-          <h3 className="line-clamp-1 font-display text-lg font-bold text-site-ink">
+          <h3 className="line-clamp-2 font-display text-lg font-bold text-site-ink break-words">
             {member.name}
           </h3>
           <p className="text-sm font-semibold text-site-brand">{member.role}</p>
@@ -87,6 +87,7 @@ function OfficerCard({ member }: { member: MemberCard }) {
           ) : null}
         </div>
 
+        {member.email || member.linkedin || member.github || member.twitter ? (
         <div className="mt-5 flex justify-end border-t border-site-line pt-3.5">
           <div className="flex items-center gap-2">
             {member.email ? (
@@ -137,6 +138,7 @@ function OfficerCard({ member }: { member: MemberCard }) {
             ) : null}
           </div>
         </div>
+        ) : null}
       </div>
     </article>
   );

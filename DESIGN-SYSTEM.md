@@ -121,7 +121,7 @@ All primitives live in `components/ui/*` and re-export from `@/components/ui`.
 
 | Component        | Import              | Key props / notes                                                  |
 |------------------|---------------------|-------------------------------------------------------------------|
-| `Button`         | `@/components/ui`   | `variant` primary/secondary/outline/ghost/danger · `size` sm/md/lg · `href` (renders Link) · `loading`. |
+| `Button`         | `@/components/ui`   | `variant` primary/secondary/outline/ghost/danger · `size` sm/md/lg · `href` (renders Link) · `loading` + `loadingLabel` (spinner + `aria-busy`; a disabled/loading `href` button renders an inert span, never a navigable link). |
 | `Input`          | `@/components/ui`   | `label`, `error`, `type` (incl. `file`), `hint`. Built on `ui.fieldControl` recipe. |
 | `Textarea`       | `@/components/ui`   | `label`, `error`, `rows`.                                          |
 | `Select`         | `@/components/ui`   | `label`, `options`, `placeholder`, `hint`, `error`. Native select. |

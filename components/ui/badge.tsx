@@ -24,7 +24,7 @@ export function Badge({
     <AstryxBadge
       label={children}
       variant={variantMap[variant]}
-      className={className}
+      className={`max-w-full whitespace-normal [overflow-wrap:anywhere] ${className ?? ""}`.trim()}
     />
   );
 }

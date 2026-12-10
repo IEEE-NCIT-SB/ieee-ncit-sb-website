@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { DashboardActionButton, PageHeader, Panel, DataTable, EmptyState } from "@/components/dashboard";
 import { deletePost } from "@/lib/actions/posts";
 import { formatDate } from "@/lib/format";
+import { FileText } from "lucide-react";
 
 export default async function PostsPage() {
   const session = await auth();
@@ -33,6 +34,7 @@ export default async function PostsPage() {
       <Panel>
         {allPosts.length === 0 ? (
           <EmptyState
+            icon={FileText}
             title="No posts yet"
             description="Create your first post to get started."
             action={<Button href="/dashboard/posts/new">Create Post</Button>}

@@ -19,6 +19,7 @@ import { setMemberActive, updateMemberRole } from "@/lib/actions/members";
 import { ui } from "@/lib/design";
 import { cn } from "@/lib/utils";
 import { CreateMemberPanel, MemberPasswordResetButton } from "./member-admin-controls";
+import { Users } from "lucide-react";
 
 export default async function MembersPage({
   searchParams,
@@ -54,13 +55,19 @@ export default async function MembersPage({
         title="Members"
         description="Browse branch accounts, provision new members, or issue temporary password resets."
         actions={
-          <form className="flex flex-wrap items-center gap-2">
+          <form className="flex flex-wrap items-center gap-2" role="search">
+            <label htmlFor="member-search" className="sr-only">
+              Search members by name, email, or branch
+            </label>
             <input
+              id="member-search"
               type="search"
               name="q"
               defaultValue={q || ""}
-              placeholder="Search members..."
-              className="block w-56 cursor-pointer rounded-lg border border-dash-border bg-white px-3 py-2 text-sm text-ieee-navy shadow-sm transition-colors placeholder:text-site-muted focus:cursor-text focus:border-ieee-cyan focus:outline-none focus:ring-1 focus:ring-ieee-cyan sm:w-64"
+              placeholder="Search members…"
+              autoComplete="off"
+              spellCheck={false}
+              className={`${ui.fieldControl} w-56 sm:w-64`}
             />
             <Button type="submit" size="sm">Search</Button>
             {q ? (
@@ -77,6 +84,7 @@ export default async function MembersPage({
       <Panel>
         {allMembers.length === 0 ? (
           <EmptyState
+            icon={Users}
             title={q ? "No members match your search" : "No members found"}
             description={q ? "Try a different name, email, or branch." : undefined}
           />

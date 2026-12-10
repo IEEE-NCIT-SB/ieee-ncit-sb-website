@@ -12,6 +12,7 @@ import { ShareButtons } from "@/components/marketing/share-buttons";
 import { JsonLdScript } from "@/components/seo/json-ld";
 import { articleJsonLd, breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { absoluteSiteUrl } from "@/lib/site-url";
+import { htmlToPlainText } from "@/lib/content";
 import {
   Calendar,
   Clock,
@@ -159,16 +160,16 @@ export default async function BlogDetailPage({ params }: Props) {
       {/* Sub-header Breadcrumb Bar */}
       <div className="border-b border-site-line/80 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <nav className="flex items-center space-x-2 text-xs font-semibold text-site-muted sm:text-sm">
-            <Link href="/" className="hover:text-ieee-blue transition-colors">
+          <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center space-x-2 overflow-hidden text-xs font-semibold text-site-muted sm:text-sm">
+            <Link href="/" className="shrink-0 transition-colors hover:text-ieee-blue">
               Home
             </Link>
             <span className="text-site-muted/70">/</span>
-            <Link href="/blog" className="hover:text-ieee-blue transition-colors">
-              Blog & Publications
+            <Link href="/blog" className="shrink-0 transition-colors hover:text-ieee-blue">
+              Blog &amp; Publications
             </Link>
             <span className="text-site-muted/70">/</span>
-            <span className="max-w-[200px] truncate text-ieee-navy font-bold sm:max-w-md">
+            <span className="min-w-0 max-w-[calc(100vw-10rem)] flex-1 truncate font-bold text-ieee-navy sm:max-w-md">
               {post.title}
             </span>
           </nav>
@@ -191,7 +192,7 @@ export default async function BlogDetailPage({ params }: Props) {
                   <Link
                     key={tag.id}
                     href={`/blog?tag=${tag.slug}`}
-                    className="rounded-md bg-brand-50 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue border border-ieee-blue/20 hover:bg-brand-100 hover:border-ieee-blue transition-colors"
+                    className="max-w-full rounded-md bg-brand-50 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue border border-ieee-blue/20 hover:bg-brand-100 hover:border-ieee-blue transition-colors [overflow-wrap:anywhere]"
                   >
                     #{tag.name}
                   </Link>
@@ -345,7 +346,7 @@ export default async function BlogDetailPage({ params }: Props) {
               {relatedPosts.map((rp) => (
                 <div
                   key={rp.id}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-site-line bg-white shadow-sm transition-all duration-300 hover:shadow-md"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-site-line bg-white shadow-sm transition-shadow duration-300 hover:shadow-md motion-reduce:transition-none"
                 >
                   <div className="relative h-44 overflow-hidden bg-site-tint">
                     {rp.coverImage ? (
@@ -382,7 +383,7 @@ export default async function BlogDetailPage({ params }: Props) {
                         <Link href={`/blog/${rp.slug}`}>{rp.title}</Link>
                       </h3>
                       <p className="text-xs text-site-muted line-clamp-2">
-                        {rp.excerpt || rp.content}
+                        {htmlToPlainText(rp.excerpt || rp.content)}
                       </p>
                     </div>
 

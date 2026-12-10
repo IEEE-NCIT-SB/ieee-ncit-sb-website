@@ -43,23 +43,37 @@ export const ui = {
 
   /** Interactive suggestion / filter chips */
   chip:
-    "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-site-ink/20 bg-white px-3.5 py-1.5 text-sm font-medium text-ieee-navy shadow-2xs transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
+    "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-site-ink/20 bg-white px-3.5 py-1.5 text-sm font-medium text-ieee-navy shadow-2xs transition-colors hover:border-ieee-blue hover:bg-brand-50 hover:text-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
 
   /** Active suggestion / filter chip */
   chipActive:
-    "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-ieee-blue bg-ieee-blue px-3.5 py-1.5 text-sm font-semibold text-white shadow-2xs transition-colors hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
+    "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-ieee-blue bg-ieee-blue px-3.5 py-1.5 text-sm font-semibold text-white shadow-2xs transition-colors hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
 
   /** Segmented filter tab (inactive) */
   filterTab:
-    "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg border border-site-ink/20 bg-white px-3.5 py-2 text-sm font-semibold text-site-ink transition-colors hover:border-ieee-blue/60 hover:bg-brand-50 hover:text-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
+    "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-site-ink/20 bg-white px-3.5 py-2 text-sm font-semibold text-site-ink transition-colors hover:border-ieee-blue/60 hover:bg-brand-50 hover:text-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
 
   /** Segmented filter tab (active) */
   filterTabActive:
-    "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg border border-ieee-blue bg-ieee-blue px-3.5 py-2 text-sm font-semibold text-white shadow-2xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
+    "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-ieee-blue bg-ieee-blue px-3.5 py-2 text-sm font-semibold text-white shadow-2xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
+
+  /** Shared visible keyboard focus. Pair with focus-visible (never bare :focus). */
+  focusVisible:
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
+
+  /** Quiet white surface for a content panel (profile, forms, cards). */
+  panel: "rounded-2xl border border-site-line bg-white p-6 shadow-2xs",
+
+  /** Icon-only control at the comfortable 44px tap target. */
+  iconButton:
+    "inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-site-muted transition-colors hover:bg-site-tint hover:text-site-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan disabled:pointer-events-none disabled:opacity-50",
+
+  /** Numeric columns and counts align on the digit width. */
+  tabular: "tabular-nums",
 
   /** Tactile clickable / hoverable content card */
   interactiveCard:
-    "rounded-2xl border border-site-line bg-white shadow-2xs transition-all hover:border-ieee-blue/50 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan",
+    "rounded-2xl border border-site-line bg-white shadow-2xs transition-[border-color,box-shadow,color] duration-150 hover:border-ieee-blue/50 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan motion-reduce:transition-none",
 
   /** Default vertical stack for a page of panels */
   pageStack: "space-y-6",

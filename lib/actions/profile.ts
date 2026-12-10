@@ -29,27 +29,76 @@ const changePasswordSchema = z
     path: ["confirmPassword"],
   });
 
-export async function updateProfile(formData: FormData) {
+export type ProfileField = "name" | "bio" | "batch" | "branch" | "image";
+
+export type ProfileUpdateState = {
+  success: boolean;
+  message: string;
+  fieldErrors: Partial<Record<ProfileField, string>>;
+};
+
+const initialProfileState: ProfileUpdateState = { success: false, message: "", fieldErrors: {} };
+
+/**
+ * Saves the signed-in user's own profile. Form-friendly: returns field
+ * errors for inline display instead of throwing (a throw surfaces as a
+ * generic error page with no recovery path).
+ *
+ * Clearing a field (empty bio/batch/branch/avatar) stores null — empty
+ * means "remove", not "keep the old value".
+ */
+export async function updateOwnProfile(
+  _prev: ProfileUpdateState,
+  formData: FormData,
+): Promise<ProfileUpdateState> {
   const session = await auth();
-  if (!session?.user?.id) throw new Error("Unauthorized");
+  if (!session?.user?.id) {
+    return { ...initialProfileState, message: "Sign in again before saving your profile." };
+  }
 
-  const raw = {
-    name: (formData.get("name") as string) || undefined,
-    bio: (formData.get("bio") as string) || undefined,
-    batch: (formData.get("batch") as string) || undefined,
-    branch: (formData.get("branch") as string) || undefined,
-    image: (formData.get("image") as string) || undefined,
-  };
+  const parsed = updateProfileSchema.safeParse({
+    name: String(formData.get("name") ?? ""),
+    bio: String(formData.get("bio") ?? ""),
+    batch: String(formData.get("batch") ?? ""),
+    branch: String(formData.get("branch") ?? ""),
+    image: String(formData.get("image") ?? ""),
+  });
+  if (!parsed.success) {
+    const fieldErrors: ProfileUpdateState["fieldErrors"] = {};
+    for (const issue of parsed.error.issues) {
+      const field = issue.path[0];
+      if (typeof field === "string" && !(field in fieldErrors)) {
+        fieldErrors[field as ProfileField] = issue.message;
+      }
+    }
+    return {
+      success: false,
+      message: "Check the highlighted fields and try again.",
+      fieldErrors,
+    };
+  }
 
-  const parsed = updateProfileSchema.safeParse(raw);
-  if (!parsed.success) throw new Error(`Validation failed: ${parsed.error.message}`);
-
+  const { name, bio, batch, branch, image } = parsed.data;
   await db
     .update(users)
-    .set({ ...parsed.data, updatedAt: new Date() })
+    .set({
+      name,
+      bio: bio || null,
+      batch: batch || null,
+      branch: branch || null,
+      image: image || null,
+      updatedAt: new Date(),
+    })
     .where(eq(users.id, session.user.id));
 
   revalidatePath("/profile");
+  return { success: true, message: "Your profile has been saved.", fieldErrors: {} };
+}
+
+/** Back-compat wrapper for the previous fire-and-forget signature. */
+export async function updateProfile(formData: FormData) {
+  const state = await updateOwnProfile(initialProfileState, formData);
+  if (!state.success) throw new Error(state.message);
 }
 
 export async function getCurrentProfile() {
