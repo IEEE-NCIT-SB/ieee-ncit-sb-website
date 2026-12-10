@@ -106,7 +106,25 @@ export function InteractivePieChart({
             className="h-56 w-56 overflow-visible sm:h-64 sm:w-64"
           >
             {total === 0 ? (
-              <circle cx={CHART_CENTER} cy={CHART_CENTER} r={CHART_RADIUS} className="fill-site-tint" />
+              <>
+                <circle
+                  cx={CHART_CENTER}
+                  cy={CHART_CENTER}
+                  r={CHART_RADIUS - 17}
+                  fill="none"
+                  strokeWidth={34}
+                  className="stroke-site-tint"
+                />
+                <text
+                  x={CHART_CENTER}
+                  y={CHART_CENTER}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  className="fill-site-muted text-sm font-medium"
+                >
+                  No data yet
+                </text>
+              </>
             ) : null}
             {segments.map(({ slice, startAngle, endAngle }) => {
               const isSelected = selectedSlice?.key === slice.key;
@@ -216,7 +234,7 @@ export function InteractivePieChart({
             })}
           </ul>
 
-          <div aria-live="polite" aria-atomic="true" className="min-h-16 border-l-2 border-ieee-cyan pl-3">
+          <div aria-live="polite" aria-atomic="true" className={`border-l-2 border-ieee-cyan pl-3 ${selectedSlice ? "min-h-16" : ""}`}>
             {selectedSlice ? (
               <>
                 <p className="font-semibold text-ieee-navy">

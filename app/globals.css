@@ -214,6 +214,25 @@ html {
   font-size: 100%;
 }
 
+::selection {
+  background: var(--site-accent-tint);
+}
+
+/* Motion is a courtesy: honor reduced-motion everywhere, including the
+   smooth-scroll default above and continuous loops (ticker, pulses). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 body {
   font-family: var(--font-sans);
   font-size: var(--type-base);
@@ -270,9 +289,16 @@ body {
   padding: 0;
 }
 
-.prose-ieee a { color: var(--ieee-blue); }
+/* Long unbreakable CMS strings (URLs, tokens, glued words) must wrap
+   instead of stretching the page on narrow screens. */
+h1, h2, h3, h4 { overflow-wrap: break-word; }
+.prose-ieee { overflow-wrap: break-word; }
+.prose-ieee a { color: var(--ieee-blue); overflow-wrap: anywhere; }
 .prose-ieee img { max-width: 100%; height: auto; border-radius: 0.5rem; }
-.prose-ieee h1, .prose-ieee h2, .prose-ieee h3 { color: var(--ieee-navy); }
+.prose-ieee h1, .prose-ieee h2, .prose-ieee h3, .prose-ieee h4 { color: var(--ieee-navy); overflow-wrap: anywhere; }
+.prose-ieee code { overflow-wrap: anywhere; }
+.prose-ieee pre { overflow-x: auto; max-width: 100%; }
+.prose-ieee table { display: block; max-width: 100%; overflow-x: auto; }
 
 @keyframes ticker {
   0% { transform: translate3d(0, 0, 0); }

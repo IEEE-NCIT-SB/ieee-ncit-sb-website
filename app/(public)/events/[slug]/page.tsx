@@ -20,6 +20,7 @@ import { EventViewTracker } from "@/components/analytics/event-view-tracker";
 import { JsonLdScript } from "@/components/seo/json-ld";
 import { eventJsonLd, breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { absoluteSiteUrl } from "@/lib/site-url";
+import { htmlToPlainText } from "@/lib/content";
 import {
   Calendar,
   Clock,
@@ -300,7 +301,7 @@ export default async function EventDetailPage({ params }: Props) {
           <div className="space-y-4 max-w-4xl">
             {/* Badges row */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-brand-50 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue border border-ieee-blue/20">
+              <span className="max-w-full rounded-md bg-brand-50 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-ieee-blue border border-ieee-blue/20 [overflow-wrap:anywhere]">
                 {event.category}
               </span>
 
@@ -640,7 +641,7 @@ export default async function EventDetailPage({ params }: Props) {
               {moreEvents.map((otherEvent) => (
                 <div
                   key={otherEvent.id}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-site-line bg-white shadow-sm transition-all duration-300 hover:shadow-md"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-site-line bg-white shadow-sm transition-shadow duration-300 hover:shadow-md motion-reduce:transition-none"
                 >
                   <div className="relative h-44 overflow-hidden bg-site-tint">
                     {otherEvent.coverImage ? (
@@ -675,7 +676,7 @@ export default async function EventDetailPage({ params }: Props) {
                         <Link href={`/events/${otherEvent.slug}`}>{otherEvent.title}</Link>
                       </h3>
                       <p className="text-xs text-site-muted line-clamp-2">
-                        {otherEvent.shortDescription || otherEvent.description}
+                        {htmlToPlainText(otherEvent.shortDescription || otherEvent.description)}
                       </p>
                     </div>
 

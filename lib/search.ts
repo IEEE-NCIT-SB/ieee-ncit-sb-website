@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { posts, events, teamMembers, teamBodies, teamRoles } from "@/lib/db/schema";
 import { resolveSite } from "@/lib/tenant/resolve";
 import { resolveEventMode } from "@/lib/events/registration-policy";
+import { rankSearchResults } from "@/lib/search-ranking";
 import { sql, or, and, eq, count, asc, desc } from "drizzle-orm";
 
 export type SearchResult = {
@@ -60,7 +61,11 @@ function buildPublicPages(shortName: string) {
 
 const takeForPage = (limit: number, offset: number) => Math.min(limit + offset, 5_000);
 
-export async function searchContent(params: SearchParams): Promise<{ results: SearchResult[]; total: number }> {
+export type SearchCounts = { events: number; posts: number; members: number; pages: number };
+
+export async function searchContent(
+  params: SearchParams,
+): Promise<{ results: SearchResult[]; total: number; counts: SearchCounts }> {
   const site = resolveSite();
   const publicPages = buildPublicPages(site.identity.shortName);
   const q = params.q.trim().toLowerCase();
@@ -70,17 +75,38 @@ export async function searchContent(params: SearchParams): Promise<{ results: Se
   const candidateLimit = takeForPage(limit, offset);
   const searchTerm = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
   const results: SearchResult[] = [];
+  const counts: SearchCounts = { events: 0, posts: 0, members: 0, pages: 0 };
   let total = 0;
 
+  // Match conditions hoisted so counts can be computed for every type even
+  // when only one type's rows are fetched (filter pills show all counts).
+  const eventMatches = and(
+    eq(events.status, "published"),
+    or(
+      sql`LOWER(${events.title}) LIKE ${searchTerm}`,
+      sql`LOWER(${events.description}) LIKE ${searchTerm}`,
+      sql`LOWER(coalesce(${events.shortDescription}, '')) LIKE ${searchTerm}`,
+    ),
+  );
+  const postMatches = and(
+    eq(posts.status, "published"),
+    or(
+      sql`LOWER(${posts.title}) LIKE ${searchTerm}`,
+      sql`LOWER(${posts.content}) LIKE ${searchTerm}`,
+      sql`LOWER(coalesce(${posts.excerpt}, '')) LIKE ${searchTerm}`,
+    ),
+  );
+  const memberMatches = and(
+    eq(teamMembers.isActive, true),
+    or(
+      sql`LOWER(${teamMembers.name}) LIKE ${searchTerm}`,
+      sql`LOWER(${teamMembers.role}) LIKE ${searchTerm}`,
+      sql`LOWER(coalesce(${teamMembers.bio}, '')) LIKE ${searchTerm}`,
+    ),
+  );
+
   if (type === "all" || type === "events") {
-    const matches = and(
-      eq(events.status, "published"),
-      or(
-        sql`LOWER(${events.title}) LIKE ${searchTerm}`,
-        sql`LOWER(${events.description}) LIKE ${searchTerm}`,
-        sql`LOWER(coalesce(${events.shortDescription}, '')) LIKE ${searchTerm}`,
-      ),
-    );
+    const matches = eventMatches;
     const [rows, [{ value: eventCount }]] = await Promise.all([
       db.select({
         id: events.id,
@@ -96,6 +122,7 @@ export async function searchContent(params: SearchParams): Promise<{ results: Se
       db.select({ value: count() }).from(events).where(matches),
     ]);
     total += eventCount;
+    counts.events = eventCount;
     results.push(...rows.map((event) => {
       const mode = resolveEventMode({ mode: event.mode, isOnline: event.isOnline, venue: event.venue });
       return {
@@ -113,14 +140,7 @@ export async function searchContent(params: SearchParams): Promise<{ results: Se
   }
 
   if (type === "all" || type === "posts") {
-    const matches = and(
-      eq(posts.status, "published"),
-      or(
-        sql`LOWER(${posts.title}) LIKE ${searchTerm}`,
-        sql`LOWER(${posts.content}) LIKE ${searchTerm}`,
-        sql`LOWER(coalesce(${posts.excerpt}, '')) LIKE ${searchTerm}`,
-      ),
-    );
+    const matches = postMatches;
     const [rows, [{ value: postCount }]] = await Promise.all([
       db.select({
         id: posts.id,
@@ -133,6 +153,7 @@ export async function searchContent(params: SearchParams): Promise<{ results: Se
       db.select({ value: count() }).from(posts).where(matches),
     ]);
     total += postCount;
+    counts.posts = postCount;
     results.push(...rows.map((post) => ({
       type: "post" as const,
       id: post.id,
@@ -147,14 +168,7 @@ export async function searchContent(params: SearchParams): Promise<{ results: Se
   }
 
   if (type === "all" || type === "members") {
-    const matches = and(
-      eq(teamMembers.isActive, true),
-      or(
-        sql`LOWER(${teamMembers.name}) LIKE ${searchTerm}`,
-        sql`LOWER(${teamMembers.role}) LIKE ${searchTerm}`,
-        sql`LOWER(coalesce(${teamMembers.bio}, '')) LIKE ${searchTerm}`,
-      ),
-    );
+    const matches = memberMatches;
     const [rows, [{ value: memberCount }]] = await Promise.all([
       db.select({
         id: teamMembers.id,
@@ -175,6 +189,7 @@ export async function searchContent(params: SearchParams): Promise<{ results: Se
       db.select({ value: count() }).from(teamMembers).where(matches),
     ]);
     total += memberCount;
+    counts.members = memberCount;
     results.push(...rows.map((member) => {
       const role = member.role.toLowerCase();
       const anchor = !member.isCurrent
@@ -203,6 +218,7 @@ export async function searchContent(params: SearchParams): Promise<{ results: Se
       `${page.title} ${page.description} ${page.terms}`.toLowerCase().includes(q),
     );
     total += pages.length;
+    counts.pages = pages.length;
     results.push(...pages.map((page) => ({
       type: "page" as const,
       id: page.id,
@@ -213,5 +229,25 @@ export async function searchContent(params: SearchParams): Promise<{ results: Se
     })));
   }
 
-  return { results: results.slice(offset, offset + limit), total };
+  // Filter pills show every type's count, so fill in the types whose rows
+  // were not fetched (count-only queries; rows stay type-scoped).
+  if (type !== "all") {
+    counts.pages = publicPages.filter((page) =>
+      `${page.title} ${page.description} ${page.terms}`.toLowerCase().includes(q),
+    ).length;
+    const jobs: Promise<void>[] = [];
+    if (type !== "events") {
+      jobs.push(db.select({ value: count() }).from(events).where(eventMatches).then(([r]) => { counts.events = r.value; }));
+    }
+    if (type !== "posts") {
+      jobs.push(db.select({ value: count() }).from(posts).where(postMatches).then(([r]) => { counts.posts = r.value; }));
+    }
+    if (type !== "members") {
+      jobs.push(db.select({ value: count() }).from(teamMembers).where(memberMatches).then(([r]) => { counts.members = r.value; }));
+    }
+    await Promise.all(jobs);
+  }
+
+  const ranked = rankSearchResults(results, q);
+  return { results: ranked.slice(offset, offset + limit), total, counts };
 }

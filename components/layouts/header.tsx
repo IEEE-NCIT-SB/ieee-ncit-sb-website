@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { Menu, X, LogOut, LayoutDashboard, User, Search } from "lucide-react";
 import { clubConfig } from "@/config/club.config";
@@ -33,6 +34,21 @@ export function Header({ navGroups }: { navGroups?: NavGroup[] }) {
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [isOpen]);
+
+  // CmdOrCtrl+K jumps to search from anywhere (the search page focuses the
+  // input on arrival; on /search itself that page handles the shortcut).
+  const router = useRouter();
+  const pathname = usePathname();
+  useEffect(() => {
+    const onShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (pathname !== "/search") router.push("/search?focus=1");
+      }
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, [pathname, router]);
 
   const userRole = session?.user?.role as "member" | "officer" | "admin" | undefined;
   const canAccessDashboard = userRole === "admin" || userRole === "officer";
@@ -88,8 +104,8 @@ export function Header({ navGroups }: { navGroups?: NavGroup[] }) {
             <div className="hidden shrink-0 items-center gap-3 lg:flex">
               <Link
                 href="/search"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-site-line text-site-muted transition-colors hover:border-site-brand hover:bg-site-tint hover:text-site-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
-                title={site.strings.searchLabel}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-site-line text-site-muted transition-colors hover:border-site-brand hover:bg-site-tint hover:text-site-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+                title={`${site.strings.searchLabel} (Ctrl+K)`}
                 aria-label={site.strings.searchLabel}
               >
                 <Search className="h-4 w-4" aria-hidden="true" />

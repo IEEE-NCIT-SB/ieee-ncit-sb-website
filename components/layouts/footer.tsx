@@ -31,7 +31,7 @@ function FooterNavColumn({
   items: FooterItem[];
 }) {
   const linkClass =
-    "group inline-flex items-center gap-1.5 rounded py-1 text-sm text-white/85 decoration-ieee-cyan/70 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan";
+    "group inline-flex min-h-11 items-center gap-1.5 rounded px-1 py-2 text-sm text-white/85 decoration-ieee-cyan/70 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan";
 
   return (
     <nav aria-label={ariaLabel} className="space-y-4">
@@ -170,7 +170,7 @@ export function Footer(props: {
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:border-ieee-cyan hover:bg-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:border-ieee-cyan hover:bg-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
                         aria-label={label}
                       >
                         <Icon className="h-4 w-4 text-ieee-cyan" aria-hidden="true" />
@@ -182,7 +182,7 @@ export function Footer(props: {
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white transition-colors hover:border-ieee-cyan hover:bg-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white transition-colors hover:border-ieee-cyan hover:bg-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
                         title={label}
                         aria-label={label}
                       >
@@ -260,7 +260,7 @@ export function Footer(props: {
             <div className="mt-5">
               <Link
                 href="/contact"
-                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-ieee-cyan hover:bg-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-ieee-cyan hover:bg-ieee-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
               >
                 <span>Send a message</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -282,7 +282,7 @@ export function Footer(props: {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded text-xs font-semibold text-white/85 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+                      className="inline-flex min-h-11 items-center rounded px-1 text-xs font-semibold text-white/85 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
                     >
                       {link.label}
                     </a>
@@ -294,7 +294,7 @@ export function Footer(props: {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="IEEE Collabratec"
-                    className="inline-flex items-center gap-1 rounded text-xs font-semibold text-white/85 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+                    className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-xs font-semibold text-white/85 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
                   >
                     <span>IEEE Collabratec</span>
                     <ArrowUpRight className="h-3 w-3 text-ieee-cyan" aria-hidden="true" />
@@ -306,14 +306,14 @@ export function Footer(props: {
             <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
               <Link
                 href="/login"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/90 transition-colors hover:border-ieee-cyan hover:bg-ieee-blue hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/90 transition-colors hover:border-ieee-cyan hover:bg-ieee-blue hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
               >
                 <Lock className="h-3.5 w-3.5 text-ieee-cyan" aria-hidden="true" />
                 <span>Officer Sign In</span>
               </Link>
               <a
                 href="#top"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ieee-cyan"
               >
                 <span>Back to top</span>
                 <ArrowUp className="h-3.5 w-3.5 text-ieee-cyan" aria-hidden="true" />

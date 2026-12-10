@@ -171,7 +171,7 @@ export default function AboutPage() {
               return (
                 <div
                   key={pillar.title}
-                  className="rounded-2xl border border-site-line bg-white p-6 shadow-2xs transition-all hover:border-ieee-blue/40 hover:shadow-sm"
+                  className="rounded-2xl border border-site-line bg-white p-6 shadow-2xs transition-[border-color,box-shadow] duration-150 hover:border-ieee-blue/40 hover:shadow-sm motion-reduce:transition-none"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-ieee-blue">
                     <Icon className="h-5 w-5" />

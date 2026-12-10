@@ -12,7 +12,7 @@ export function Skeleton({ className }: SkeletonProps) {
     <span
       aria-hidden
       className={cn(
-        "block animate-pulse rounded-[var(--radius-md)] bg-site-tint",
+        "block animate-pulse rounded-[var(--radius-md)] bg-site-tint motion-reduce:animate-none",
         className,
       )}
     />

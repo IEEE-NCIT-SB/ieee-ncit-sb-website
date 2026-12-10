@@ -42,11 +42,17 @@ export const contactFormSchema = z.object({
 });
 
 export const updateProfileSchema = z.object({
-  name: z.string().min(2).optional(),
-  bio: z.string().max(500).optional(),
-  batch: z.string().max(20).optional(),
-  branch: z.string().max(50).optional(),
-  image: z.string().url().optional(),
+  name: z.string().trim().min(2, "Enter your name (at least 2 characters).").max(80),
+  bio: z.string().trim().max(500, "Bio must be 500 characters or fewer.").optional(),
+  batch: z.string().trim().max(20, "Batch must be 20 characters or fewer.").optional(),
+  branch: z.string().trim().max(50, "Branch must be 50 characters or fewer.").optional(),
+  // Empty string clears the avatar (handled in the action); a value must be a URL.
+  image: z
+    .string()
+    .trim()
+    .url("Enter a valid image URL, or leave this empty.")
+    .optional()
+    .or(z.literal("")),
 });
 
 export const updateRoleSchema = z.object({
