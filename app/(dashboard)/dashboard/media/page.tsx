@@ -71,16 +71,16 @@ export default async function MediaLibraryPage({
       <Panel padding="md">
         <DashboardActionForm
           action={uploadMedia}
-          successTitle="Image uploaded"
-          successMessage="The image is now available in your library."
-          errorMessage="The image could not be uploaded. Check the file and try again."
+          successTitle="Images uploaded"
+          successMessage="The images are now available in your library."
+          errorMessage="Some images could not be uploaded. Check the files and try again."
           className="space-y-6"
         >
-          <h2 className={sectionTitle}>Upload image</h2>
+          <h2 className={sectionTitle}>Upload images</h2>
           <div className="flex flex-wrap items-end gap-4">
             <div className="min-w-[200px] flex-1">
-              <label className={fieldLabel}>File</label>
-              <Input type="file" name="file" accept="image/*" required />
+              <label className={fieldLabel}>Files (select several)</label>
+              <Input type="file" name="file" accept="image/*" multiple required />
             </div>
             <div className="min-w-[160px] flex-1">
               <label className={fieldLabel}>Alt text</label>

@@ -18,39 +18,47 @@ async function requireOfficer() {
 
 export async function uploadMedia(formData: FormData) {
   const session = await requireOfficer();
-  const file = formData.get("file");
+  const files = formData
+    .getAll("file")
+    .filter((f): f is File => f instanceof File && f.size > 0);
   const alt = (formData.get("alt") as string) || "";
   const folder = (formData.get("folder") as string) || "general";
 
-  if (!(file instanceof File) || file.size === 0) {
+  if (files.length === 0) {
     throw new Error("No file provided");
   }
 
-  try {
-    const result = await uploadImage(file, folder);
+  const results = await Promise.allSettled(
+    files.map(async (file) => {
+      const result = await uploadImage(file, folder);
+      const [row] = await db
+        .insert(media)
+        .values({
+          url: result.url,
+          key: result.key,
+          thumbnail: result.thumbnail,
+          alt,
+          mime: file.type,
+          size: file.size,
+          folder,
+          uploadedBy: session.user.id,
+        })
+        .returning();
+      return row;
+    }),
+  );
 
-    const [row] = await db
-      .insert(media)
-      .values({
-        url: result.url,
-        key: result.key,
-        thumbnail: result.thumbnail,
-        alt,
-        mime: file.type,
-        size: file.size,
-        folder,
-        uploadedBy: session.user.id,
-      })
-      .returning();
+  revalidatePath("/dashboard/media");
 
-    revalidatePath("/dashboard/media");
-    return { success: true as const, media: row };
-  } catch (error) {
-    return {
-      success: false as const,
-      error: error instanceof Error ? error.message : "Upload failed. Check storage configuration.",
-    };
+  const uploaded = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+  const failed = results.length - uploaded.length;
+  if (failed > 0) {
+    throw new Error(
+      `${failed} of ${results.length} images failed to upload (${uploaded.length} saved).`,
+    );
   }
+
+  return { success: true as const, media: uploaded };
 }
 
 export async function listMedia(query?: string) {
