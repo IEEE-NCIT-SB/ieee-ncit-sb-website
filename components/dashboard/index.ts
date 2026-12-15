@@ -7,3 +7,4 @@ export { QuickAction } from "./quick-action";
 export { DashboardActionButton } from "./action-button";
 export { DashboardActionForm, DashboardSubmitButton } from "./action-form";
 export { DashboardFeedbackProvider, FeedbackAlert, useDashboardFeedback } from "./feedback";
+export { MediaUploader } from "./media-uploader";

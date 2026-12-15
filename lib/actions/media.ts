@@ -4,7 +4,8 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { media } from "@/lib/db/schema";
 import { canAccessDashboard } from "@/lib/rbac";
-import { uploadImage, deleteImage } from "@/lib/rustfs";
+import { deleteImage } from "@/lib/rustfs";
+import { saveUploadedMedia } from "@/lib/media-upload-server";
 import { revalidatePath } from "next/cache";
 import { desc, eq, ilike, or } from "drizzle-orm";
 
@@ -28,33 +29,26 @@ export async function uploadMedia(formData: FormData) {
     throw new Error("No file provided");
   }
 
-  const results = await Promise.allSettled(
-    files.map(async (file) => {
-      const result = await uploadImage(file, folder);
-      const [row] = await db
-        .insert(media)
-        .values({
-          url: result.url,
-          key: result.key,
-          thumbnail: result.thumbnail,
-          alt,
-          mime: file.type,
-          size: file.size,
-          folder,
-          uploadedBy: session.user.id,
-        })
-        .returning();
-      return row;
-    }),
-  );
+  // Sequential on purpose: sharp variants are memory-heavy, and the Media
+  // Library UI now uploads one file per request via POST /api/media.
+  const uploaded: Awaited<ReturnType<typeof saveUploadedMedia>>[] = [];
+  let firstError: string | null = null;
+  for (const file of files) {
+    try {
+      uploaded.push(
+        await saveUploadedMedia({ file, alt, folder, uploadedBy: session.user.id }),
+      );
+    } catch (error) {
+      firstError ??= error instanceof Error ? error.message : "Upload failed.";
+    }
+  }
 
   revalidatePath("/dashboard/media");
 
-  const uploaded = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
-  const failed = results.length - uploaded.length;
+  const failed = files.length - uploaded.length;
   if (failed > 0) {
     throw new Error(
-      `${failed} of ${results.length} images failed to upload (${uploaded.length} saved).`,
+      `${failed} of ${files.length} images failed to upload (${uploaded.length} saved).${firstError ? ` ${firstError}` : ""}`,
     );
   }
 

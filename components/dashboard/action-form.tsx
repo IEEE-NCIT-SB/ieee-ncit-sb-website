@@ -39,8 +39,13 @@ export function DashboardActionForm({
       await action(formData);
       notify({ variant: "success", title: successTitle, message: successMessage });
       router.refresh();
-    } catch {
-      notify({ variant: "error", title: "Couldn’t save those changes", message: errorMessage });
+    } catch (error) {
+      notify({
+        variant: "error",
+        title: "Couldn’t save those changes",
+        message: error instanceof Error && error.message ? error.message : errorMessage,
+      });
+      router.refresh();
     } finally {
       setPending(false);
     }

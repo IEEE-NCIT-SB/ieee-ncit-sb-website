@@ -42,6 +42,7 @@
     "drizzle-orm": "^0.45.0",
     "drizzle-zod": "^0.6.0",
     "framer-motion": "^12.43.0",
+    "heic-to": "^1.6.7",
     "lucide-react": "^0.468.0",
     "marked": "^18.0.7",
     "next": "^15.5.20",

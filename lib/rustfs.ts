@@ -20,7 +20,32 @@ function getBucket() {
   return process.env.RUSTFS_BUCKET!;
 }
 
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/heic", "image/heif"];
+
+const IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".avif", ".heic", ".heif"];
+
+/**
+ * Whether an upload's declared type (or, when the browser sends no usable
+ * type, its filename extension) is an allowed image — including HEIC/HEIF,
+ * which {@link uploadImageBuffer} converts to JPEG before storing variants.
+ */
+export function isAllowedImageType(mimeType: string, filename?: string): boolean {
+  const mime = (mimeType || "").split(";")[0]!.trim().toLowerCase().replace(/^image\/jpg$/, "image/jpeg");
+  if (ALLOWED_TYPES.includes(mime)) return true;
+
+  const ext = (filename || "").trim().toLowerCase();
+  const hasImageExt = IMAGE_EXTENSIONS.some((suffix) => ext.endsWith(suffix));
+  if (!hasImageExt) return false;
+  // No usable MIME (or a generic binary type): trust a known image extension.
+  if (!mime || mime === "application/octet-stream") return true;
+  // HEIC/HEIF under a non-standard image/* type (some mobile browsers).
+  if (mime.startsWith("image/") && (ext.endsWith(".heic") || ext.endsWith(".heif"))) return true;
+  return false;
+}
+
+export function allowedImageTypesLabel(): string {
+  return ALLOWED_TYPES.join(", ");
+}
 
 type ImageSize = { width: number; height: number; suffix: string };
 
@@ -55,8 +80,8 @@ export async function uploadImage(
   if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
     throw new Error(`File exceeds maximum allowed size of ${MAX_IMAGE_UPLOAD_BYTES / (1024 * 1024)} MB.`);
   }
-  if (!ALLOWED_TYPES.includes(file.type)) {
-    throw new Error(`Invalid file type: ${file.type}. Allowed: ${ALLOWED_TYPES.join(", ")}`);
+  if (!isAllowedImageType(file.type, file.name)) {
+    throw new Error(`Invalid file type: ${file.type || file.name}. Allowed: ${allowedImageTypesLabel()}`);
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
@@ -77,7 +102,7 @@ export async function uploadImageBuffer(
   let working = buffer;
   let mime = mimeType.split(";")[0]!.trim().toLowerCase();
 
-  if (mime === "image/heic" || mime === "image/heif" || /\.heic$/i.test(filenameHint || "")) {
+  if (mime === "image/heic" || mime === "image/heif" || /\.(heic|heif)$/i.test(filenameHint || "")) {
     try {
       working = await sharp(buffer).jpeg({ quality: 88 }).toBuffer();
       mime = "image/jpeg";
@@ -90,8 +115,8 @@ export async function uploadImageBuffer(
     }
   }
 
-  if (!ALLOWED_TYPES.includes(mime)) {
-    throw new Error(`Invalid file type: ${mime}. Allowed: ${ALLOWED_TYPES.join(", ")}`);
+  if (!isAllowedImageType(mime, filenameHint)) {
+    throw new Error(`Invalid file type: ${mime}. Allowed: ${allowedImageTypesLabel()}`);
   }
 
   // Verify the payload is a valid image before writing anything to object storage.

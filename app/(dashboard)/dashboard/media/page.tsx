@@ -1,19 +1,20 @@
-import { listMedia, uploadMedia, deleteMedia } from "@/lib/actions/media";
+import { listMedia, deleteMedia } from "@/lib/actions/media";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DashboardActionButton, DashboardActionForm, DashboardSubmitButton, PageHeader, Panel, EmptyState } from "@/components/dashboard";
+import { DashboardActionButton, PageHeader, Panel, EmptyState } from "@/components/dashboard";
 import { CopyMediaLink } from "@/components/dashboard/copy-media-link";
+import { MediaUploader } from "@/components/dashboard/media-uploader";
 import { ui } from "@/lib/design";
 
 export const dynamic = "force-dynamic";
 
-const { fieldLabel, sectionTitle } = ui;
+const { fieldLabel } = ui;
 
 /** Drop synced “ — image-1.jpg” suffixes; never show raw storage keys. */
 function mediaTitle(alt: string | null | undefined): string | null {
   if (!alt?.trim()) return null;
   const cleaned = alt
-    .replace(/\s+[—–-]\s*[\w .-]*\.(jpe?g|png|gif|webp|avif|svg)$/i, "")
+    .replace(/\s+[—–-]\s*[\w .-]*\.(jpe?g|png|gif|webp|avif|svg|heic|heif)$/i, "")
     .trim();
   return cleaned || null;
 }
@@ -69,30 +70,7 @@ export default async function MediaLibraryPage({
       />
 
       <Panel padding="md">
-        <DashboardActionForm
-          action={uploadMedia}
-          successTitle="Images uploaded"
-          successMessage="The images are now available in your library."
-          errorMessage="Some images could not be uploaded. Check the files and try again."
-          className="space-y-6"
-        >
-          <h2 className={sectionTitle}>Upload images</h2>
-          <div className="flex flex-wrap items-end gap-4">
-            <div className="min-w-[200px] flex-1">
-              <label className={fieldLabel}>Files (select several)</label>
-              <Input type="file" name="file" accept="image/*" multiple required />
-            </div>
-            <div className="min-w-[160px] flex-1">
-              <label className={fieldLabel}>Alt text</label>
-              <Input name="alt" placeholder="Describe the image" />
-            </div>
-            <div className="min-w-[120px] w-40">
-              <label className={fieldLabel}>Folder</label>
-              <Input name="folder" defaultValue="general" />
-            </div>
-            <DashboardSubmitButton pendingLabel="Uploading…">Upload</DashboardSubmitButton>
-          </div>
-        </DashboardActionForm>
+        <MediaUploader />
       </Panel>
 
       <Panel padding="md">
